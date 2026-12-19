@@ -2,6 +2,7 @@
 export const trips = [
   {
     id: "chobe",
+    slug: "botswana",
     code: "BWA",
     label: "Chobe National Park",
     country: "Botswana",
@@ -13,6 +14,7 @@ export const trips = [
   },
   {
     id: "stoneTown",
+    slug: "tanzania",
     code: "TZA",
     label: "Stone Town",
     country: "Tanzania",
@@ -24,6 +26,7 @@ export const trips = [
   },
   {
     id: "capeTown",
+    slug: "south-africa",
     code: "ZAF",
     label: "Cape Town",
     country: "South Africa",
@@ -35,6 +38,7 @@ export const trips = [
   },
   {
     id: "grandTetons",
+    slug: "united-states",
     code: "USA",
     label: "Grand Teton",
     country: "United States",
@@ -46,6 +50,7 @@ export const trips = [
   },
   {
     id: "whistler",
+    slug: "canada",
     code: "CAN",
     label: "Whistler",
     country: "Canada",
@@ -57,6 +62,7 @@ export const trips = [
   },
   {
     id: "rome",
+    slug: "italy",
     code: "ITA",
     label: "Rome",
     country: "Italy",
@@ -68,6 +74,7 @@ export const trips = [
   },
   {
     id: "elPotreroChico",
+    slug: "mexico",
     code: "MEX",
     label: "El Potrero Chico",
     country: "Mexico",
@@ -79,6 +86,7 @@ export const trips = [
   },
   {
     id: "tamarindo",
+    slug: "costa-rica",
     code: "CRI",
     label: "Tamarindo",
     country: "Costa Rica",
@@ -90,6 +98,7 @@ export const trips = [
   },
   {
     id: "lisbon",
+    slug: "portugal",
     code: "PRT",
     label: "Lisbon",
     country: "Portugal",
@@ -101,6 +110,7 @@ export const trips = [
   },
   {
     id: "split",
+    slug: "croatia",
     code: "HRV",
     label: "Split",
     country: "Croatia",

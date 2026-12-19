@@ -11,14 +11,12 @@
     campus: CampusDemo,
   } satisfies Record<Exclude<ProjectId, "alarm">, Component>;
 
-  const index = ref(0);
+  const { index, select } = useSectionLink("projects", projects);
   const current = computed(() => projects[index.value]!);
   const silenced = ref(false);
-  function select(i: number) {
-    if (i === index.value) return;
+  watch(index, () => {
     silenced.value = false;
-    index.value = i;
-  }
+  });
 </script>
 <template>
   <section

@@ -29,24 +29,7 @@
   useHead({ link: [{ rel: "preload", href: "/art/day.webp", as: "image" }] });
 
   const lookout = ref<{ pause: () => OrbitPose | undefined }>();
-  const mission = ref<HTMLDialogElement>();
-  const flight = shallowRef<{ origin?: OrbitPose; trigger: HTMLElement; y: number }>();
-  function launchMission(event: MouseEvent) {
-    const dialog = mission.value;
-    if (!dialog || dialog.open) return;
-    const trigger = event.currentTarget as HTMLElement;
-    const origin = lookout.value?.pause();
-    flight.value = { origin, trigger, y: window.scrollY };
-    dialog.showModal();
-    dialog.scrollTop = 0;
-  }
-  function endMission() {
-    if (!flight.value) return;
-    const { trigger, y } = flight.value;
-    flight.value = undefined;
-    trigger.focus({ preventScroll: true });
-    if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
-  }
+  const { mission, flight, launchMission, endMission } = useMissionDialog(() => lookout.value?.pause());
 
   const theme = ref<"sun" | "dark" | "paper">("sun");
   const { motion, ready, toggleMotion } = useMotion();
@@ -210,7 +193,8 @@
     <main>
       <Lookout
         ref="lookout"
-        :motion="ready && motion"
+        :motion="ready ? motion : null"
+        @ready.once="focusLinkedSection"
         @theme="theme = $event"
         @launch="launchMission"
       />

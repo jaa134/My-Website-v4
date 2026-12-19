@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { profile } from "~/data/profile";
   import type { startJourney } from "~/scene/journey";
-  const props = defineProps<{ motion: boolean }>();
-  const emit = defineEmits<{ theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();
+  const props = defineProps<{ motion: boolean | null }>();
+  const emit = defineEmits<{ ready: []; theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();
   const story = ref<HTMLElement>();
   const step = ref(0);
   const active = ref(false);
@@ -49,7 +49,7 @@
   async function configure() {
     const token = ++version;
     const root = story.value;
-    if (!root) return;
+    if (!root || props.motion === null) return;
     let offset = root.getBoundingClientRect().bottom;
     journey?.destroy();
     journey = undefined;
@@ -76,6 +76,7 @@
     // Preserve the same article on screen if the visitor changes motion settings.
     if (offset <= headerHeight() + 1) window.scrollTo({ top: root.offsetHeight - offset, behavior: "instant" });
     normalHeader();
+    emit("ready");
   }
   onMounted(() => {
     window.addEventListener("scroll", normalHeader, { passive: true });
@@ -106,7 +107,7 @@
       >
         <div class="horizon">
           <div class="ground">
-            <div class="sunrise"></div>
+            <div class="sunrise"><LookoutLoader /></div>
             <div class="blue-hour"></div>
             <Wilderness />
           </div>

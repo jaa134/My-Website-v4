@@ -13,6 +13,7 @@ test("rotate the globe, pick a pin and keep five distinct passport stamps", asyn
   await passport.getByRole("button", { name: /Recenter globe/ }).click();
   await passport.getByRole("button", { name: "Visit Stone Town" }).click();
   await expect(passport.getByRole("heading", { name: "Stone Town" })).toBeVisible();
+  await expect(page).toHaveURL("/#passport/tanzania");
   const stamp = passport.getByRole("button", { name: "Stamp passport" });
   for (let i = 1; i <= 5; i++) {
     await stamp.click();

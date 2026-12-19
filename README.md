@@ -24,6 +24,8 @@ I’m a certified satellite pilot and I lead frontend development for ground con
 - **The workbench** — Follow an orbit in NoradTrack, repeat a light pattern to silence PiClock, play a Synchrony track or find a quiet building in CWRUded.
 - **Field Notes and Adventure Passport** — Browse six photos and spin the globe to collect stamps. The shield in the header shows progress toward nine trail patches, saved in the browser.
 
+To share a demo, open Mission Control or choose a project and copy the address from your browser. The same works for a destination on the globe. Try `/#mission-control`, `/#projects/piclock` or `/#passport/south-africa`. The links open the selected experience without sharing personal progress.
+
 ![Illustrated scenes from the portfolio showing a satellite above Earth, a climber and a tent beside a lake](docs/images/scenes.webp)
 
 ## Run locally
@@ -57,11 +59,11 @@ To apply automatic fixes, run `npm run lint:fix`, then `npm run format`. Review 
 
 After `npm run check`, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Playwright starts the production build for you.
 
-| Coverage                                     | What Playwright checks                                                                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Visitor flows](tests/e2e/)                  | Chapter navigation, all four demos, Mission Control and all nine patches. Layout checks span seven screen sizes from 320 × 568 to 1920 × 1080. |
-| [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                                  |
-| [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                              |
+| Coverage                                     | What Playwright checks                                                                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Visitor flows](tests/e2e/)                  | Chapter navigation, loading, shared links, demos, Mission Control and all nine patches. Layout checks cover seven sizes from 320 × 568 to 1920 × 1080. |
+| [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                                          |
+| [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                                      |
 
 Pushes and pull requests run desktop and mobile Chromium plus the visual comparisons. Monday and manual runs add desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
 

@@ -21,6 +21,7 @@ Nuxt imports components by filename across `app/components/`. Keep filenames uni
 - Update the current job and experience timeline in [career.ts](../app/data/career.ts). Experience expands `currentRole` when the page opens. Set `missionControl: true` on the job that should launch the simulation.
 - Edit the contact address, links, headline, bio and page description in [profile.ts](../app/data/profile.ts). The profile reads the company name from `currentRole`. Replace the résumé PDF in `public/documents` when needed.
 - Edit project descriptions in [projects.ts](../app/data/projects.ts), Field Notes captions and milestones in [journal.ts](../app/data/journal.ts) and passport entries in [trips.ts](../app/data/trips.ts). [The datasets folder](../app/data/datasets/) holds the globe outlines, music waveforms and orbit samples.
+- Keep each project and destination `slug` unique within its section and stable across edits. [useSectionLink](../app/composables/useSectionLink.ts) uses these values in bookmarks such as `/#projects/noradtrack` and `/#passport/south-africa`. The internal IDs still identify demos and saved stamps.
 - Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. GSAP ScrollTrigger reads the page position. Lenis smooths desktop wheel input. Touch scrolling remains native.
 - The fourth chapter layers `public/art/ascent.svg` over `public/art/valley.svg`. Adjust the framing in the `.cliff` rules in `app/assets/styles/flight.css`.
 - The Three.js satellite lives in `app/scene/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
@@ -43,7 +44,7 @@ After changing media, run `npm test` to check the résumé, gallery, passport an
 
 Choose **Launch Mission Control** in the On shift scene (chapter 02) or in the K2 Space experience entry. The full-screen console loads on demand. Kestrel–01 is fictional. All telemetry and commands run locally, with no connection to flight hardware or an external service.
 
-In sunlight, the arrays supply about 128 W. After six seconds, or when you select **Enter eclipse**, generation drops to zero. Use **Investigate** to compare the three loads, preview a shutdown and send the command. The simulator rejects requests that would leave the spacecraft above the 40 W limit. Pausing the camera reduces demand from 98 W to 34 W and earns Flight Director. **Replay** restarts the exercise. Escape or the close button returns to the launch point.
+In sunlight, the arrays supply about 128 W. After six seconds, or when you select **Enter eclipse**, generation drops to zero. Use **Investigate** to compare the three loads, preview a shutdown and send the command. The simulator rejects requests that would leave the spacecraft above the 40 W limit. Pausing the camera reduces demand from 98 W to 34 W and earns Flight Director. **Replay** restarts the exercise. Escape or the close button returns to the launch point. Visitors who open or reload `/#mission-control` return to the K2 Space entry in Experience.
 
 On small screens, use the Telemetry, Systems and Command buttons to switch panels. The mission log is inside Command. With motion turned off, the exercise advances on input, with a still spacecraft and immediate command feedback. The same still illustration appears when WebGL is unavailable.
 
@@ -56,6 +57,8 @@ The first Workbench project replays one modeled orbit of the ISS, Hubble or Aqua
 The [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php) snapshot in `scripts/elements.json` uses catalog IDs 25544, 20580 and 27424. Run `npm run tracks` to regenerate `app/data/datasets/tracks.json` with satellite.js. To change the date, replace the three element sets and set the UTC start time in `scripts/build-tracks.mjs` near their epochs. The map uses the land outlines from the previous portfolio.
 
 ## Lookout and trail patches
+
+[LookoutLoader.vue](../app/components/scenery/LookoutLoader.vue) shows an illustrated sunrise if the opening artwork is still loading 350 ms after the component mounts. It shares the `/art/day.webp` request with the preload and CSS background. If you replace that file, update all three references. To preview the sunrise, disable the browser cache and throttle the network while opening the homepage at the top.
 
 The foreground pines, birds, clouds, smoke, night lights and occasional snow live in `Wilderness.vue`. The goat is a separate button so it stays reachable with a keyboard. All three layers share the same landscape coordinates and scroll transform. Motion can be disabled in the footer, and the site honors the device preference on first visit.
 

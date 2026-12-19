@@ -1,15 +1,15 @@
 <script setup lang="ts">
   import { trips } from "~/data/trips";
   const { progress, stamp } = useExpedition();
-  const page = ref(0);
+  const { index: page, select } = useSectionLink("passport", trips);
   const entry = computed(() => trips[page.value]!);
   const stamped = computed(() => progress.value.stamps.includes(entry.value.id));
   function choose(id: string) {
     const next = trips.findIndex((p) => p.id === id);
-    if (next >= 0) page.value = next;
+    select(next);
   }
   function go(direction: number) {
-    page.value = (page.value + direction + trips.length) % trips.length;
+    select((page.value + direction + trips.length) % trips.length);
   }
 </script>
 <template>
@@ -108,7 +108,7 @@
           :key="p.id"
           :class="{ ink: progress.stamps.includes(p.id) }"
           :aria-pressed="page === i"
-          @click="choose(p.id)"
+          @click="select(i)"
         >
           <b :style="{ rotate: ((i * 11) % 18) - 9 + 'deg' }">{{ p.code }}</b>
           <span>{{ p.country }}</span><span

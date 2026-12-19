@@ -1,6 +1,7 @@
 export const projects = [
   {
     id: "orbit",
+    slug: "noradtrack",
     name: "NoradTrack",
     kicker: "Visualization",
     headline: "What just flew overhead?",
@@ -11,6 +12,7 @@ export const projects = [
   },
   {
     id: "alarm",
+    slug: "piclock",
     name: "PiClock",
     kicker: "Hardware",
     headline: "A clock you have to outsmart.",
@@ -21,6 +23,7 @@ export const projects = [
   },
   {
     id: "music",
+    slug: "synchrony",
     name: "Synchrony",
     kicker: "Music",
     headline: "One playlist, many rooms.",
@@ -31,6 +34,7 @@ export const projects = [
   },
   {
     id: "campus",
+    slug: "cwruded",
     name: "CWRUded",
     kicker: "Campus life",
     headline: "Is the gym packed?",
