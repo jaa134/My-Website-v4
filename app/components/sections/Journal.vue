@@ -1,25 +1,20 @@
 <script setup lang="ts">
-  import { notes } from "~/data/portfolio";
+  import { milestones, notes, profile, type PhotoId } from "~/data/portfolio";
   const { earn, viewPhotos } = useExpedition();
   const dancing = ref(false);
-  const feats = [
-    { icon: "peak", name: "Grand Teton", detail: "Climbed to the summit", photo: 0 },
-    { icon: "swim", name: "10,000+ miles", detail: "Swum in the pool", photo: 2 },
-    { icon: "run", name: "17:50", detail: "My fastest 5K", photo: 4 },
-    { icon: "ski", name: "600,000+ ft", detail: "Skied in one season", photo: 5 },
-  ];
   function rodeo() {
     dancing.value = !dancing.value;
     earn("rodeo");
   }
-  const current = ref(0);
+  const photo = ref<PhotoId>(notes[0].img);
+  const current = computed(() => notes.findIndex((note) => note.img === photo.value));
   const entry = computed(() => notes[current.value]!);
   // Count the opening photo when the visitor begins browsing the album.
-  watch(entry, (next, previous) => viewPhotos(previous.img, next.img));
+  watch(photo, (next, previous) => viewPhotos(previous, next));
   let startX = 0,
     startY = 0;
   function move(n: number) {
-    current.value = (current.value + n + notes.length) % notes.length;
+    photo.value = notes[(current.value + n + notes.length) % notes.length]!.img;
   }
   function touch(e: TouchEvent) {
     startX = e.touches[0]?.clientX ?? 0;
@@ -52,8 +47,8 @@
           <h3>Hey, I’m Jacob.</h3>
         </div>
         <p>
-          I lead frontend development at K2 Space and fly satellites. When I close the laptop, you’ll usually find me on
-          a wall, in a pool, or somewhere with a long way back down.
+          {{ profile.bio }} When I close the laptop, you’ll usually find me on a wall, in a pool, or somewhere with a
+          long way back down.
         </p>
         <p>
           I’ve also won a nationally televised
@@ -152,15 +147,15 @@
       aria-label="My milestones. Select a patch to see the photo."
     >
       <button
-        v-for="f in feats"
-        :key="f.icon"
-        :aria-pressed="current === f.photo"
-        @click="current = f.photo"
+        v-for="milestone in milestones"
+        :key="milestone.icon"
+        :aria-pressed="photo === milestone.photo"
+        @click="photo = milestone.photo"
       >
-        <PatchIcon :icon="f.icon" />
+        <PatchIcon :icon="milestone.icon" />
         <span
-          ><b>{{ f.name }}</b
-          >{{ f.detail }}</span
+          ><b>{{ milestone.name }}</b
+          >{{ milestone.detail }}</span
         >
       </button>
     </div>

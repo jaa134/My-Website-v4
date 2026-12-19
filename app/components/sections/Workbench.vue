@@ -1,5 +1,16 @@
 <script setup lang="ts">
+  import type { Component } from "vue";
+  import { CampusDemo, MusicDeck, OrbitReplay } from "#components";
   import { projects } from "~/data/portfolio";
+
+  // PiClock has controls in the article and artwork in the display.
+  type ProjectId = (typeof projects)[number]["id"];
+  const demos = {
+    orbit: OrbitReplay,
+    music: MusicDeck,
+    campus: CampusDemo,
+  } satisfies Record<Exclude<ProjectId, "alarm">, Component>;
+
   const index = ref(0);
   const current = computed(() => projects[index.value]!);
   const silenced = ref(false);
@@ -69,9 +80,10 @@
           >
             <ClockArt puzzle="" />
           </div>
-          <OrbitReplay v-else-if="current.id === 'orbit'" />
-          <MusicDeck v-else-if="current.id === 'music'" />
-          <CampusDemo v-else />
+          <component
+            :is="demos[current.id]"
+            v-else
+          />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
-import { links, notes } from "../app/data/portfolio.ts";
+import { links, milestones, notes } from "../app/data/portfolio.ts";
 import { trips } from "../app/data/trips.ts";
 
 const publicDir = new URL("../public/", import.meta.url);
@@ -11,6 +11,14 @@ test("the journal, profile and passport have their photos", () => {
   const ids = ["jacob", ...notes.map((note) => note.img), ...trips.map((trip) => trip.id)];
   for (const id of ids) {
     assert.ok(photos.has(`${id}.webp`), `Missing photo for ${id}`);
+  }
+});
+
+test("each Field Notes milestone points to a unique photo ID in the album", () => {
+  const ids = new Set(notes.map((note) => note.img));
+  assert.equal(ids.size, notes.length, "Duplicate photo IDs would merge Shutterbug progress");
+  for (const { name, photo } of milestones) {
+    assert.ok(ids.has(photo), `Missing photo for ${name}`);
   }
 });
 

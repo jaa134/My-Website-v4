@@ -7,17 +7,36 @@ export const links = {
     Instagram: "https://www.instagram.com/jacobalspaw/",
   },
 };
-export const career = [
-  {
-    company: "K2 Space",
-    period: "2026 — Present",
-    role: "Frontend Lead, Ground Control Software",
-    details: [
-      "I built custom dashboards that stay responsive while streaming thousands of metrics per second. Operators choose what to monitor and how to arrange each view.",
-      "I lead frontend development for our ground control software. I work directly with customers to understand what they need on shift, prioritize requests, and agree on what we’ll deliver and when.",
-    ],
-    tools: ["Frontend leadership", "Real-time telemetry", "Data visualization", "Customer collaboration"],
-  },
+
+type Role = {
+  company: string;
+  period: string;
+  role: string;
+  details: string[];
+  tools: string[];
+  missionControl?: boolean;
+};
+
+export const currentRole: Role = {
+  company: "K2 Space",
+  period: "2026 — Present",
+  role: "Frontend Lead, Ground Control Software",
+  details: [
+    "I built custom dashboards that stay responsive while streaming thousands of metrics per second. Operators choose what to monitor and how to arrange each view.",
+    "I lead frontend development for our ground control software. I work directly with customers to understand what they need on shift, prioritize requests, and agree on what we’ll deliver and when.",
+  ],
+  tools: ["Frontend leadership", "Real-time telemetry", "Data visualization", "Customer collaboration"],
+  missionControl: true,
+};
+
+export const profile = {
+  headline: `Frontend lead at ${currentRole.company}`,
+  bio: `I lead frontend development at ${currentRole.company} and fly satellites.`,
+  description: `Jacob Alspaw leads frontend development for ground control software at ${currentRole.company}. His dashboards stream thousands of metrics per second.`,
+};
+
+export const career: Role[] = [
+  currentRole,
   {
     company: "Loft Orbital",
     period: "Jan 2022 — Apr 2026",
@@ -137,4 +156,12 @@ export const notes = [
     alt: "Jacob and a friend in ski gear on a sunny day",
     text: "I tore my ACL skiing in 2023. Two seasons later, I was back on snow for 35 days and more than 600,000 vertical feet.",
   },
-];
+] as const;
+
+export type PhotoId = (typeof notes)[number]["img"];
+export const milestones = [
+  { icon: "peak", name: "Grand Teton", detail: "Climbed to the summit", photo: "grandTetons" },
+  { icon: "swim", name: "10,000+ miles", detail: "Swum in the pool", photo: "swimming" },
+  { icon: "run", name: "17:50", detail: "My fastest 5K", photo: "running" },
+  { icon: "ski", name: "600,000+ ft", detail: "Skied in one season", photo: "skiing" },
+] satisfies { icon: string; name: string; detail: string; photo: PhotoId }[];

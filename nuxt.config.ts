@@ -1,3 +1,5 @@
+import { profile } from "./app/data/portfolio";
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-12-01",
   devtools: { enabled: false },
@@ -7,12 +9,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
-      title: "Jacob Alspaw — Frontend lead at K2 Space & satellite operator",
+      title: `Jacob Alspaw — ${profile.headline} & satellite operator`,
       meta: [
         {
           name: "description",
-          content:
-            "Jacob Alspaw leads frontend development for ground control software at K2 Space. His dashboards stream thousands of metrics per second.",
+          content: profile.description,
         },
         { name: "theme-color", content: "#0a3033" },
         { property: "og:title", content: "Jacob Alspaw — From the ground up" },

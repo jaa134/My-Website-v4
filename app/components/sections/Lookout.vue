@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { profile } from "~/data/portfolio";
   import type { startJourney } from "~/scene/journey";
   const props = defineProps<{ motion: boolean }>();
   const emit = defineEmits<{ theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();
@@ -141,7 +142,7 @@
       </div>
       <MountainGoat v-show="step === 0" />
       <div class="caption intro">
-        <p class="eyebrow">Frontend lead at K2 Space</p>
+        <p class="eyebrow">{{ profile.headline }}</p>
         <h1>
           Jacob<br />
           Alspaw<span>.</span>

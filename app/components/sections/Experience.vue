@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { career, links } from "~/data/portfolio";
+  import { career, currentRole, links } from "~/data/portfolio";
   const emit = defineEmits<{ launch: [event: MouseEvent] }>();
 </script>
 <template>
@@ -22,9 +22,9 @@
       </div>
       <div class="roles">
         <details
-          v-for="(job, i) in career"
+          v-for="job in career"
           :key="job.company"
-          :open="i === 0"
+          :open="job === currentRole"
         >
           <summary>
             <span class="period">{{ job.period }}</span>
@@ -47,7 +47,7 @@
               </li>
             </ul>
             <button
-              v-if="job.company === 'K2 Space'"
+              v-if="job.missionControl"
               class="launch-mission"
               aria-haspopup="dialog"
               @click="emit('launch', $event)"

@@ -19,6 +19,7 @@ Nuxt imports components by filename across `app/components/`. Keep filenames uni
 ## Editing the site
 
 - Change the contact address, profile links, career, projects and photo captions in `app/data/portfolio.ts`. Replace the résumé PDF in `public/documents` when needed.
+- In that file, `currentRole` is the expanded job in Experience. The `profile` text uses its company name in the opening scene, bio and page metadata. Set `missionControl: true` on the role that should launch the simulation.
 - Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. GSAP ScrollTrigger reads the page position. Lenis smooths desktop wheel input. Touch scrolling remains native.
 - The fourth chapter layers `public/art/ascent.svg` over `public/art/valley.svg`. Adjust the framing in the `.cliff` rules in `app/assets/flight.css`.
 - The Three.js satellite lives in `app/scene/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
@@ -59,6 +60,8 @@ The shield in the header opens a collection of nine patches with hints. The brow
 
 ## Interactive projects
 
+Add each project to `projects` in `app/data/portfolio.ts` and register its demo by ID in `app/components/sections/Workbench.vue`. Type checking catches missing demos. PiClock has its own layout because its controls and clock sit in separate columns.
+
 - NoradTrack starts on a rotatable globe. Drag horizontally, use the arrow keys, or change the view to Map. Dragging the globe pauses playback. Both views use the same time, satellite selection and orbit data.
 - PiClock plays a pattern of three, five or eight lights. Start the challenge, then repeat the sequence by tapping the numbered buttons or pressing 1 through 4 with the game in focus. Replay repeats the same sequence. Play again creates a new one. Sound effects are optional and start muted. A correct pattern turns the clock off and earns Early Bird.
 - Synchrony plays three original demo clips in `public/music`. Its waveform comes from the volume samples in `app/data/music.json` and the record turns with the playhead. Playback is local to the page. No Spotify account or network session is involved.
@@ -66,6 +69,6 @@ The shield in the header opens a collection of nine patches with hints. The brow
 
 ## Field notes and passport
 
-The milestone buttons open related journal photos. Browsing all six distinct photos earns the Shutterbug patch. Swipes, arrow keys, gallery buttons and milestone shortcuts all count. The rodeo story hides a second patch. The passport uses ten stops selected from the previous portfolio. Update the travel notes, approximate coordinates and country codes in `app/data/trips.ts`. Store each corresponding WebP photograph in `public/photos` with the destination ID as its filename.
+Each milestone in `app/data/portfolio.ts` references the matching note's `img` ID. Keep this ID stable when reordering the gallery so photo shortcuts and saved progress still work. Browsing all six distinct photos earns the Shutterbug patch. Swipes, arrow keys, gallery buttons and milestone shortcuts all count. The rodeo story hides a second patch. The passport uses ten stops selected from the previous portfolio. Update the travel notes, approximate coordinates and country codes in `app/data/trips.ts`. Store each corresponding WebP photograph in `public/photos` with the destination ID as its filename.
 
 The passport and NoradTrack use the same orthographic globe component, built with d3-geo, Canvas and the land outlines from the original portfolio. Select a pin or country to open a postcard and stamp it. Five different stamps earn the Globetrotter patch.
