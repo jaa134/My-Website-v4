@@ -9,13 +9,23 @@ export const links = {
 };
 export const career = [
   {
+    company: "K2 Space",
+    period: "2026 — Present",
+    role: "Frontend Lead, Ground Control Software",
+    details: [
+      "I built custom dashboards that stay responsive while streaming thousands of metrics per second. Operators choose what to monitor and how to arrange each view.",
+      "I lead frontend development for our ground control software. I work directly with customers to understand what they need on shift, prioritize requests, and agree on what we’ll deliver and when.",
+    ],
+    tools: ["Frontend leadership", "Real-time telemetry", "Data visualization", "Customer collaboration"],
+  },
+  {
     company: "Loft Orbital",
-    period: "2022 — Present",
+    period: "Jan 2022 — Apr 2026",
     role: "Staff Frontend Developer & Satellite Operator",
     details: [
       "I set the frontend direction for multiple Vue applications and led the migration of more than 650 components from Vue 2 to Vue 3.",
-      "I redesigned how our apps request and cache data with GraphQL and Apollo. Some pages loaded up to 80% faster.",
-      "I built a shared design system, mentored engineers, and trained as a satellite pilot. On shift, I help the operations team monitor fleet health and respond to anomalies.",
+      "I redesigned how our apps requested and cached data with GraphQL and Apollo. Some pages loaded up to 80% faster.",
+      "I built a shared design system, mentored engineers, and became a certified satellite pilot. On shift, I helped the operations team monitor fleet health and respond to anomalies.",
     ],
     tools: ["Vue", "TypeScript", "GraphQL", "Apollo", "Web Components"],
   },

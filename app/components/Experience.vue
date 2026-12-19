@@ -47,7 +47,7 @@
               </li>
             </ul>
             <button
-              v-if="job.company === 'Loft Orbital'"
+              v-if="job.company === 'K2 Space'"
               class="launch-mission"
               aria-haspopup="dialog"
               @click="emit('launch', $event)"

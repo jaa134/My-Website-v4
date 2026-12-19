@@ -4,13 +4,13 @@
 
 ![Illustration of the opening scene with Jacob Alspaw’s name next to a mountain lookout at sunrise](docs/images/lookout.webp)
 
-I build software for satellite operators and sometimes take a turn on shift myself. This is my personal portfolio. Scroll from a mountain lookout into orbit, try a shift in Mission Control, then head back down to the climbing wall and the lakeside campsite.
+I’m a certified satellite pilot and I lead frontend development for ground control software at K2 Space. Scroll from a mountain lookout into orbit, try a shift in Mission Control, then head back down to the climbing wall and the lakeside campsite.
 
 Built with **Nuxt 4, Vue 3, TypeScript and Three.js**. GSAP drives the opening scenes, and the globe uses D3 and Canvas. The artwork, fonts, audio and simulation data ship with the site. No API keys or accounts are needed to run it.
 
 ## Explore the site
 
-- **Mission Control** — Open chapter 02, **On shift**, or the Loft Orbital entry under Experience. Use the power readings to keep a fictional satellite running during an eclipse.
+- **Mission Control** — Open chapter 02, **On shift**, or the K2 Space entry under Experience. Use the power readings to keep a fictional satellite running during an eclipse.
 - **The workbench** — Follow an orbit in NoradTrack, repeat a light pattern to silence PiClock, play a Synchrony track or find a quiet building in CWRUded.
 - **Field Notes and Adventure Passport** — Browse six photos and spin the globe to collect stamps. The shield in the header shows progress toward nine trail patches, saved in the browser.
 

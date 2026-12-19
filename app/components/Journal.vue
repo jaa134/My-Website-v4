@@ -52,8 +52,8 @@
           <h3>Hey, I’m Jacob.</h3>
         </div>
         <p>
-          I lead frontend teams and fly satellites. When I close the laptop, you’ll usually find me on a wall, in a
-          pool, or somewhere with a long way back down.
+          I lead frontend development at K2 Space and fly satellites. When I close the laptop, you’ll usually find me on
+          a wall, in a pool, or somewhere with a long way back down.
         </p>
         <p>
           I’ve also won a nationally televised

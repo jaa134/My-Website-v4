@@ -19,13 +19,13 @@ The contact illustration uses `public/art/campsite.svg` and `app/components/Camp
 
 Try the numbered chapter links and reverse the scroll. Expand the career entries, solve the PiClock challenge, and switch projects. The journal supports swipes, buttons and arrow keys while a gallery button has focus. Check the compact menu, keyboard navigation and the footer motion setting on a narrow screen.
 
-Use the keyboard to open and exit Mission Control, then confirm the page returns to the same scroll position. On a small screen, switch between Telemetry, Systems and Command. Turn off motion and repeat from the Loft Orbital entry.
+Use the keyboard to open and exit Mission Control, then confirm the page returns to the same scroll position. On a small screen, switch between Telemetry, Systems and Command. Turn off motion and repeat from the K2 Space entry.
 
 After changing media, run `npm test` to check the résumé, gallery, passport and music paths. Keep photo filenames case-sensitive and check the deployed site for broken images.
 
 ## Mission Control
 
-Choose **Launch Mission Control** in the On shift scene (chapter 02) or in the Loft Orbital experience entry. The full-screen console loads on demand. Kestrel–01 is fictional. All telemetry and commands run locally, with no connection to flight hardware or an external service.
+Choose **Launch Mission Control** in the On shift scene (chapter 02) or in the K2 Space experience entry. The full-screen console loads on demand. Kestrel–01 is fictional. All telemetry and commands run locally, with no connection to flight hardware or an external service.
 
 In sunlight, the arrays supply about 128 W. After six seconds, or when you select **Enter eclipse**, generation drops to zero. Use **Investigate** to compare the three loads, preview a shutdown and send the command. The simulator rejects requests that would leave the spacecraft above the 40 W limit. Pausing the camera reduces demand from 98 W to 34 W and earns Flight Director. **Replay** restarts the exercise. Escape or the close button returns to the launch point.
 

@@ -141,7 +141,7 @@
       </div>
       <MountainGoat v-show="step === 0" />
       <div class="caption intro">
-        <p class="eyebrow">Staff frontend developer</p>
+        <p class="eyebrow">Frontend lead at K2 Space</p>
         <h1>
           Jacob<br />
           Alspaw<span>.</span>
@@ -149,14 +149,12 @@
         <p class="lede">I build the tools that fly satellites.<br />Sometimes I fly them, too.</p>
       </div>
       <div class="caption on-shift">
-        <p class="eyebrow">Loft Orbital</p>
+        <p class="eyebrow">Ground control</p>
         <h2>
           On<br />
           shift<span>.</span>
         </h2>
-        <p class="lede">
-          As a certified satellite pilot, I help monitor the fleet and respond when something goes wrong in orbit.
-        </p>
+        <p class="lede">My dashboards stream thousands of metrics per second. Operators choose what to watch.</p>
         <button
           class="launch-mission"
           aria-haspopup="dialog"

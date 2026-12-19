@@ -6,12 +6,12 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
-      title: "Jacob Alspaw — Staff frontend developer & satellite operator",
+      title: "Jacob Alspaw — Frontend lead at K2 Space & satellite operator",
       meta: [
         {
           name: "description",
           content:
-            "Engineering work, experiments and adventures from Jacob Alspaw, frontend developer, team lead, climber and certified satellite pilot.",
+            "Jacob Alspaw leads frontend development for ground control software at K2 Space. His dashboards stream thousands of metrics per second.",
         },
         { name: "theme-color", content: "#0a3033" },
         { property: "og:title", content: "Jacob Alspaw — From the ground up" },
