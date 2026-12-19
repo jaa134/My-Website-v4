@@ -69,6 +69,10 @@ Pushes and pull requests run desktop and mobile Chromium plus the visual compari
 
 ## Deploy
 
+[Connect Hostinger and publish a release](docs/hostinger.md). GitHub Actions checks the static files and saves a release archive on `main`. Once enabled, the Hostinger job publishes successful pushes, checks the public site and attempts to restore replaced files on failure.
+
+### Other hosts
+
 Run `npm ci` first. Choose one build for your host. Both commands write to `.output/`, so deploy the result of the command you just ran.
 
 | Host                | Build command      | What to publish                                                                                     |
@@ -78,7 +82,7 @@ Run `npm ci` first. Choose one build for your host. Both commands write to `.out
 
 On a static host, set the error document to `404.html` and return HTTP 404 for missing paths. The Node.js build handles this automatically.
 
-Use `npm run preview` after a server build to test it locally. The site references assets from the domain root. A host serving under a subdirectory needs those paths adjusted. The CI workflow validates changes and leaves deployment to the host.
+Use `npm run preview` after a server build to test it locally. The site references assets from the domain root. A host serving under a subdirectory needs those paths adjusted.
 
 ## Project structure
 

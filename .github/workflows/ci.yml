@@ -4,18 +4,26 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      hostinger:
+        description: Hostinger action after tests pass on main
+        type: choice
+        default: checks-only
+        options:
+          - checks-only
+          - check-connection
+          - publish
   schedule:
     - cron: "27 7 * * 1"
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
@@ -44,6 +52,19 @@ jobs:
       - name: All browser projects including Firefox and WebKit
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npx playwright test
+      - name: Generate and check the static Hostinger site
+        run: |
+          npm run generate
+          node scripts/verify-release.mjs
+      - name: Save the verified site
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portfolio-${{ github.sha }}
+          path: .output/public/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
       - name: Save browser report and failure evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -52,3 +73,48 @@ jobs:
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+  hostinger:
+    name: Hostinger
+    needs: check
+    if: >-
+      github.repository == 'jaa134/My-Website-v4' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && vars.HOSTINGER_AUTO_DEPLOY == 'true') ||
+       (github.event_name == 'workflow_dispatch' && (inputs.hostinger == 'check-connection' || inputs.hostinger == 'publish')))
+    environment:
+      name: production
+      url: https://jacob-alspaw.com/
+    concurrency:
+      group: hostinger-production
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: portfolio-${{ github.sha }}
+          path: .output/public
+      - name: Check release and reject an outdated main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/verify-release.mjs
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]; then
+            echo "::error::main has moved. Run the workflow on the latest commit."
+            exit 1
+          fi
+      - name: Verify SSH access and publish when requested
+        env:
+          HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
+          HOSTINGER_PORT: ${{ secrets.HOSTINGER_PORT }}
+          HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
+          HOSTINGER_KEY: ${{ secrets.HOSTINGER_KEY }}
+          HOSTINGER_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          MODE: ${{ github.event_name == 'push' && 'publish' || inputs.hostinger }}
+        run: bash scripts/hostinger.sh "$MODE"
