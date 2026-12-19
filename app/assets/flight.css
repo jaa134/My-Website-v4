@@ -1,0 +1,442 @@
+.story {
+  background: #f9e4b3;
+}
+.story.enabled {
+  height: 555vh;
+  height: 555svh;
+}
+.story:not(.enabled) :is(.craft, .earth, .blue-hour, .cliff, .specks, .spark) {
+  display: none;
+}
+.flight {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 330px;
+  color: #fff5df;
+}
+.scenery,
+.horizon,
+.ground,
+.sunrise,
+.blue-hour,
+.craft,
+.craft canvas,
+.specks,
+.cliff,
+.texture,
+.scenery:after,
+.craft:after {
+  position: absolute;
+  inset: 0;
+}
+.scenery {
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 64% 45%, #152f50, #030c1a 77%);
+}
+.horizon,
+.sunrise {
+  background-color: #f9e4b3;
+}
+.sunrise {
+  background-image: url('/art/day.webp');
+}
+.blue-hour {
+  background-color: #0a1d38;
+  background-image: url('/art/night.webp');
+  opacity: 0;
+}
+.sunrise,
+.blue-hour {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 71% bottom;
+}
+.specks {
+  background: url('/art/stars.png') repeat;
+  top: -40%;
+  opacity: 0;
+}
+.twinkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.twinkles.lit {
+  opacity: 1;
+}
+.twinkles i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fffdf2;
+  box-shadow:
+    0 0 3px 0.5px #d9edffbf,
+    0 0 9px 2px #9bceff55;
+  animation: starlight ease-in-out infinite paused;
+}
+.twinkles.lit i {
+  animation-play-state: running;
+}
+@keyframes starlight {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  36% {
+    opacity: 0.96;
+  }
+  68% {
+    opacity: 0.32;
+  }
+  80% {
+    opacity: 0.52;
+  }
+}
+.earth {
+  background: url('/art/earth.webp') center/contain no-repeat;
+  position: absolute;
+  width: max(140vw, 110vh);
+  aspect-ratio: 2150/768;
+  left: 50%;
+  top: 99%;
+  opacity: 0;
+  transform-origin: 50% 10%;
+}
+.spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: #fffbed;
+  border-radius: 50%;
+  box-shadow: 0 0 16px 5px #ffdc94;
+  opacity: 0;
+}
+.spark:before {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 14vmin;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #fff7cb);
+}
+.craft {
+  opacity: 0;
+}
+.craft canvas {
+  width: 100%;
+  height: 100%;
+}
+.still {
+  width: 784px;
+  max-width: none;
+  transform-origin: 0 0;
+}
+.craft:after {
+  content: '';
+  background: linear-gradient(90deg, transparent 39%, #020812ed 66%);
+  opacity: var(--shade, 0);
+}
+.cliff {
+  opacity: 0;
+  background: #082f35;
+}
+.cliff::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  max-width: 300dvh;
+  /* Align the climber and the peak independently without stretching either drawing. */
+  background:
+    url('/art/ascent.svg') 32% top / auto 100% no-repeat,
+    url('/art/valley.svg') 10% top / auto 100% no-repeat;
+}
+.cliff::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--edge);
+  background: linear-gradient(#071e2aa6, transparent);
+}
+.scenery:after {
+  content: '';
+  background: linear-gradient(transparent 79%, #041723bd);
+}
+.texture {
+  background: url('/art/grain.png');
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+}
+.caption {
+  position: absolute;
+  left: 7.45vw;
+  /* Center with insets so the scroll animation can own the transform across resizes. */
+  top: 0;
+  bottom: 2%;
+  height: fit-content;
+  margin-block: auto;
+  width: 38%;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.caption.intro {
+  visibility: visible;
+  opacity: 1;
+  color: #103837;
+  bottom: 13%;
+  width: 42%;
+}
+.caption.off-duty {
+  left: 59%;
+}
+.caption.migration {
+  left: 58%;
+  width: 36%;
+}
+.caption h1,
+.caption h2 {
+  font-size: min(11.4vw, 18.4vh);
+  line-height: 0.832;
+  margin: 0.115em 0 0.171em -0.024em;
+}
+.caption h2 {
+  font-size: min(9.45vw, 15.6vh);
+}
+.migration h2 {
+  font-size: min(13.5vw, 21vh);
+}
+.lede {
+  font:
+    500 clamp(16px, min(1.83vw, 3.6vh), 36px)/1.35 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.026em;
+  max-width: 18.5em;
+  text-wrap: pretty;
+}
+.off-duty .lede {
+  max-width: 16em;
+}
+.flight-controls {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: max(3.35vh, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flight-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  text-shadow: 0 1px 5px #071419;
+}
+.next {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: clamp(14px, 1.2vw, 22px);
+  font-weight: 500;
+}
+.next span {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 100%;
+  border: 1px solid #ffefc886;
+  font-size: 1.25em;
+}
+.steps {
+  display: flex;
+}
+.steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 clamp(13px, 1.08vw, 20px)/1 var(--mono);
+  position: relative;
+}
+.steps button:after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  background: #ff8c53;
+  width: 18px;
+  height: 3px;
+  transform: scaleX(0);
+  transition: transform 0.18s;
+}
+.steps button[aria-current]:after,
+.steps button:hover:after {
+  transform: scaleX(1);
+}
+.track,
+.track i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+}
+.track i {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--orange);
+}
+@media (max-aspect-ratio: 105/100) {
+  .flight {
+    --landscape-height: min(63%, calc(100% - 180px));
+  }
+  .sunrise,
+  .blue-hour {
+    background-size: max(100%, 100svh) var(--landscape-height);
+  }
+  .caption,
+  .caption.intro,
+  .caption.migration {
+    top: max(13svh, calc(var(--edge) + 12px));
+    bottom: auto;
+    left: var(--gutter);
+    width: 88%;
+  }
+  .caption.intro {
+    top: calc(var(--edge) + 12px);
+    bottom: var(--landscape-height);
+  }
+  .caption h1,
+  .caption h2 {
+    font-size: min(15.15vw, 11svh);
+    margin: 0.18em 0 0.21em -0.025em;
+    line-height: 0.91;
+  }
+  .caption h1 br,
+  .caption h2 br {
+    display: none;
+  }
+  .migration h2 {
+    font-size: min(21vw, 12svh);
+    margin: 0.13em 0;
+  }
+  .caption .lede {
+    font-size: clamp(15px, min(4.25vw, 2.62svh), 25px);
+    line-height: 1.32;
+    max-width: 23em;
+  }
+  .cliff::before {
+    /* Keep the high hand below the navigation and the lowest foothold above the caption. */
+    top: max(0px, calc(var(--edge) - 7svh));
+    height: clamp(46%, calc(100% - 210px - env(safe-area-inset-bottom)), 69%);
+    background-position: calc(32% + 20vw) top, 10% top;
+    mask-image: linear-gradient(transparent, black 11%, black 84%, transparent);
+  }
+  .caption.off-duty {
+    top: auto;
+    bottom: max(12svh, calc(78px + env(safe-area-inset-bottom)));
+    left: var(--gutter);
+  }
+  .craft:after {
+    background: linear-gradient(#030918 16%, #020812d9 33%, transparent 53%);
+  }
+  .flight-controls {
+    bottom: max(2.35svh, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 460px) and (max-aspect-ratio: 105/100) {
+  .caption.off-duty {
+    bottom: max(62px, calc(52px + env(safe-area-inset-bottom)));
+  }
+  .off-duty h2 {
+    font-size: min(14vw, 9svh);
+  }
+  .off-duty .lede {
+    font-size: 14px;
+  }
+}
+@media (max-width: 460px) {
+  .flight-controls {
+    left: 4vw;
+    right: 3vw;
+  }
+  .next {
+    font-size: 13px;
+    gap: 0.5em;
+  }
+  .flight-controls .next span {
+    font-size: 15px;
+  }
+  .steps button {
+    min-width: 39px;
+  }
+}
+@media (max-width: 360px) {
+  .steps button {
+    min-width: 33px;
+  }
+  .next {
+    font-size: 12px;
+  }
+}
+@media (max-height: 540px) and (aspect-ratio > 105/100) {
+  .caption h2 {
+    font-size: min(11vw, 15vh);
+  }
+  .caption .lede {
+    font-size: clamp(13px, 3.6vh, 17px);
+  }
+  .caption.intro {
+    bottom: 18%;
+    width: max(42%, 182px);
+  }
+  .intro h1 {
+    font-size: min(7.5vw, 15svh);
+    margin: 0.18em 0 0.21em -0.025em;
+    line-height: 0.91;
+  }
+  .intro h1 br {
+    display: none;
+  }
+  .caption.intro .lede {
+    font-size: clamp(12px, min(2.77vw, 3.6svh), 17px);
+  }
+  .caption .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .caption.intro .eyebrow {
+    font-size: clamp(9px, 2vw, 10px);
+  }
+  .flight-controls {
+    bottom: 2vh;
+  }
+  .next span {
+    font-size: 14px;
+  }
+}
+.landscape {
+  position: absolute;
+  left: 71%;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  translate: -71% 0;
+}
+.ground {
+  transform: var(--lift, none);
+}
+@media (max-aspect-ratio: 105/100) {
+  .landscape {
+    width: max(100%, 100svh);
+    height: var(--landscape-height);
+  }
+}

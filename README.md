@@ -1,0 +1,65 @@
+# Jacob Alspaw — From the ground up
+
+A self-contained Nuxt 4 and Vue 3 portfolio. The page opens on an illustrated mountain lookout, follows a light into orbit, and returns through a satellite lens to an illustrated climb above the same lookout. The sections below the journey cover career history, selected projects and photos. The journey ends at a lakeside campfire with contact links.
+
+## Run locally
+
+Use Node 22.22.0 (the version in `.nvmrc`) and npm. On a fresh copy, run `npm ci`, then `npm run dev`. Open the local address printed by Nuxt.
+
+| Command | Purpose |
+| --- | --- |
+| `node --test scripts/*.test.mjs` | Check the Mission Control simulation and passport globe. |
+| `npm run typecheck` | Check the TypeScript code and Vue templates. |
+| `npm run build` | Produce a server-rendered site in `.output`. |
+| `npm run preview` | Serve the production build locally. |
+| `npm run generate` | Generate a static site in `.output/public` for a static host. |
+
+## Editing the site
+
+- Change the contact address, profile links, career, projects and photo captions in `app/data/portfolio.ts`. Replace the résumé PDF in `public/documents` when needed.
+- Edit the four opening chapters in `app/components/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. GSAP ScrollTrigger reads the page position. Lenis smooths desktop wheel input. Touch scrolling remains native.
+- The fourth chapter layers `public/art/ascent.svg` over `public/art/valley.svg`. Adjust the framing in the `.cliff` rules in `app/assets/flight.css`. The earlier photo crops remain in `public/photos/ridgeline*.webp`.
+- The Three.js satellite lives in `app/scene/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
+- Change global styles and opening layouts in `app/assets`. Experience, Workbench and Journal use scoped styles in their Vue files. All photos, illustrations and fonts are local. Font licenses are in `public/fonts`.
+- The footer's motion button saves a preference on this device. With reduced motion enabled the lookout leads directly to the regular portfolio. Contact uses an email link and clipboard button. There is no form service, tracking or remote API to configure.
+
+The contact illustration uses `public/art/campsite.svg` and `app/components/Campfire.vue`. They share a 1000 × 800 drawing area. The flame, embers, reflected light, stars and satellite pause when the campsite leaves the screen. With motion off, the campfire stays lit in a still landscape.
+
+## Quick review
+
+Try the numbered chapter links and reverse the scroll. Expand the career entries, solve the PiClock challenge, and switch projects. The journal supports swipes, buttons and arrow keys while a gallery button has focus. Check the compact menu, keyboard navigation and the footer motion setting on a narrow screen.
+
+## Mission Control
+
+Choose **Launch Mission Control** in the On shift scene (chapter 02) or in the Loft Orbital experience entry. The full-screen console loads on demand. Kestrel–01 is fictional. All telemetry and commands run locally, with no connection to flight hardware or an external service.
+
+In sunlight, the arrays supply about 128 W. After six seconds, or when you select **Enter eclipse**, generation drops to zero. Use **Investigate** to compare the three loads, preview a shutdown and send the command. The simulator rejects requests that would leave the spacecraft above the 40 W limit. Pausing the camera reduces demand from 98 W to 34 W and earns Flight Director. **Replay** restarts the exercise. Escape or the close button returns to the launch point.
+
+On small screens, use the Telemetry, Systems and Command buttons to switch panels. The mission log is inside Command. With motion turned off, the exercise advances on input, with a still spacecraft and immediate command feedback. The same still illustration appears when WebGL is unavailable.
+
+Edit the simulation in `app/scene/mission.ts`. The console and its spacecraft view live in `app/components/MissionControl.vue` and `app/components/MissionOrbiter.vue`. The opening scene and simulator share the Three.js model in `app/scene/orbiter.ts`.
+
+## NoradTrack simulation
+
+The first Workbench project replays one modeled orbit of the ISS, Hubble or Aqua from 18 December 2026 at 20:00 UTC. Press Play for 240× playback or use the slider to inspect the ground track, time and altitude. The dashed path shows the rest of the orbit. This is an offline simulation. The full project opens separately.
+
+The [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php) snapshot in `scripts/elements.json` uses catalog IDs 25544, 20580 and 27424. Run `npm run tracks` to regenerate `app/data/tracks.json` with satellite.js. To change the date, replace the three element sets and set the UTC start time in `scripts/build-tracks.mjs` near their epochs. The map uses the land outlines from the previous portfolio.
+
+## Lookout and trail patches
+
+The foreground pines, birds, clouds, smoke, night lights and occasional snow live in `Wilderness.vue`. The goat is a separate button so it stays reachable with a keyboard. All three layers share the same landscape coordinates and scroll transform. Motion can be disabled in the footer, and the site honors the device preference on first visit.
+
+The shield in the header opens a collection of nine patches with hints. The browser saves the IDs of earned patches, stamped destinations and viewed Field Notes photos under `ja-expedition-v1` in local storage. Visitors who block storage can still collect patches during a visit. There is no sign-in or server-side profile.
+
+## Interactive projects
+
+- NoradTrack starts on a rotatable globe. Drag horizontally, use the arrow keys, or change the view to Map. Dragging the globe pauses playback. Both views use the same time, satellite selection and orbit data.
+- PiClock plays a pattern of three, five or eight lights. Start the challenge, then repeat the sequence by tapping the numbered buttons or pressing 1 through 4 with the game in focus. Replay repeats the same sequence. Play again creates a new one. Sound effects are optional and start muted. A correct pattern turns the clock off and earns Early Bird.
+- Synchrony plays three original demo clips in `public/music`. Its waveform comes from the volume samples in `app/data/music.json` and the record turns with the playhead. Playback is local to the page. No Spotify account or network session is involved.
+- CWRUded uses a schematic campus with six buildings. The simulator interpolates between illustrative occupancy samples from 6 AM to 10 PM in `CampusDemo.vue`. No actual occupancy or Wi-Fi data is collected.
+
+## Field notes and passport
+
+The milestone buttons open related journal photos. Browsing all six distinct photos earns the Shutterbug patch. Swipes, arrow keys, gallery buttons and milestone shortcuts all count. The rodeo story hides a second patch. The passport uses ten stops selected from the previous portfolio. Update the travel notes, approximate coordinates and country codes in `app/data/trips.ts`. Store each corresponding WebP photograph in `public/photos` with the destination ID as its filename.
+
+The passport and NoradTrack use the same orthographic globe component, built with d3-geo, Canvas and the land outlines from the original portfolio. Select a pin or country to open a postcard and stamp it. Five different stamps earn the Globetrotter patch.
