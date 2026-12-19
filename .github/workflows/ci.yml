@@ -47,10 +47,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Chromium desktop, mobile and visual checks
-        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')
         run: npm run test:ci
       - name: All browser projects including Firefox and WebKit
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # Firefox requires a home directory owned by the container user. Actions mounts /github/home from the host.
+        env:
+          HOME: /root
         run: npx playwright test
       - name: Generate and check the static Hostinger site
         run: |

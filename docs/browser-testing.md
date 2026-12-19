@@ -35,7 +35,7 @@ The [fixture](../tests/fixtures/site.ts) fails a test on uncaught page errors an
 
 ## Continuous integration
 
-The [workflow](../.github/workflows/ci.yml) builds once. Pushes and pull requests run `npm run test:ci` for Chromium desktop, Chromium mobile and the visual comparisons. Every Monday at 07:27 UTC and on manual runs, `npx playwright test` adds Firefox desktop and WebKit mobile. The [configuration](../playwright.config.ts) retries a failed CI test once.
+The [workflow](../.github/workflows/ci.yml) runs `npm run test:ci` for desktop and mobile Chromium and visual comparisons on pull requests and pushes to feature branches. Pushes to `main`, manual runs and the Monday 07:27 UTC schedule run `npx playwright test` across all projects. Firefox and WebKit must pass before the workflow can publish to Hostinger. The [configuration](../playwright.config.ts) retries a failed CI test once.
 
 Open the **playwright-report** artifact on the run page within seven days. Extract the folder and use `npx playwright show-report path/to/extracted-folder`. Open a failed test to inspect its screenshot, video and trace. A visual failure also shows the expected, actual and difference images.
 

@@ -65,7 +65,7 @@ After `npm run check`, install Chromium with `npx playwright install chromium` a
 | [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                                          |
 | [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                                      |
 
-Pushes and pull requests run desktop and mobile Chromium plus the visual comparisons. Monday and manual runs add desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
+Pull requests and pushes to feature branches run desktop and mobile Chromium plus the visual comparisons. Pushes to `main`, Monday runs and manual runs also check desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
 
 ## Deploy
 
