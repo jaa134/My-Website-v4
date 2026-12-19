@@ -156,7 +156,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  max-width: 300dvh;
+  max-width: 300lvh;
   /* Align the climber and the peak independently without stretching either drawing. */
   background:
     url("/art/ascent.svg") 32% top / auto 100% no-repeat,
@@ -312,7 +312,7 @@
   }
   .caption.intro {
     top: calc(var(--edge) + 12px);
-    bottom: var(--landscape-height);
+    bottom: calc(var(--landscape-height) + var(--toolbar-space, 0px));
   }
   .caption h1,
   .caption h2 {
@@ -336,7 +336,7 @@
   .cliff::before {
     /* Keep the high hand below the navigation and the lowest foothold above the caption. */
     top: max(0px, calc(var(--edge) - 7svh));
-    height: clamp(46%, calc(100% - 210px - env(safe-area-inset-bottom)), 69%);
+    height: clamp(46svh, 100svh - 210px - env(safe-area-inset-bottom), 69svh);
     background-position:
       calc(32% + 20vw) top,
       10% top;
@@ -345,6 +345,7 @@
   .caption.off-duty {
     top: auto;
     bottom: max(12svh, calc(78px + env(safe-area-inset-bottom)));
+    margin-bottom: var(--toolbar-space, 0px);
     left: var(--gutter);
   }
   .craft:after {
@@ -435,6 +436,28 @@
 }
 .ground {
   transform: var(--lift, none);
+}
+/* Keep the sticky stage and WebGL buffer independent of the browser toolbar. */
+@media (pointer: coarse) {
+  .story.enabled .flight {
+    height: 100lvh;
+    --toolbar-space: calc(100lvh - 100svh);
+    --landscape-height: min(63svh, 100svh - 180px);
+  }
+  /* Frame the opening artwork and goat together above the expanded toolbar. */
+  .story.enabled :is(.ground, .slope) {
+    height: 100svh;
+  }
+  .story.enabled .ground::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(-1 * var(--toolbar-space));
+    height: calc(1.5 * var(--toolbar-space));
+    background: linear-gradient(transparent, #082f35 33%);
+  }
+  .story.enabled :is(.flight-controls, .track) {
+    translate: 0 calc(100dvh - 100lvh);
+  }
 }
 @media (max-aspect-ratio: 105/100) {
   .landscape {

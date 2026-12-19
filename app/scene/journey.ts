@@ -158,10 +158,11 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     lastMode = "";
   function update() {
     const y = window.scrollY;
-    const length = Math.max(1, root.offsetHeight - height);
+    const storyHeight = root.offsetHeight;
+    const length = Math.max(1, storyHeight - height);
     t = clamp(y / length) * 3;
     const step = Math.round(t);
-    const mode = y >= root.offsetHeight - (header?.offsetHeight ?? 80) - 1 ? "paper" : t < 0.195 ? "sun" : "dark";
+    const mode = y >= storyHeight - (header?.offsetHeight ?? 80) - 1 ? "paper" : t < 0.195 ? "sun" : "dark";
     if (step !== lastStep || mode !== lastMode) {
       report(step, mode);
       lastStep = step;
@@ -183,11 +184,9 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     height = stage.clientHeight;
     model?.resize(width, height);
     update();
-    draw();
   });
   observer.observe(stage);
   update();
-  draw();
   return {
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.

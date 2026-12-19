@@ -150,8 +150,8 @@ export function createOrbiter(canvas: HTMLCanvasElement) {
     camera.top = h / 2;
     camera.bottom = -h / 2;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85, Math.sqrt(2600000 / (w * h))));
-    renderer.setSize(w, h, false);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.85, Math.sqrt(2600000 / (w * h)));
+    renderer.setDrawingBufferSize(w, h, ratio);
   }
   function paint(x: number, y: number, scale: number, roll: number, yaw: number, pitch: number, open: number) {
     camera.near = 0.1;
