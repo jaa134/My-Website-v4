@@ -1,6 +1,6 @@
 # Jacob Alspaw · From the ground up
 
-**[Live site · jacob-alspaw.com](https://jacob-alspaw.com/)** (previous version) · [Run v4 locally](#run-locally)
+**[Live site · jacob-alspaw.com](https://jacob-alspaw.com/)** · [Run v4 locally](#run-locally)
 
 [![Continuous integration](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml)
 [![Nuxt 4](docs/images/badges/nuxt.svg)](nuxt.config.ts)
