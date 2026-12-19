@@ -28,3 +28,35 @@ test("header and opening copy fit from small phones to large screens", async ({ 
     });
   }
 });
+
+test("phone header keeps four separate tap targets with a labelled menu", async ({ page }) => {
+  await openSite(page);
+  await page.evaluate(() => document.fonts.ready);
+  const header = page.getByRole("banner");
+  const menu = header.getByRole("button", { name: /menu/i });
+  const nav = header.getByRole("navigation", { name: "Primary" });
+
+  for (const width of [280, 320, 360, 361, 390, 430]) {
+    await test.step(width + "px", async () => {
+      await page.setViewportSize({ width, height: 640 });
+      await expect(menu).toHaveAccessibleName("Open menu");
+      await expect(menu.locator("span")).toBeVisible({ visible: width > 360 });
+      const targets = header.locator(":scope > a, :scope > button");
+      await expect(targets).toHaveCount(4);
+      const bounds = await targets.evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().toJSON()));
+      let right = 0;
+      for (const box of bounds) {
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.left - right).toBeGreaterThanOrEqual(8);
+        expect(box.right).toBeLessThanOrEqual(width);
+        right = box.right;
+      }
+      await menu.click();
+      await expect(menu).toHaveAccessibleName("Close menu");
+      await expect(nav).toBeVisible();
+      await menu.click();
+      await expect(nav).toBeHidden();
+    });
+  }
+});

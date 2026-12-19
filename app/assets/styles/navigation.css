@@ -72,21 +72,28 @@
 }
 @media (max-width: 910px) {
   .site-header {
-    gap: 17px;
+    gap: clamp(8px, 3vw, 17px);
   }
   .site-header .brand {
-    width: 49px;
+    width: clamp(44px, 12vw, 49px);
+  }
+  .patch-button span {
+    display: none;
   }
   .site-header nav {
     display: none;
   }
   .menu-button {
-    display: block;
+    display: inline-flex;
     order: 3;
+    min-width: 44px;
+    justify-content: center;
+    gap: 7px;
   }
   .cv {
     padding: 0 1em;
     gap: 0.6em;
+    white-space: nowrap;
   }
   .open nav {
     display: flex;
@@ -96,7 +103,7 @@
     padding: 12px var(--gutter) 26px;
     flex-direction: column;
     gap: 0;
-    max-height: calc(100dvh - 68px);
+    max-height: calc(100dvh - var(--edge));
     overflow: auto;
   }
   .open nav a {
@@ -120,28 +127,16 @@
     width: 46px;
   }
 }
-@media (max-width: 900px) {
-  .patch-button span {
+@media (max-width: 360px) {
+  .menu-button span {
     display: none;
   }
-}
-@media (max-width: 395px) {
-  .site-header {
-    gap: 7px;
-  }
-  .site-header .cv {
-    padding: 0 0.75em;
-  }
-  .site-header .brand {
-    width: 42px;
+  .cv {
+    padding: 0 0.8em;
   }
 }
-@media (max-width: 330px) {
-  .site-header {
-    gap: 3px;
-    font-size: 13px;
-  }
-  .site-header .brand {
-    width: 38px;
+@media (max-width: 309px) {
+  .cv span {
+    display: none;
   }
 }
