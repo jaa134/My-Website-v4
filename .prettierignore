@@ -11,3 +11,7 @@ package-lock.json
 public/
 app/data/datasets/*.json
 scripts/elements.json
+
+# Playwright local output
+playwright-report/
+test-results/

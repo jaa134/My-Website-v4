@@ -31,6 +31,8 @@ The contact illustration uses `public/art/campsite.svg` and `app/components/scen
 
 ## Manual checks
 
+Run the [automated browser tests](browser-testing.md) first. Use the following checks for visual review and physical devices.
+
 Try the numbered chapter links and reverse the scroll. Expand the career entries, solve the PiClock challenge, and switch projects. The journal supports swipes, buttons and arrow keys while a gallery button has focus. Check the compact menu, keyboard navigation and the footer motion setting on a narrow screen.
 
 Use the keyboard to open and exit Mission Control, then confirm the page returns to the same scroll position. On a small screen, switch between Telemetry, Systems and Command. Turn off motion and repeat from the K2 Space entry.
@@ -65,7 +67,7 @@ Add each project to `app/data/projects.ts` and register its demo by ID in `app/c
 
 - NoradTrack starts on a rotatable globe. Drag horizontally, use the arrow keys, or change the view to Map. Dragging the globe pauses playback. Both views use the same time, satellite selection and orbit data.
 - PiClock plays a pattern of three, five or eight lights. Start the challenge, then repeat the sequence by tapping the numbered buttons or pressing 1 through 4 with the game in focus. Replay repeats the same sequence. Play again creates a new one. Sound effects are optional and start muted. A correct pattern turns the clock off and earns Early Bird.
-- Synchrony plays three original demo clips in `public/music`. Its waveform comes from the volume samples in `app/data/datasets/music.json` and the record turns with the playhead. Playback is local to the page. No Spotify account or network session is involved.
+- Synchrony plays three original demo clips in `public/music`. Its waveform comes from the volume samples in `app/data/datasets/music.json` and the record turns with the playhead. The player loads the selected clip as a local object URL so visitors can seek even when the server delivers the whole file. Changing tracks or leaving the demo releases the previous URL. No Spotify account or network session is involved.
 - CWRUded uses a schematic campus with six buildings. The simulator interpolates between illustrative occupancy samples from 6 AM to 10 PM in `CampusDemo.vue`. No actual occupancy or Wi-Fi data is collected.
 
 ## Field notes and passport

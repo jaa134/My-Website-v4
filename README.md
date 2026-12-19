@@ -31,7 +31,7 @@ Open the local URL printed by Nuxt. The motion control in the footer lets you sk
 
 ## Check a change
 
-Run `npm run check` before pushing. It runs the same five checks as [GitHub Actions](.github/workflows/ci.yml) on pushes and pull requests.
+Run `npm run check` to lint, check formatting and types, run unit tests and build the site. [GitHub Actions](.github/workflows/ci.yml) also tests the production build in real browsers.
 
 | Command                | What it does                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------- |
@@ -42,6 +42,12 @@ Run `npm run check` before pushing. It runs the same five checks as [GitHub Acti
 | `npm run build`        | Builds the server-rendered site in `.output/`.                                  |
 
 To apply automatic fixes, run `npm run lint:fix`, then `npm run format`. Review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
+
+## Browser tests
+
+After `npm run check`, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Playwright checks desktop and mobile interactions, all nine achievements, keyboard navigation and accessibility.
+
+Pushes and pull requests include visual comparisons against reviewed Linux screenshots. Weekly and manual runs also exercise Firefox and WebKit. The [browser testing guide](docs/browser-testing.md) covers setup, individual tests, failure reports and reviewing new screenshots.
 
 ## Deploy
 

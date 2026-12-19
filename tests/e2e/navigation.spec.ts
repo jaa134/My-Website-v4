@@ -1,0 +1,40 @@
+import { readFile } from "node:fs/promises";
+import { expect, openSite, test } from "../fixtures/site";
+
+test("the menu links reach each section and Escape restores menu focus", async ({ page }) => {
+  await openSite(page);
+  const menu = page.locator(".menu-button");
+  const compact = await menu.isVisible();
+  if (compact) {
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  }
+  for (const name of ["Experience", "Projects", "About", "Passport", "Contact"]) {
+    if (compact) await menu.click();
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }).click();
+    const id = "#" + name.toLowerCase();
+    await expect(page).toHaveURL(new RegExp(id + "$"));
+    await expect(page.locator(id).getByRole("heading", { level: 2 })).toBeInViewport();
+    if (compact) await expect(menu).toHaveAttribute("aria-expanded", "false");
+  }
+  await page.getByRole("link", { name: "Back to top" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+});
+
+test("the current job opens by default and visitors can expand Loft and download the résumé", async ({ page }) => {
+  await openSite(page);
+  const jobs = page.locator("#experience details");
+  await expect(jobs.locator("summary").filter({ hasText: "K2 Space" })).toBeVisible();
+  await expect(page.locator("#experience details[open] summary")).toContainText("K2 Space");
+  const loft = jobs.filter({ hasText: "Loft Orbital" });
+  await expect(loft).not.toHaveAttribute("open", "");
+  await loft.locator("summary").click();
+  await expect(loft.getByText(/650 components/)).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download résumé/ }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("Alspaw-Jacob-Resume.pdf");
+  expect((await readFile(await file.path())).subarray(0, 5).toString()).toBe("%PDF-");
+});
