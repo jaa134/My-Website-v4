@@ -74,6 +74,8 @@ Run `npm ci` first. Choose one build for your host. Both commands write to `.out
 | Static file hosting | `npm run generate` | Serve the contents of `.output/public/` at the domain root, including `_nuxt/` and `_payload.json`. |
 | Node.js server      | `npm run build`    | Copy the entire `.output/` directory and start `node .output/server/index.mjs` from its parent.     |
 
+On a static host, set the error document to `404.html` and return HTTP 404 for missing paths. The Node.js build handles this automatically.
+
 Use `npm run preview` after a server build to test it locally. The site references assets from the domain root. A host serving under a subdirectory needs those paths adjusted. The CI workflow validates changes and leaves deployment to the host.
 
 ## Project structure
