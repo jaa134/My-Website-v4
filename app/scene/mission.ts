@@ -10,8 +10,9 @@ export const systems = [
   { id: "camera", name: "Imaging camera", watts: 64, role: "The camera can pause until sunrise." },
   { id: "radio", name: "Radio", watts: 12, role: "The radio keeps the ground link open." },
 ] as const;
-type System = (typeof systems)[number];
-type Phase = "sun" | "alert" | "inspect" | "review" | "uplink" | "rejected" | "stable";
+export type System = (typeof systems)[number];
+export type Phase = "sun" | "alert" | "inspect" | "review" | "uplink" | "rejected" | "stable";
+export type LogEntry = { time: string; message: string };
 export const limit = 40;
 const fullLoad = systems.reduce((sum, item) => sum + item.watts, 0);
 
@@ -29,7 +30,7 @@ export function useMission(motion: Ref<boolean>, complete: () => void) {
   const solar = computed(() => (inShadow.value ? 0 : 128 + Math.round(3 * Math.sin(elapsed.value))));
   const net = computed(() => solar.value - draw.value);
   const readings = ref<number[]>([]);
-  const log = ref<{ time: string; message: string }[]>([]);
+  const log = ref<LogEntry[]>([]);
   const clock = computed(() => new Date(Date.UTC(2026, 0, 1, 14, 32, 8 + elapsed.value)).toISOString().slice(11, 19));
   let interval: ReturnType<typeof setInterval>;
   let transmission: ReturnType<typeof setTimeout>;

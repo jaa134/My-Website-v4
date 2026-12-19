@@ -44,7 +44,7 @@ In sunlight, the arrays supply about 128 W. After six seconds, or when you selec
 
 On small screens, use the Telemetry, Systems and Command buttons to switch panels. The mission log is inside Command. With motion turned off, the exercise advances on input, with a still spacecraft and immediate command feedback. The same still illustration appears when WebGL is unavailable.
 
-Edit the simulation in `app/scene/mission.ts`. The console and its spacecraft view live in `app/components/mission/`. The opening scene and simulator share the Three.js model in `app/scene/orbiter.ts`.
+Edit the simulation in `app/scene/mission.ts`. In [the mission folder](../app/components/mission/), `MissionControl.vue` coordinates panel selection, keyboard focus and the flight lifecycle. `MissionTelemetry.vue` draws the chart, `MissionSystems.vue` handles load selection, and `MissionCommand.vue` shows the briefing, actions and log. `MissionOrbiter.vue` renders the spacecraft. The opening scene and simulator share the Three.js model in `app/scene/orbiter.ts`.
 
 ## NoradTrack simulation
 
