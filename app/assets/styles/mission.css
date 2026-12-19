@@ -1,0 +1,85 @@
+.launch-mission {
+  display: inline-flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65em 1.28em;
+  margin-top: 1.3em;
+  min-height: 44px;
+  font:
+    700 clamp(14px, 1.1vw, 19px)/1.2 DM,
+    Arial,
+    sans-serif;
+  color: var(--paper);
+  background: var(--pine);
+  border-radius: 3em;
+}
+.launch-mission span {
+  font-size: 1.2em;
+  transition: transform 0.24s;
+}
+.on-shift .launch-mission {
+  color: #0b1923;
+  background: #ff894d;
+  pointer-events: auto;
+}
+.launch-mission:disabled {
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .launch-mission:hover span {
+    transform: translate(2px, -2px);
+  }
+  .launch-mission:hover {
+    background: #ffa66e;
+    color: #07162b;
+  }
+}
+@media (max-height: 640px) {
+  .on-shift .launch-mission {
+    margin-top: 7px;
+    font-size: 13px;
+    padding: 0.4em 0.95em;
+  }
+}
+.mission {
+  --inset: clamp(14px, 4vw, 76px);
+  --bar: max(68px, min(10dvh, 104px));
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #050e1c;
+  color: var(--cream);
+}
+.mission::backdrop {
+  background: #050e1c;
+}
+.exit-mission {
+  z-index: 3;
+  position: absolute;
+  top: calc((var(--bar) - 44px) / 2 + env(safe-area-inset-top));
+  right: max(var(--inset), env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border: 1px solid #bddef860;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #081527;
+}
+.exit-mission:hover {
+  background: #16314b;
+}
+.connecting {
+  text-align: center;
+  margin-top: 42vh;
+}

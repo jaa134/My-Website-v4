@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { patches } from "~/composables/useExpedition";
-  import { notes } from "~/data/portfolio";
+  import { patches } from "~/data/patches";
+  import { notes } from "~/data/journal";
   const { progress, notice, persistent, load } = useExpedition();
   const complete = computed(() => progress.value.earned.length === patches.length);
   const current = computed(() => patches.find((p) => p.id === notice.value));

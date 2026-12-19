@@ -1,0 +1,147 @@
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  padding: 1em;
+  z-index: 120;
+  transform: translateY(-150%);
+  background: var(--paper);
+}
+.skip:focus {
+  transform: none;
+}
+.site-header {
+  position: fixed;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: clamp(18px, 3vw, 54px);
+  height: var(--edge);
+  padding: 0 var(--gutter);
+  color: var(--pine);
+  font-size: clamp(14px, 1.15vw, 20px);
+  font-weight: 700;
+  transition:
+    background-color 0.25s,
+    color 0.22s;
+}
+.site-header.dark {
+  color: var(--cream);
+  background: linear-gradient(#03121a99, transparent);
+}
+.site-header.paper,
+.site-header.open {
+  background: var(--paper);
+  color: var(--pine);
+  box-shadow: 0 1px #091e221c;
+}
+.site-header .brand {
+  margin-right: auto;
+  width: clamp(56px, 5vw, 95px);
+  flex-shrink: 0;
+}
+.site-header nav {
+  display: flex;
+  gap: clamp(18px, 3vw, 54px);
+}
+.cv {
+  order: 2;
+  border: 1.2px solid;
+  border-radius: 32px;
+  padding: 0 1.28em;
+  gap: 0.7em;
+}
+.menu-button,
+.backdrop {
+  display: none;
+}
+.patch-button {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 6px;
+  font: 600 13px var(--mono);
+}
+.patch-button:hover svg {
+  color: var(--orange);
+}
+@media (max-width: 910px) {
+  .site-header {
+    gap: 17px;
+  }
+  .site-header .brand {
+    width: 49px;
+  }
+  .site-header nav {
+    display: none;
+  }
+  .menu-button {
+    display: block;
+    order: 3;
+  }
+  .cv {
+    padding: 0 1em;
+    gap: 0.6em;
+  }
+  .open nav {
+    display: flex;
+    position: absolute;
+    inset: 100% 0 auto 0;
+    background: var(--paper);
+    padding: 12px var(--gutter) 26px;
+    flex-direction: column;
+    gap: 0;
+    max-height: calc(100dvh - 68px);
+    overflow: auto;
+  }
+  .open nav a {
+    padding-block: 0.5em;
+    font:
+      800 33px/1 Barlow,
+      sans-serif;
+    text-transform: uppercase;
+    border-top: 1px solid #18333344;
+  }
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    background: #04171abb;
+  }
+}
+@media (max-height: 520px) {
+  .site-header .brand {
+    width: 46px;
+  }
+}
+@media (max-width: 900px) {
+  .patch-button span {
+    display: none;
+  }
+}
+@media (max-width: 395px) {
+  .site-header {
+    gap: 7px;
+  }
+  .site-header .cv {
+    padding: 0 0.75em;
+  }
+  .site-header .brand {
+    width: 42px;
+  }
+}
+@media (max-width: 330px) {
+  .site-header {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .site-header .brand {
+    width: 38px;
+  }
+}

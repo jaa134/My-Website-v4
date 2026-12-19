@@ -1,31 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createRenderer, ref } from "vue";
-import { limit, systems, useMission } from "../app/scene/mission.ts";
+import { ref } from "vue";
+import { mountComposable } from "./mount-composable.mjs";
+import { limit, systems, useMission } from "../app/composables/useMission.ts";
 
 // Mount the composable with Vue's real lifecycle and a clock controlled by the test.
 function launch(t, motion = true) {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   globalThis.document = { hidden: false };
-  const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {} });
-  const award = t.mock.fn();
-  let sim;
-  const app = renderer.createApp({
-    setup() {
-      sim = useMission(ref(motion), award);
-      return () => null;
-    },
-  });
-  app.mount({});
-  let active = true;
-  const close = () => {
-    if (active) app.unmount();
-    active = false;
-  };
   t.after(() => {
-    close();
     delete globalThis.document;
   });
+  const award = t.mock.fn();
+  const { result: sim, close } = mountComposable(t, () => useMission(ref(motion), award));
   return { sim, award, close, tick: (ms) => t.mock.timers.tick(ms) };
 }
 

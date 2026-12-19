@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { address, links } from "~/data/portfolio";
-  import { patches } from "~/composables/useExpedition";
+  import { address, links } from "~/data/profile";
+  import { patches } from "~/data/patches";
   import type { OrbitPose } from "~/scene/journey";
 
   const lookout = ref<{ pause: () => OrbitPose | undefined }>();
@@ -24,14 +24,14 @@
   }
 
   const theme = ref<"sun" | "dark" | "paper">("sun");
-  const motion = ref(true);
+  const { motion, ready, toggleMotion } = useMotion();
+  const { copy, status: copyStatus } = useClipboard();
+  const copyLabels = { idle: "Copy email", copied: "Copied ✓", failed: "Select the address to copy" };
   const menu = ref(false);
   const awards = ref<{ open: () => void }>();
   const { progress } = useExpedition();
   provide("motion", motion);
   const toggle = ref<HTMLButtonElement>();
-  const copied = ref(false);
-  const copyFailed = ref(false);
   const nav = [
     ["Experience", "experience"],
     ["Projects", "projects"],
@@ -39,22 +39,6 @@
     ["Passport", "passport"],
     ["Contact", "contact"],
   ] as const;
-  let timeout: ReturnType<typeof setTimeout>;
-  async function copyAddress() {
-    try {
-      await navigator.clipboard.writeText(address);
-      copied.value = true;
-      copyFailed.value = false;
-    } catch {
-      copied.value = false;
-      copyFailed.value = true;
-    }
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      copied.value = false;
-      copyFailed.value = false;
-    }, 3000);
-  }
   function openAwards() {
     menu.value = false;
     awards.value?.open();
@@ -65,36 +49,8 @@
       toggle.value?.focus();
     }
   }
-  function changeMotion() {
-    motion.value = !motion.value;
-    try {
-      localStorage.setItem("portfolio-motion", String(motion.value));
-    } catch {
-      // The setting still applies for this visit when storage is unavailable.
-    }
-  }
-  const ready = ref(false);
-  onMounted(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const preference = () => {
-      let saved = null;
-      try {
-        saved = localStorage.getItem("portfolio-motion");
-      } catch {
-        // Fall back to the device's motion preference.
-      }
-      motion.value = saved === null ? !media.matches : saved === "true";
-    };
-    preference();
-    ready.value = true;
-    media.addEventListener("change", preference);
-    window.addEventListener("keydown", closeMenu);
-    onBeforeUnmount(() => {
-      window.removeEventListener("keydown", closeMenu);
-      media.removeEventListener("change", preference);
-      clearTimeout(timeout);
-    });
-  });
+  onMounted(() => window.addEventListener("keydown", closeMenu));
+  onBeforeUnmount(() => window.removeEventListener("keydown", closeMenu));
 </script>
 <template>
   <div
@@ -253,9 +209,9 @@
             <button
               type="button"
               aria-live="polite"
-              @click="copyAddress"
+              @click="copy(address)"
             >
-              {{ copied ? "Copied ✓" : copyFailed ? "Select the address to copy" : "Copy email" }}
+              {{ copyLabels[copyStatus] }}
             </button>
           </div>
           <div class="socials">
@@ -275,7 +231,7 @@
         <span>© Jacob Alspaw</span>
         <button
           :aria-pressed="motion"
-          @click="changeMotion"
+          @click="toggleMotion"
         >
           Motion {{ motion ? "on" : "off" }}
         </button>

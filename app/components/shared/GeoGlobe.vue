@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { geoOrthographic, geoPath, geoGraticule, geoDistance } from "d3-geo";
-  import land from "~/data/land.json";
+  import land from "~/data/datasets/land.json";
   import { layoutPins } from "~/scene/passportPins";
   type Place = { id: string; label: string; lon: number; lat: number };
   const props = defineProps<{

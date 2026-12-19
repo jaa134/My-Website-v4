@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { milestones, notes, profile, type PhotoId } from "~/data/portfolio";
+  import { milestones, notes, type PhotoId } from "~/data/journal";
+  import { profile } from "~/data/profile";
   const { earn, viewPhotos } = useExpedition();
   const dancing = ref(false);
   function rodeo() {

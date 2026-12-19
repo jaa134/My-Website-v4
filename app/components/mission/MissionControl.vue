@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { OrbitPose } from "~/scene/journey";
-  import { useMission, type System } from "~/scene/mission";
+  import { useMission, type System } from "~/composables/useMission";
 
   const props = defineProps<{ origin?: OrbitPose; motion: boolean }>();
   const emit = defineEmits<{ exit: [] }>();

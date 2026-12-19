@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { career, currentRole, links } from "~/data/portfolio";
+  import { career, currentRole } from "~/data/career";
+  import { links } from "~/data/profile";
   const emit = defineEmits<{ launch: [event: MouseEvent] }>();
 </script>
 <template>

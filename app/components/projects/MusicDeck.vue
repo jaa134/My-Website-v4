@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import tracks from "~/data/music.json";
+  import tracks from "~/data/datasets/music.json";
   const { earn } = useExpedition();
   const audio = ref<HTMLAudioElement>();
   const index = ref(0);

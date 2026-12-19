@@ -33,13 +33,13 @@ Open the local URL printed by Nuxt. The motion control in the footer lets you sk
 
 Run `npm run check` before pushing. It runs the same five checks as [GitHub Actions](.github/workflows/ci.yml) on pushes and pull requests.
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `npm run lint`         | Checks Vue, TypeScript and JavaScript with ESLint.              |
-| `npm run format:check` | Checks formatting without changing files.                       |
-| `npm run typecheck`    | Checks TypeScript and Vue templates.                            |
-| `npm test`             | Tests the eclipse simulation, globe pins and local media files. |
-| `npm run build`        | Builds the server-rendered site in `.output/`.                  |
+| Command                | What it does                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `npm run lint`         | Checks Vue, TypeScript and JavaScript with ESLint.                              |
+| `npm run format:check` | Checks formatting without changing files.                                       |
+| `npm run typecheck`    | Checks TypeScript and Vue templates.                                            |
+| `npm test`             | Tests the eclipse simulation, globe pins, media, motion and clipboard controls. |
+| `npm run build`        | Builds the server-rendered site in `.output/`.                                  |
 
 To apply automatic fixes, run `npm run lint:fix`, then `npm run format`. Review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
 
@@ -56,12 +56,14 @@ Use `npm run preview` after a server build to test it locally. The site referenc
 
 ## Edit the portfolio
 
-| To edit                                    | Start here                                                                                                                   |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Career, projects, links and photo captions | [Portfolio data](app/data/portfolio.ts)                                                                                      |
-| Résumé                                     | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                              |
-| Opening chapters and layout                | [Lookout](app/components/sections/Lookout.vue), [scroll animation](app/scene/journey.ts) and [styles](app/assets/flight.css) |
-| Satellite model and power simulation       | [Three.js model](app/scene/orbiter.ts) and [mission logic](app/scene/mission.ts)                                             |
-| Destinations, photos and achievements      | [Trip data](app/data/trips.ts), [photos](public/photos) and [trail patches](app/composables/useExpedition.ts)                |
+| To edit                               | Start here                                                                                                                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Current role, experience and bio      | [Career](app/data/career.ts) and [profile and links](app/data/profile.ts)                                                           |
+| Projects and photo captions           | [Projects](app/data/projects.ts) and [Field Notes](app/data/journal.ts)                                                             |
+| Résumé                                | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                                     |
+| Opening chapters and layout           | [Lookout](app/components/sections/Lookout.vue), [scroll animation](app/scene/journey.ts) and [styles](app/assets/styles/flight.css) |
+| Satellite model and power simulation  | [Three.js model](app/scene/orbiter.ts) and [mission logic](app/composables/useMission.ts)                                           |
+| Destinations, photos and achievements | [Trip data](app/data/trips.ts), [photos](public/photos) and [trail patches](app/data/patches.ts)                                    |
+| Shared styles and controls            | [Stylesheets](app/assets/styles/) and [Vue composables](app/composables/)                                                           |
 
 The [maintenance guide](docs/maintenance.md) covers artwork, accessibility checks, project controls, local progress and how to regenerate the orbit data.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { limit, type LogEntry, type Phase, type System } from "~/scene/mission";
+  import { limit, type LogEntry, type Phase, type System } from "~/composables/useMission";
 
   const props = defineProps<{
     phase: Phase;

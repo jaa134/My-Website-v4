@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { Component } from "vue";
   import { CampusDemo, MusicDeck, OrbitReplay } from "#components";
-  import { projects } from "~/data/portfolio";
+  import { projects } from "~/data/projects";
 
   // PiClock has controls in the article and artwork in the display.
   type ProjectId = (typeof projects)[number]["id"];

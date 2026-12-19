@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { systems, type System } from "~/scene/mission";
+  import { systems, type System } from "~/composables/useMission";
 
   defineProps<{
     canSelect: boolean;

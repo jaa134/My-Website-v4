@@ -32,4 +32,4 @@ const tracks = elements.map((el) => {
   }
   return { id, name: names[id], duration, samples };
 });
-await writeFile(new URL("../app/data/tracks.json", import.meta.url), JSON.stringify({ start, tracks }) + "\n");
+await writeFile(new URL("../app/data/datasets/tracks.json", import.meta.url), JSON.stringify({ start, tracks }) + "\n");

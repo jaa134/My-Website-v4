@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { profile } from "~/data/portfolio";
+  import { profile } from "~/data/profile";
   import type { startJourney } from "~/scene/journey";
   const props = defineProps<{ motion: boolean }>();
   const emit = defineEmits<{ theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();

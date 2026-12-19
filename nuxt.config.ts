@@ -1,10 +1,16 @@
-import { profile } from "./app/data/portfolio";
+import { profile } from "./app/data/profile";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-12-01",
   devtools: { enabled: false },
   telemetry: false,
-  css: ["~/assets/base.css"],
+  css: [
+    "~/assets/styles/flight.css",
+    "~/assets/styles/base.css",
+    "~/assets/styles/navigation.css",
+    "~/assets/styles/contact.css",
+    "~/assets/styles/mission.css",
+  ],
   components: [{ path: "~/components", pathPrefix: false }],
   app: {
     head: {

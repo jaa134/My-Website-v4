@@ -442,3 +442,37 @@
     height: var(--landscape-height);
   }
 }
+@media (max-height: 640px) {
+  .caption.on-shift {
+    width: 46%;
+  }
+  .caption.on-shift br {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 105/100) and (min-height: 641px) {
+  .on-shift h2 {
+    font-size: min(15.15vw, 9.2svh);
+  }
+  .on-shift .lede {
+    font-size: clamp(15px, min(4.25vw, 2.4svh), 25px);
+  }
+}
+@media (max-aspect-ratio: 105/100) and (max-height: 640px) {
+  .caption.on-shift {
+    top: calc(var(--edge) + 3px);
+    width: 90%;
+  }
+  .on-shift h2 {
+    font-size: min(13vw, 8.3svh);
+    margin: 0.12em 0;
+  }
+  .on-shift .lede {
+    font-size: 14px;
+  }
+}
+@media (max-height: 460px) {
+  .caption.on-shift .eyebrow {
+    display: none;
+  }
+}

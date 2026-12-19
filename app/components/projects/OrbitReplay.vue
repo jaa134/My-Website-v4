@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { start, tracks } from "~/data/tracks.json";
+  import { start, tracks } from "~/data/datasets/tracks.json";
 
   const host = ref<HTMLElement>();
   const selected = ref(0);
