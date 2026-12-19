@@ -1,12 +1,22 @@
 # Jacob Alspaw · From the ground up
 
-[![Continuous integration](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml)
+**[Live site · jacob-alspaw.com](https://jacob-alspaw.com/)** (previous version) · [Run v4 locally](#run-locally)
 
-![Illustration of the opening scene with Jacob Alspaw’s name next to a mountain lookout at sunrise](docs/images/lookout.webp)
+[![Continuous integration](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml)
+[![Nuxt 4](docs/images/badges/nuxt.svg)](nuxt.config.ts)
+[![Vue 3](docs/images/badges/vue.svg)](app/app.vue)
+[![TypeScript](docs/images/badges/typescript.svg)](tsconfig.json)
+[![Three.js](docs/images/badges/three.svg)](app/scene/orbiter.ts)
+[![Playwright](docs/images/badges/playwright.svg)](playwright.config.ts)
 
 I’m a certified satellite pilot and I lead frontend development for ground control software at K2 Space. Scroll from a mountain lookout into orbit, try a shift in Mission Control, then head back down to the climbing wall and the lakeside campsite.
 
-Built with **Nuxt 4, Vue 3, TypeScript and Three.js**. GSAP drives the opening scenes, and the globe uses D3 and Canvas. The artwork, fonts, audio and simulation data ship with the site. No API keys or accounts are needed to run it.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/lookout.webp">
+  <img src="docs/images/journey.webp" alt="The v4 opening moves from a mountain lookout to a satellite in orbit, then back to a climber above the valley.">
+</picture>
+
+**v4 preview** · [12-second loop](docs/images/journey.webp) · [Still](docs/images/lookout.webp)
 
 ## Explore the site
 
@@ -18,7 +28,7 @@ Built with **Nuxt 4, Vue 3, TypeScript and Three.js**. GSAP drives the opening s
 
 ## Run locally
 
-Use Node.js **22.22.0** from [`.nvmrc`](.nvmrc) and npm. If you use nvm, run `nvm install` in the project folder before installing dependencies.
+Use Node.js **22.22.0** from [`.nvmrc`](.nvmrc) and npm. If you use nvm, run `nvm install` in the project folder before installing dependencies. The assets and simulation data ship with the site, so you won’t need API keys or accounts.
 
 ```sh
 git clone https://github.com/jaa134/My-Website-v4.git
@@ -45,9 +55,15 @@ To apply automatic fixes, run `npm run lint:fix`, then `npm run format`. Review 
 
 ## Browser tests
 
-After `npm run check`, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Playwright checks desktop and mobile interactions, all nine achievements, keyboard navigation and accessibility.
+After `npm run check`, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Playwright starts the production build for you.
 
-Pushes and pull requests include visual comparisons against reviewed Linux screenshots. Weekly and manual runs also exercise Firefox and WebKit. The [browser testing guide](docs/browser-testing.md) covers setup, individual tests, failure reports and reviewing new screenshots.
+| Coverage                                     | What Playwright checks                                                                                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Visitor flows](tests/e2e/)                  | Chapter navigation, all four demos, Mission Control and all nine patches. Layout checks span seven screen sizes from 320 × 568 to 1920 × 1080. |
+| [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                                  |
+| [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                              |
+
+Pushes and pull requests run desktop and mobile Chromium plus the visual comparisons. Monday and manual runs add desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
 
 ## Deploy
 
@@ -59,6 +75,24 @@ Run `npm ci` first. Choose one build for your host. Both commands write to `.out
 | Node.js server      | `npm run build`    | Copy the entire `.output/` directory and start `node .output/server/index.mjs` from its parent.     |
 
 Use `npm run preview` after a server build to test it locally. The site references assets from the domain root. A host serving under a subdirectory needs those paths adjusted. The CI workflow validates changes and leaves deployment to the host.
+
+## Project structure
+
+```text
+app/
+├── app.vue          Page layout and navigation
+├── assets/styles/   Global styles and chapter layouts
+├── components/      Sections, scenery, projects, Mission Control and shared UI
+├── composables/     Progress, mission logic, motion and clipboard controls
+├── data/            Portfolio content and local datasets
+└── scene/           Scroll animation, Three.js satellite and globe pins
+docs/                Guides and README artwork
+public/              Illustrations, fonts, photos, audio and résumé
+scripts/             Orbit data generator and unit tests
+tests/               Playwright tests, fixtures and reference screenshots
+```
+
+[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey.ts). GSAP reads the scroll position and drives the scene transitions. The opening and Mission Control share [one Three.js satellite](app/scene/orbiter.ts). The passport globe uses D3 and Canvas.
 
 ## Edit the portfolio
 
