@@ -4,7 +4,7 @@ import prettier from "eslint-config-prettier/flat";
 export default createConfigForNuxt(
   {},
   {
-    files: ["app/components/*.vue"],
+    files: ["app/components/**/*.vue"],
     rules: {
       "vue/multi-word-component-names": [
         "error",

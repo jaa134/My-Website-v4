@@ -56,12 +56,12 @@ Use `npm run preview` after a server build to test it locally. The site referenc
 
 ## Edit the portfolio
 
-| To edit                                    | Start here                                                                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Career, projects, links and photo captions | [Portfolio data](app/data/portfolio.ts)                                                                             |
-| Résumé                                     | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                     |
-| Opening chapters and layout                | [Lookout](app/components/Lookout.vue), [scroll animation](app/scene/journey.ts) and [styles](app/assets/flight.css) |
-| Satellite model and power simulation       | [Three.js model](app/scene/orbiter.ts) and [mission logic](app/scene/mission.ts)                                    |
-| Destinations, photos and achievements      | [Trip data](app/data/trips.ts), [photos](public/photos) and [trail patches](app/composables/useExpedition.ts)       |
+| To edit                                    | Start here                                                                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Career, projects, links and photo captions | [Portfolio data](app/data/portfolio.ts)                                                                                      |
+| Résumé                                     | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                              |
+| Opening chapters and layout                | [Lookout](app/components/sections/Lookout.vue), [scroll animation](app/scene/journey.ts) and [styles](app/assets/flight.css) |
+| Satellite model and power simulation       | [Three.js model](app/scene/orbiter.ts) and [mission logic](app/scene/mission.ts)                                             |
+| Destinations, photos and achievements      | [Trip data](app/data/trips.ts), [photos](public/photos) and [trail patches](app/composables/useExpedition.ts)                |
 
 The [maintenance guide](docs/maintenance.md) covers artwork, accessibility checks, project controls, local progress and how to regenerate the orbit data.

@@ -3,6 +3,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   telemetry: false,
   css: ["~/assets/base.css"],
+  components: [{ path: "~/components", pathPrefix: false }],
   app: {
     head: {
       htmlAttrs: { lang: "en" },

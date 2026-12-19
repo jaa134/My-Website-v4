@@ -4,16 +4,28 @@
 
 All file paths below start at the repository root. The illustrations under `docs/images/` are previews for GitHub. The website uses the assets under `public/`.
 
+## Component folders
+
+Nuxt imports components by filename across `app/components/`. Keep filenames unique when adding or moving a component.
+
+| Folder                                  | Contents                                                               |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| [sections](../app/components/sections/) | The five sections in page order in `app/app.vue`                       |
+| [scenery](../app/components/scenery/)   | The wilderness, mountain goat and campfire illustrations               |
+| [projects](../app/components/projects/) | Interactive demos shown in the Workbench                               |
+| [mission](../app/components/mission/)   | The on-demand Mission Control console and spacecraft                   |
+| [shared](../app/components/shared/)     | The site-wide awards panel, patch icons and globe used across sections |
+
 ## Editing the site
 
 - Change the contact address, profile links, career, projects and photo captions in `app/data/portfolio.ts`. Replace the résumé PDF in `public/documents` when needed.
-- Edit the four opening chapters in `app/components/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. GSAP ScrollTrigger reads the page position. Lenis smooths desktop wheel input. Touch scrolling remains native.
+- Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. GSAP ScrollTrigger reads the page position. Lenis smooths desktop wheel input. Touch scrolling remains native.
 - The fourth chapter layers `public/art/ascent.svg` over `public/art/valley.svg`. Adjust the framing in the `.cliff` rules in `app/assets/flight.css`.
 - The Three.js satellite lives in `app/scene/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
 - Change global styles and opening layouts in `app/assets`. Experience, Workbench and Journal use scoped styles in their Vue files. All photos, illustrations and fonts are local. Font licenses are in `public/fonts`.
 - The footer's motion button saves a preference on this device. With reduced motion enabled the lookout leads directly to the regular portfolio. Contact uses an email link and clipboard button. There is no form service, tracking or remote API to configure.
 
-The contact illustration uses `public/art/campsite.svg` and `app/components/Campfire.vue`. They share a 1000 × 800 drawing area. The flame, embers, reflected light, stars and satellite pause when the campsite leaves the screen. With motion off, the campfire stays lit in a still landscape.
+The contact illustration uses `public/art/campsite.svg` and `app/components/scenery/Campfire.vue`. They share a 1000 × 800 drawing area. The flame, embers, reflected light, stars and satellite pause when the campsite leaves the screen. With motion off, the campfire stays lit in a still landscape.
 
 ## Manual checks
 
@@ -31,7 +43,7 @@ In sunlight, the arrays supply about 128 W. After six seconds, or when you selec
 
 On small screens, use the Telemetry, Systems and Command buttons to switch panels. The mission log is inside Command. With motion turned off, the exercise advances on input, with a still spacecraft and immediate command feedback. The same still illustration appears when WebGL is unavailable.
 
-Edit the simulation in `app/scene/mission.ts`. The console and its spacecraft view live in `app/components/MissionControl.vue` and `app/components/MissionOrbiter.vue`. The opening scene and simulator share the Three.js model in `app/scene/orbiter.ts`.
+Edit the simulation in `app/scene/mission.ts`. The console and its spacecraft view live in `app/components/mission/`. The opening scene and simulator share the Three.js model in `app/scene/orbiter.ts`.
 
 ## NoradTrack simulation
 
