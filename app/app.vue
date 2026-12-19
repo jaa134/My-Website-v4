@@ -69,7 +69,9 @@ function changeMotion() {
   motion.value = !motion.value
   try {
     localStorage.setItem('portfolio-motion', String(motion.value))
-  } catch {}
+  } catch {
+    // The setting still applies for this visit when storage is unavailable.
+  }
 }
 const ready = ref(false)
 onMounted(() => {
@@ -78,7 +80,9 @@ onMounted(() => {
     let saved = null
     try {
       saved = localStorage.getItem('portfolio-motion')
-    } catch {}
+    } catch {
+      // Fall back to the device's motion preference.
+    }
     motion.value = saved === null ? !media.matches : saved === 'true'
   }
   preference()

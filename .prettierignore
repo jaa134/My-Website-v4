@@ -1,0 +1,15 @@
+# Dependencies and generated files
+node_modules/
+.nuxt/
+.output/
+.nitro/
+dist/
+coverage/
+package-lock.json
+
+# Original assets, font notices and compact datasets
+public/
+app/data/land.json
+app/data/music.json
+app/data/tracks.json
+scripts/elements.json

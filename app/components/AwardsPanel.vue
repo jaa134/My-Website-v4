@@ -36,7 +36,7 @@ defineExpose({ open })
     <div class="book">
       <div class="top">
         <p class="eyebrow">{{ complete ? 'Collection complete' : 'Your collection' }}</p>
-        <button @click="close" aria-label="Close achievements">×</button>
+        <button aria-label="Close achievements" @click="close">×</button>
       </div>
       <h2 id="patch-title">Trail patches<span>.</span></h2>
       <p>

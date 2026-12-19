@@ -12,7 +12,13 @@
     "generate": "nuxt generate",
     "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare",
-    "tracks": "node scripts/build-tracks.mjs"
+    "tracks": "node scripts/build-tracks.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "d3-geo": "^3.1.2",
@@ -24,8 +30,12 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@nuxt/eslint-config": "1.17.0",
     "@types/d3-geo": "^3.1.1",
     "@types/three": "~0.182.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
     "satellite.js": "6.0.2",
     "typescript": "~5.9.3",
     "vue-tsc": "^3.2.0"

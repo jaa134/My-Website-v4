@@ -13,7 +13,7 @@ function go(direction: number) {
 }
 </script>
 <template>
-  <section class="passport block" id="passport" aria-labelledby="travel-title" tabindex="-1">
+  <section id="passport" class="passport block" aria-labelledby="travel-title" tabindex="-1">
     <div class="wrap">
       <div class="title">
         <div>

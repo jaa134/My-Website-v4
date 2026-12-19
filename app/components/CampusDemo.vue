@@ -94,11 +94,11 @@ watch(current, (building) => {
     >
     <input
       id="campus-hour"
+      v-model.number="hour"
       type="range"
       min="6"
       max="22"
       step=".5"
-      v-model.number="hour"
       :aria-valuetext="time"
     />
     <div class="quick">

@@ -109,6 +109,8 @@ const status = computed(() => {
           ' W, enough to keep Kestrel flying until sunrise.',
         action: 'Return to site',
       }
+    default:
+      throw new Error(`Unknown mission phase: ${phase.value satisfies never}`)
   }
 })
 

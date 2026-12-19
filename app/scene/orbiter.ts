@@ -1,13 +1,12 @@
+import type { BufferGeometry, Material } from 'three'
 import {
   BoxGeometry,
-  BufferGeometry,
   CanvasTexture,
   Color,
   CylinderGeometry,
   DirectionalLight,
   Group,
   HemisphereLight,
-  Material,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,

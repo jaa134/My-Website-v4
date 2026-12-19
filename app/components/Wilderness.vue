@@ -46,9 +46,9 @@ onMounted(() => {
     <div class="nightlife">
       <i class="meteor"></i><i class="meteor second"></i>
       <i
-        class="firefly"
         v-for="n in 18"
         :key="n"
+        class="firefly"
         :style="{
           left: ((n * 43) % 97) + '%',
           top: 68 + ((n * 31) % 27) + '%',
@@ -57,7 +57,7 @@ onMounted(() => {
         }"
       ></i>
     </div>
-    <div class="flurries" v-if="snowy">
+    <div v-if="snowy" class="flurries">
       <i
         v-for="n in 32"
         :key="n"
