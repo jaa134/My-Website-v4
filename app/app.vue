@@ -97,7 +97,7 @@
       <button
         class="patch-button"
         aria-haspopup="dialog"
-        :aria-label="'Open achievements, ' + progress.earned.length + ' earned'"
+        :aria-label="'Open achievements, ' + progress.earned.length + '/' + patches.length + ' earned'"
         @click="openAwards"
       >
         <svg

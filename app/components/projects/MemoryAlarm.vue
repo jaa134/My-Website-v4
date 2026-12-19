@@ -184,7 +184,6 @@
         type="button"
         :aria-pressed="sound"
         :disabled="noSound"
-        :aria-label="noSound ? 'Sound unavailable' : 'Sound effects'"
         @click="toggleSound"
       >
         <svg

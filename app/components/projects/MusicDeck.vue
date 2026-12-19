@@ -11,6 +11,46 @@
   const spin = computed(() => (time.value * track.value.bpm) / 240);
   const motion = inject<Ref<boolean>>("motion", ref(true));
   let frame = 0;
+  const source = ref<string>();
+  let resume = false;
+
+  // These short clips can seek locally even when the host serves only whole MP3 files.
+  onMounted(() => {
+    watch(
+      track,
+      async ({ id }, _, onCleanup) => {
+        const controller = new AbortController();
+        let url: string | undefined;
+        onCleanup(() => {
+          controller.abort();
+          if (url) URL.revokeObjectURL(url);
+        });
+        source.value = undefined;
+        failed.value = false;
+        try {
+          const clip = await $fetch<Blob>("/music/" + id + ".mp3", {
+            responseType: "blob",
+            signal: controller.signal,
+          });
+          if (controller.signal.aborted) return;
+          url = URL.createObjectURL(clip);
+          source.value = url;
+          await nextTick();
+          if (resume && !controller.signal.aborted) {
+            resume = false;
+            await listen();
+          }
+        } catch {
+          if (!controller.signal.aborted) {
+            resume = false;
+            failed.value = true;
+          }
+        }
+      },
+      { immediate: true },
+    );
+  });
+
   function clock(n: number) {
     return Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
   }
@@ -45,14 +85,11 @@
     }
   }
   function change(dir: number) {
-    const resume = playing.value;
+    resume = playing.value || resume;
     audio.value?.pause();
     stop();
     time.value = 0;
     index.value = (index.value + tracks.length + dir) % tracks.length;
-    failed.value = false;
-    // Let Vue apply the new source once before playback resumes.
-    if (resume) void nextTick(listen);
   }
   function seek(event: Event) {
     const next = Number((event.target as HTMLInputElement).value);
@@ -73,7 +110,7 @@
   >
     <audio
       ref="audio"
-      :src="'/music/' + track.id + '.mp3'"
+      :src="source"
       preload="metadata"
       @playing="start"
       @pause="stop"
@@ -107,6 +144,7 @@
         </button>
         <button
           class="listen"
+          :disabled="!source"
           :aria-label="(playing ? 'Pause ' : 'Play ') + track.title"
           @click="playing ? audio?.pause() : listen()"
         >
@@ -134,6 +172,7 @@
       ></i>
       <input
         type="range"
+        :disabled="!source"
         min="0"
         :max="track.duration"
         step=".1"
