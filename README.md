@@ -6,13 +6,13 @@ A self-contained Nuxt 4 and Vue 3 portfolio. The page opens on an illustrated mo
 
 Use Node 22.22.0 (the version in `.nvmrc`) and npm. On a fresh copy, run `npm ci`, then `npm run dev`. Open the local address printed by Nuxt.
 
-| Command | Purpose |
-| --- | --- |
-| `node --test scripts/*.test.mjs` | Check the Mission Control simulation and passport globe. |
-| `npm run typecheck` | Check the TypeScript code and Vue templates. |
-| `npm run build` | Produce a server-rendered site in `.output`. |
-| `npm run preview` | Serve the production build locally. |
-| `npm run generate` | Generate a static site in `.output/public` for a static host. |
+| Command                          | Purpose                                                       |
+| -------------------------------- | ------------------------------------------------------------- |
+| `node --test scripts/*.test.mjs` | Check the Mission Control simulation and passport globe.      |
+| `npm run typecheck`              | Check the TypeScript code and Vue templates.                  |
+| `npm run build`                  | Produce a server-rendered site in `.output`.                  |
+| `npm run preview`                | Serve the production build locally.                           |
+| `npm run generate`               | Generate a static site in `.output/public` for a static host. |
 
 ## Editing the site
 

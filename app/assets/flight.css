@@ -44,11 +44,11 @@
   background-color: #f9e4b3;
 }
 .sunrise {
-  background-image: url('/art/day.webp');
+  background-image: url("/art/day.webp");
 }
 .blue-hour {
   background-color: #0a1d38;
-  background-image: url('/art/night.webp');
+  background-image: url("/art/night.webp");
   opacity: 0;
 }
 .sunrise,
@@ -58,7 +58,7 @@
   background-position: 71% bottom;
 }
 .specks {
-  background: url('/art/stars.png') repeat;
+  background: url("/art/stars.png") repeat;
   top: -40%;
   opacity: 0;
 }
@@ -102,7 +102,7 @@
   }
 }
 .earth {
-  background: url('/art/earth.webp') center/contain no-repeat;
+  background: url("/art/earth.webp") center/contain no-repeat;
   position: absolute;
   width: max(140vw, 110vh);
   aspect-ratio: 2150/768;
@@ -123,7 +123,7 @@
   opacity: 0;
 }
 .spark:before {
-  content: '';
+  content: "";
   position: absolute;
   right: 2px;
   top: 2px;
@@ -144,7 +144,7 @@
   transform-origin: 0 0;
 }
 .craft:after {
-  content: '';
+  content: "";
   background: linear-gradient(90deg, transparent 39%, #020812ed 66%);
   opacity: var(--shade, 0);
 }
@@ -153,28 +153,28 @@
   background: #082f35;
 }
 .cliff::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   max-width: 300dvh;
   /* Align the climber and the peak independently without stretching either drawing. */
   background:
-    url('/art/ascent.svg') 32% top / auto 100% no-repeat,
-    url('/art/valley.svg') 10% top / auto 100% no-repeat;
+    url("/art/ascent.svg") 32% top / auto 100% no-repeat,
+    url("/art/valley.svg") 10% top / auto 100% no-repeat;
 }
 .cliff::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 0 auto;
   height: var(--edge);
   background: linear-gradient(#071e2aa6, transparent);
 }
 .scenery:after {
-  content: '';
+  content: "";
   background: linear-gradient(transparent 79%, #041723bd);
 }
 .texture {
-  background: url('/art/grain.png');
+  background: url("/art/grain.png");
   opacity: 0.08;
   mix-blend-mode: multiply;
 }
@@ -270,7 +270,7 @@
   position: relative;
 }
 .steps button:after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 1px;
   background: #ff8c53;
@@ -337,7 +337,9 @@
     /* Keep the high hand below the navigation and the lowest foothold above the caption. */
     top: max(0px, calc(var(--edge) - 7svh));
     height: clamp(46%, calc(100% - 210px - env(safe-area-inset-bottom)), 69%);
-    background-position: calc(32% + 20vw) top, 10% top;
+    background-position:
+      calc(32% + 20vw) top,
+      10% top;
     mask-image: linear-gradient(transparent, black 11%, black 84%, transparent);
   }
   .caption.off-duty {

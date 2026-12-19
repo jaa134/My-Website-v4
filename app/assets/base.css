@@ -1,25 +1,25 @@
-@import './flight.css';
+@import "./flight.css";
 @font-face {
   font-family: Barlow;
-  src: url('/fonts/barlow.woff2') format('woff2');
+  src: url("/fonts/barlow.woff2") format("woff2");
   font-weight: 800;
   font-display: swap;
 }
 @font-face {
   font-family: DM;
-  src: url('/fonts/dm-400.woff2') format('woff2');
+  src: url("/fonts/dm-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: DM;
-  src: url('/fonts/dm-500.woff2') format('woff2');
+  src: url("/fonts/dm-500.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: DM;
-  src: url('/fonts/dm-700.woff2') format('woff2');
+  src: url("/fonts/dm-700.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -30,7 +30,7 @@
   --paper: #faf4e7;
   --orange: #f4652e;
   --gutter: max(6.3vw, (100vw - 1520px)/2);
-  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --edge: clamp(78px, 6.7vw, 116px);
   color: var(--ink);
   background: var(--pine);
@@ -131,7 +131,7 @@ h3 {
   gap: 1em;
 }
 .eyebrow:before {
-  content: '';
+  content: "";
   background: var(--orange);
   width: 2.6em;
   height: 3px;
@@ -243,19 +243,19 @@ h3 {
 }
 .contact-main::before,
 .contact-main::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .contact-main::before {
   z-index: -2;
-  background: url('/art/stars.png');
+  background: url("/art/stars.png");
   opacity: 0.38;
   mask-image: linear-gradient(black, transparent);
 }
 .contact-main::after {
-  background: url('/art/grain.png');
+  background: url("/art/grain.png");
   mix-blend-mode: multiply;
   opacity: 0.08;
 }
