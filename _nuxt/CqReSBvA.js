@@ -1,1 +1,0 @@
-function e(){let e=0,t=0,n=0,r=0,i=-1/0,a=0,o=0;return{reset:function(n){return e=t=n,r=0,i=-1/0,a=0,n},sample:function(s,c,l){if(s!==t){let u=s-t,d=u*r<0||Math.abs(u)>l*.6;r=Math.sign(u),n=e,t=s;let f=c-i;o=d?0:Math.min(60,Math.max(f,a)*.9),a=d||f>=250?0:f,i=c}if(e===t)return t;let u=c-i+16;return e=u>=o?t:n+(t-n)*(u/o)}}}export{e as t};
