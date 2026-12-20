@@ -1,52 +1,26 @@
 <script setup lang="ts">
+  import { useOrbitReplay } from "~/composables/projects/useOrbitReplay";
   import { start, tracks } from "~/data/datasets/tracks.json";
-
-  const host = ref<HTMLElement>();
-  const selected = ref(0);
   const globe = ref(true);
   const { earn } = useExpedition();
-  const track = computed(() => tracks[selected.value]!);
-  const elapsed = ref(0);
-  const playing = ref(false);
-  const speed = 240;
-  let frame = 0;
-  let observer: IntersectionObserver | undefined;
 
-  // The world artwork uses an equirectangular projection. The same unwrapped
-  // ground track is repeated on both sides so crossings stay continuous.
-  const points = computed(() =>
-    track.value.samples.map(([lon = 0, lat = 0, km = 0]) => ({
-      x: 360 + lon / 50,
-      y: 180 - lat / 50,
-      km: km / 10,
-    })),
-  );
-  const path = computed(() => points.value.map((p) => p.x.toFixed(2) + "," + p.y.toFixed(2)));
-  const whole = computed(() => path.value.join(" "));
-  const position = computed(() => {
-    const samples = points.value;
-    const phase = (elapsed.value / track.value.duration) * (samples.length - 1);
-    const i = Math.min(samples.length - 2, Math.floor(phase));
-    const a = samples[i]!,
-      b = samples[i + 1]!;
-    const blend = (v: number, w: number) => v + (w - v) * (phase - i);
-    const x = blend(a.x, b.x),
-      y = blend(a.y, b.y);
-    const lon = (((x % 720) + 720) % 720) / 2 - 180,
-      lat = 90 - y / 2;
-    return {
-      x,
-      y,
-      longitude: lon,
-      latitude: lat,
-      km: Math.round(blend(a.km, b.km)),
-      lat: Math.abs(lat).toFixed(1) + "°" + (lat < 0 ? "S" : "N"),
-      lon: Math.abs(lon).toFixed(1) + "°" + (lon < 0 ? "W" : "E"),
-      angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
-      trail: path.value.slice(0, i + 1).join(" ") + " " + x.toFixed(2) + "," + y.toFixed(2),
-    };
-  });
-  const instant = computed(() => new Date(Date.parse(start) + Math.round(elapsed.value) * 1000));
+  const {
+    host,
+    selected,
+    track,
+    elapsed,
+    speed,
+    playing,
+    whole,
+    fraction,
+    position,
+    instant,
+    ended,
+    pause,
+    select,
+    toggle,
+    seek,
+  } = useOrbitReplay();
   const clock = computed(() => instant.value.toISOString().slice(11, 19));
   const day = computed(() =>
     instant.value.toLocaleDateString("en-GB", {
@@ -56,56 +30,10 @@
       timeZone: "UTC",
     }),
   );
-  const ended = computed(() => elapsed.value >= track.value.duration);
   const buttonLabel = computed(() => (playing.value ? "Pause" : ended.value ? "Replay" : "Play"));
 
   watch(ended, (done) => {
     if (done) earn("orbit");
-  });
-  function pause() {
-    playing.value = false;
-    cancelAnimationFrame(frame);
-  }
-  function select(i: number) {
-    if (i === selected.value) return;
-    pause();
-    selected.value = i;
-    elapsed.value = 0;
-  }
-  function toggle() {
-    if (playing.value) return pause();
-    if (ended.value) elapsed.value = 0;
-    const initial = elapsed.value;
-    const began = performance.now();
-    playing.value = true;
-    function step(now: number) {
-      if (!playing.value) return;
-      elapsed.value = Math.min(track.value.duration, initial + (Math.max(0, now - began) * speed) / 1000);
-      if (ended.value) pause();
-      else frame = requestAnimationFrame(step);
-    }
-    frame = requestAnimationFrame(step);
-  }
-  function seek(event: Event) {
-    pause();
-    elapsed.value = (event.target as HTMLInputElement).valueAsNumber;
-  }
-  function handleVisibility() {
-    if (document.hidden) pause();
-  }
-  onMounted(() => {
-    document.addEventListener("visibilitychange", handleVisibility);
-    if (host.value && "IntersectionObserver" in window) {
-      observer = new IntersectionObserver((entries) => {
-        if (!entries[0]?.isIntersecting) pause();
-      });
-      observer.observe(host.value);
-    }
-  });
-  onBeforeUnmount(() => {
-    pause();
-    observer?.disconnect();
-    document.removeEventListener("visibilitychange", handleVisibility);
   });
 </script>
 <template>
@@ -158,7 +86,7 @@
       :lat="position.latitude"
       :label="track.name + ' ground track'"
       :route="track.samples"
-      :completed="elapsed / track.duration"
+      :completed="fraction"
       @grab="pause"
     />
     <div
@@ -271,7 +199,7 @@
           :max="track.duration"
           step="1"
           :value="Math.round(elapsed)"
-          :style="{ '--progress': (elapsed / track.duration) * 100 + '%' }"
+          :style="{ '--progress': fraction * 100 + '%' }"
           :aria-label="track.name + ' orbit time'"
           :aria-valuetext="
             clock + ' UTC, ' + position.lat + ', ' + position.lon + ', altitude ' + position.km + ' kilometres'
