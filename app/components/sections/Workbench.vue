@@ -74,9 +74,8 @@
           <div
             v-if="current.id === 'alarm'"
             class="clock"
-            :class="{ done: silenced }"
           >
-            <ClockArt puzzle="" />
+            <ClockArt :silenced="silenced" />
           </div>
           <component
             :is="demos[current.id]"
@@ -184,12 +183,6 @@
     transform: rotate(-9deg);
     filter: drop-shadow(0 25px 14px #00101066);
     transition: transform 0.4s;
-  }
-  .done :deep(.time-readout) {
-    opacity: 0;
-  }
-  .done :deep(.done-readout) {
-    opacity: 1;
   }
   .exhibit:not(.alarm) .object {
     aspect-ratio: auto;

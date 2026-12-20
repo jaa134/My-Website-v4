@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  defineProps<{ puzzle: string }>();
+  defineProps<{ silenced: boolean }>();
 </script>
 <template>
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    class="device"
     viewBox="0 0 600 470"
     aria-hidden="true"
   >
@@ -218,10 +217,6 @@
         <use href="#num-0" />
         <path d="M9 53l8-7h24l8 7-8 7H17z" />
       </g>
-      <path
-        id="num-5"
-        d="M5 3l4-3h40l7 6-8 8H16zM3 6l11 10v29l-7 7-7-6V10zm6 47 8-7h24l8 7-8 7H17zm43 1 6 5v38l-5 5-9-10V61zM0 99l8-7h34l10 11-3 3H8z"
-      />
     </defs>
     <use
       href="#case-rubber"
@@ -440,7 +435,7 @@
             x="257"
           />
         </g>
-        <g class="time-readout">
+        <g :opacity="silenced ? 0 : 1">
           <use href="#num-0" />
           <use
             href="#num-7"
@@ -468,36 +463,8 @@
           />
         </g>
         <g
-          class="sum-readout"
-          opacity="0"
-        >
-          <g v-if="puzzle === '8+5'">
-            <use
-              href="#num-8"
-              x="24"
-            />
-            <path d="M111 47h20V27h12v20h20v12h-20v20h-12V59h-20z" />
-            <use
-              href="#num-5"
-              x="194"
-            />
-            <path d="M278 36h36v10h-36zm0 20h36v10h-36z" />
-          </g>
-          <text
-            v-else
-            x="157"
-            y="78"
-            text-anchor="middle"
-            font-family="monospace"
-            font-weight="bold"
-            :font-size="puzzle.length > 4 ? 64 : 75"
-          >
-            {{ puzzle }}
-          </text>
-        </g>
-        <g
           class="done-readout"
-          opacity="0"
+          :opacity="silenced ? 1 : 0"
         >
           <use
             href="#num-0"
