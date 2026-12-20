@@ -1,6 +1,19 @@
 import { readFile } from "node:fs/promises";
 import { expect, openSite, test } from "../fixtures/site";
 
+for (const motion of [true, false]) {
+  test(`View my work jumps to Experience with motion ${motion ? "on" : "off"}`, async ({ page }) => {
+    await openSite(page, motion);
+    const shortcut = page.getByRole("link", { name: "View my work" });
+    await expect(shortcut).toBeInViewport({ ratio: 1 });
+    await shortcut.click();
+    await expect(page).toHaveURL(/#experience$/);
+    const section = page.locator("#experience");
+    await expect(section).toBeFocused();
+    await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+  });
+}
+
 test("the menu links reach each section and Escape restores menu focus", async ({ page }) => {
   await openSite(page);
   const menu = page.locator(".menu-button");

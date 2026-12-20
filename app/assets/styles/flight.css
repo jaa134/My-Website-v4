@@ -201,6 +201,27 @@
   bottom: 13%;
   width: 42%;
 }
+.intro .link {
+  display: inline-block;
+  pointer-events: auto;
+  margin-top: clamp(2px, 1svh, 16px);
+  font-size: clamp(14px, 1.2vw, 22px);
+  line-height: 44px;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+}
+.intro .link span {
+  display: inline-block;
+  margin-left: 0.2em;
+  font-size: 1.15em;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+@media (hover: hover) {
+  .intro .link:hover span {
+    transform: translate(2px, -2px);
+  }
+}
 .caption.off-duty {
   left: 59%;
 }
@@ -310,10 +331,6 @@
     left: var(--gutter);
     width: 88%;
   }
-  .caption.intro {
-    top: calc(var(--edge) + 12px);
-    bottom: calc(var(--landscape-height) + var(--toolbar-space, 0px));
-  }
   .caption h1,
   .caption h2 {
     font-size: min(15.15vw, 11svh);
@@ -397,8 +414,22 @@
   .caption .lede {
     font-size: clamp(13px, 3.6vh, 17px);
   }
+  .caption .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .flight-controls {
+    bottom: 2vh;
+  }
+  .next span {
+    font-size: 14px;
+  }
+}
+/* Keep the shortcut clear of the header and treeline in short, wide windows. */
+@container flight ((max-height: 540px) and (aspect-ratio > 105/100)) or ((max-height: 760px) and (aspect-ratio >= 2/1)) {
   .caption.intro {
-    bottom: 18%;
+    top: max(17svh, calc(var(--edge) + 8px));
+    bottom: auto;
     width: max(42%, 182px);
   }
   .intro h1 {
@@ -412,18 +443,8 @@
   .caption.intro .lede {
     font-size: clamp(12px, min(2.77vw, 3.6svh), 17px);
   }
-  .caption .eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-  }
   .caption.intro .eyebrow {
     font-size: clamp(9px, 2vw, 10px);
-  }
-  .flight-controls {
-    bottom: 2vh;
-  }
-  .next span {
-    font-size: 14px;
   }
 }
 .landscape {

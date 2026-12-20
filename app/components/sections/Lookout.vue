@@ -34,8 +34,8 @@
     stage.style.setProperty("--py", (event.clientY / window.innerHeight - 0.5) * 7 + "px");
   }
   function forward() {
-    if (!active.value || step.value === 3) {
-      document.getElementById("experience")?.scrollIntoView({ behavior: active.value ? "smooth" : "instant" });
+    if (step.value === 3) {
+      document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" });
     } else journey?.go(step.value + 1);
   }
   function headerHeight() {
@@ -149,6 +149,11 @@
           Alspaw<span>.</span>
         </h1>
         <p class="lede">I build the tools that fly satellites.<br />Sometimes I fly them, too.</p>
+        <a
+          class="link"
+          href="#experience"
+          >View my work <span aria-hidden="true">↗</span></a
+        >
       </div>
       <div class="caption on-shift">
         <p class="eyebrow">Ground control</p>
@@ -182,18 +187,18 @@
         </h2>
         <p class="lede">I’ve climbed routes over 1,500 feet tall. This is my kind of screen break.</p>
       </div>
-      <div class="flight-controls">
+      <div
+        v-if="active"
+        class="flight-controls"
+      >
         <button
           class="next"
           type="button"
           @click="forward"
         >
-          <span aria-hidden="true">↓</span>{{ active ? prompts[step] : "Experience" }}
+          <span aria-hidden="true">↓</span>{{ prompts[step] }}
         </button>
-        <div
-          v-if="active"
-          class="steps"
-        >
+        <div class="steps">
           <button
             v-for="(label, i) in labels"
             :key="label"

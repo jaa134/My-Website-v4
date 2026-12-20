@@ -7,6 +7,7 @@ test("header and opening copy fit from small phones to large screens", async ({ 
     [1920, 1080],
     [1440, 900],
     [1280, 720],
+    [1280, 560],
     [768, 1024],
     [390, 844],
     [320, 568],
