@@ -194,9 +194,14 @@ h3 {
     --gutter: 6vw;
   }
 }
-@media (max-height: 520px) {
+@media (max-height: 520px) and (pointer: fine) {
   :root {
     --edge: 56px;
+  }
+}
+@media (max-width: 910px) and (pointer: coarse) {
+  :root {
+    --edge: clamp(56px, 12svh, 68px);
   }
 }
 .quiet * {

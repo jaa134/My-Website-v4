@@ -35,7 +35,7 @@
     color: #07162b;
   }
 }
-@media (max-height: 640px) {
+@container flight (max-height: 640px) {
   .on-shift .launch-mission {
     margin-top: 7px;
     font-size: 13px;

@@ -100,7 +100,7 @@ scripts/             Orbit data generator and unit tests
 tests/               Playwright tests, fixtures and reference screenshots
 ```
 
-[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey.ts). GSAP reads the scroll position and drives the scene transitions. The opening and Mission Control share [one Three.js satellite](app/scene/orbiter.ts). The passport globe uses D3 and Canvas.
+[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey.ts). The journey samples native touch scrolling once per frame. Lenis smooths desktop scrolling, and GSAP animates the chapter captions. The opening and Mission Control share [one Three.js satellite](app/scene/orbiter.ts). The passport globe uses D3 and Canvas.
 
 ## Edit the portfolio
 

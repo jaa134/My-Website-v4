@@ -122,7 +122,7 @@
     background: #04171abb;
   }
 }
-@media (max-height: 520px) {
+@media (max-height: 520px) and (pointer: fine) {
   .site-header .brand {
     width: 46px;
   }

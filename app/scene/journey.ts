@@ -1,5 +1,4 @@
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
@@ -15,7 +14,6 @@ export type OrbitPose = { x: number; y: number; scale: number; roll: number };
 
 // All time values below are scroll positions. The four stops are 0, 1, 2 and 3.
 export function startJourney(root: HTMLElement, report: (step: number, mode: "sun" | "dark" | "paper") => void) {
-  gsap.registerPlugin(ScrollTrigger);
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const stage = find(".flight");
   const canvas = find("canvas") as HTMLCanvasElement;
@@ -30,8 +28,10 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   const craft = find(".craft");
   const copies = Array.from(root.querySelectorAll<HTMLElement>(".caption"));
   const header = document.querySelector("header");
-  let width = stage.clientWidth,
-    height = stage.clientHeight;
+  let width = 0,
+    height = 0,
+    distance = 1,
+    paperStart = 0;
   let model: Orbiter | undefined;
   let pose: OrbitPose | undefined;
   let alive = true,
@@ -41,10 +41,6 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     ? new Lenis({ lerp: 0.13, autoRaf: false, anchors: false })
     : null;
   const tick = (time: number) => smooth?.raf(time * 1000);
-  if (smooth) {
-    gsap.ticker.add(tick);
-    smooth.on("scroll", ScrollTrigger.update);
-  }
 
   const reveal = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
   reveal.to(copies[0]!, { y: -42, autoAlpha: 0, duration: 0.23 }, 0.035);
@@ -156,37 +152,53 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   }
   let lastStep = -1,
     lastMode = "";
-  function update() {
+  function update(resized = false) {
     const y = window.scrollY;
-    const storyHeight = root.offsetHeight;
-    const length = Math.max(1, storyHeight - height);
-    t = clamp(y / length) * 3;
-    const step = Math.round(t);
-    const mode = y >= storyHeight - (header?.offsetHeight ?? 80) - 1 ? "paper" : t < 0.195 ? "sun" : "dark";
+    const progress = clamp(y / distance) * 3;
+    const step = Math.round(progress);
+    const mode = y >= paperStart ? "paper" : progress < 0.195 ? "sun" : "dark";
     if (step !== lastStep || mode !== lastMode) {
       report(step, mode);
       lastStep = step;
       lastMode = mode;
     }
+    if (!resized && progress === t) return;
+    t = progress;
     if (t > 0.03 && t < 2.85) void loadModel();
-    if (y <= length + height) draw();
+    draw();
   }
-  const trigger = ScrollTrigger.create({
-    trigger: root,
-    start: "top top",
-    end: "bottom top",
-    onUpdate: update,
-    onRefresh: update,
-  });
-  const observer = new ResizeObserver(() => {
-    if (width === stage.clientWidth && height === stage.clientHeight) return;
-    width = stage.clientWidth;
-    height = stage.clientHeight;
-    model?.resize(width, height);
-    update();
-  });
+
+  // Measure only when the layout changes. The toolbar can move without changing any of these boxes.
+  function measure() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const resized = width !== w || height !== h;
+    if (resized) {
+      width = w;
+      height = h;
+      model?.resize(w, h);
+    }
+    const storyHeight = root.offsetHeight;
+    distance = Math.max(1, storyHeight - height);
+    paperStart = storyHeight - (header?.offsetHeight ?? 80) - 1;
+    update(resized);
+  }
+  const observer = new ResizeObserver(measure);
   observer.observe(stage);
-  update();
+  observer.observe(root);
+  if (header) observer.observe(header, { box: "border-box" });
+  measure();
+
+  // Sample the latest native scroll position once per frame, including quick reversals.
+  let frame: number | undefined;
+  function scheduleUpdate() {
+    frame ??= requestAnimationFrame(() => {
+      frame = undefined;
+      update();
+    });
+  }
+  if (smooth) gsap.ticker.add(tick);
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
   return {
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.
@@ -195,7 +207,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
       return lastStep === 1 ? pose : undefined;
     },
     go(stop: number) {
-      const y = (stop / 3) * (root.offsetHeight - height);
+      const y = (stop / 3) * distance;
       if (smooth) smooth.scrollTo(y, { duration: 1.1 });
       else window.scrollTo({ top: y, behavior: "smooth" });
     },
@@ -203,7 +215,8 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
       alive = false;
       canvas.removeEventListener("webglcontextlost", lost);
       observer.disconnect();
-      trigger.kill();
+      window.removeEventListener("scroll", scheduleUpdate);
+      if (frame !== undefined) cancelAnimationFrame(frame);
       reveal.revert();
       gsap.ticker.remove(tick);
       smooth?.destroy();

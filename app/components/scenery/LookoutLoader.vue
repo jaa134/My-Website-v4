@@ -173,7 +173,7 @@
       transform: translateX(6px);
     }
   }
-  @media (max-aspect-ratio: 105/100) {
+  @container flight (max-aspect-ratio: 105/100) {
     .loading-mark {
       top: calc(100% - var(--landscape-height) * 0.6);
       left: 50%;

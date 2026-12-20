@@ -155,13 +155,13 @@
       transform: rotate(36deg);
     }
   }
-  @media (max-aspect-ratio: 105/100) {
+  @container flight (max-aspect-ratio: 105/100) {
     .goat {
       top: 84.6%;
       left: 62.8%;
     }
   }
-  @media (max-height: 450px) {
+  @container flight (max-height: 450px) {
     .goat {
       top: 83%;
       left: 63%;
