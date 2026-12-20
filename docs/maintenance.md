@@ -23,9 +23,9 @@ Nuxt imports components by filename across `app/components/`. Keep filenames uni
 - Edit the contact address, links, headline, bio and page description in [profile.ts](../app/data/profile.ts). The profile reads the company name from `currentRole`. Replace the résumé PDF in `public/documents` when needed.
 - Edit project descriptions in [projects.ts](../app/data/projects.ts), Field Notes captions and milestones in [journal.ts](../app/data/journal.ts) and passport entries in [trips.ts](../app/data/trips.ts). [The datasets folder](../app/data/datasets/) holds the globe outlines, music waveforms and orbit samples.
 - Keep each project and destination `slug` unique within its section and stable across edits. [useSectionLink](../app/composables/useSectionLink.ts) uses these values in bookmarks such as `/#projects/noradtrack` and `/#passport/south-africa`. The internal IDs still identify demos and saved stamps.
-- Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. See [Touch scrolling](#touch-scrolling) before changing how the scene follows a swipe.
+- Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey/journey.ts` run from 0 to 3. The [choreography](../app/scene/journey/choreography.ts) controls the artwork, camera and captions. See [Touch scrolling](#touch-scrolling) before changing how the scene follows a swipe.
 - The fourth chapter layers `public/art/ascent.svg` over `public/art/valley.svg`. Adjust the framing in the `.cliff` rules in `app/assets/styles/flight.css`.
-- The Three.js satellite lives in `app/scene/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
+- The [shared renderer](../app/scene/spacecraft/renderer.ts) manages WebGL loading, context loss and cleanup in both views. The Three.js satellite lives in `app/scene/spacecraft/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
 - Global styles live in [app/assets/styles](../app/assets/styles/). Use `base.css` for shared typography, colors and motion rules, `navigation.css` for the header and menu, `contact.css` for the footer, `flight.css` for the opening scenes and `mission.css` for the launch buttons and dialog. Nuxt loads them in the order listed in `nuxt.config.ts`. Individual components keep their scoped styles. All photos, illustrations and fonts are local. Font licenses are in `public/fonts`.
 - [useMotion](../app/composables/useMotion.ts) reads the device preference and saves changes from the footer under `portfolio-motion`. With reduced motion enabled the lookout leads directly to the regular portfolio. [useClipboard](../app/composables/useClipboard.ts) handles the email copy button and clears feedback after three seconds. There is no form service, tracking or remote API to configure.
 
@@ -37,7 +37,7 @@ Safari on an iPhone 14 showed a stutter as the toolbar expanded or collapsed. Hi
 
 ### What we tried
 
-First we stabilized the layout. [The flight styles](../app/assets/styles/flight.css) use `100lvh` for the stage and reserve the difference between `100lvh` and `100svh` for the controls. [The journey](../app/scene/journey.ts) caches dimensions with a resize observer. This kept the artwork and controls in place, but the motion still looked uneven.
+First we stabilized the layout. [The flight styles](../app/assets/styles/flight.css) use `100lvh` for the stage and reserve the difference between `100lvh` and `100svh` for the controls. [The journey](../app/scene/journey/journey.ts) caches dimensions with a resize observer. This kept the artwork and controls in place, but the motion still looked uneven.
 
 A temporary on-device recorder compared ways to move the artwork while leaving page scrolling native. Each row summarizes a separate iPhone session and includes only samples within 150 ms before or after a visible height change.
 
@@ -52,7 +52,7 @@ The first two runs predated scene step measurements, which use equivalent scroll
 
 ### What shipped
 
-[Velocity](../app/scene/velocityMotion.ts) estimates swipe speed from distance and time on devices with a coarse primary pointer. Each animation frame advances the artwork toward the last reported position without passing it. The scene aims to catch up within 90 ms after the last update. Reversals discard the previous speed, and large jumps or layout changes reset the scene immediately.
+[Velocity](../app/scene/journey/velocityMotion.ts) estimates swipe speed from distance and time on devices with a coarse primary pointer. Each animation frame advances the artwork toward the last reported position without passing it. The scene aims to catch up within 90 ms after the last update. Reversals discard the previous speed, and large jumps or layout changes reset the scene immediately.
 
 The tradeoff is a short delay between the page and the artwork. During toolbar changes in the Velocity run, 95% of draws were within 151 scroll pixels of the page position. Desktop wheel input still uses Lenis. Turning motion off skips the animated journey. We removed the recorder and earlier algorithms after selecting Velocity.
 
@@ -74,7 +74,7 @@ In sunlight, the arrays supply about 128 W. After six seconds, or when you selec
 
 On small screens, use the Telemetry, Systems and Command buttons to switch panels. The mission log is inside Command. With motion turned off, the exercise advances on input, with a still spacecraft and immediate command feedback. The same still illustration appears when WebGL is unavailable.
 
-Edit the simulation in `app/composables/useMission.ts`. In [the mission folder](../app/components/mission/), `MissionControl.vue` coordinates panel selection, keyboard focus and the flight lifecycle. `MissionTelemetry.vue` draws the chart, `MissionSystems.vue` handles load selection, and `MissionCommand.vue` shows the briefing, actions and log. `MissionOrbiter.vue` renders the spacecraft. The opening scene and simulator share the Three.js model in `app/scene/orbiter.ts`.
+Edit the simulation in `app/composables/useMission.ts`. In [the mission folder](../app/components/mission/), `MissionControl.vue` coordinates panel selection, keyboard focus and the flight lifecycle. `MissionTelemetry.vue` draws the chart, `MissionSystems.vue` handles load selection, and `MissionCommand.vue` shows the briefing, actions and log. `MissionOrbiter.vue` renders the spacecraft. The opening scene and simulator share the Three.js model in `app/scene/spacecraft/orbiter.ts`.
 
 ## NoradTrack simulation
 
@@ -105,4 +105,4 @@ Add each project to `app/data/projects.ts` and register its demo by ID in `app/c
 
 Each milestone in `app/data/journal.ts` references the matching note's `img` ID. Keep this ID stable when reordering the gallery so photo shortcuts and saved progress still work. Browsing all six distinct photos earns the Shutterbug patch. Swipes, arrow keys, gallery buttons and milestone shortcuts all count. The rodeo story hides a second patch. The passport uses ten stops selected from the previous portfolio. Update the travel notes, approximate coordinates and country codes in `app/data/trips.ts`. Store each corresponding WebP photograph in `public/photos` with the destination ID as its filename.
 
-The passport and NoradTrack use the same orthographic globe component, built with d3-geo, Canvas and the land outlines from the original portfolio. Select a pin or country to open a postcard and stamp it. Five different stamps earn the Globetrotter patch.
+The passport and NoradTrack share [GeoGlobe](../app/components/shared/GeoGlobe.vue). The component handles gestures and keyboard input. [Globe utilities](../app/scene/globe/) handle the geographic projection, Canvas rendering, pin placement and orbit interpolation. Select a pin or country to open a postcard and stamp it. Five different stamps earn the Globetrotter patch.

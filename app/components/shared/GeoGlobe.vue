@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { geoOrthographic, geoPath, geoGraticule, geoDistance } from "d3-geo";
-  import land from "~/data/datasets/land.json";
-  import { layoutPins } from "~/scene/passportPins";
-  type Place = { id: string; label: string; lon: number; lat: number };
+  import { layoutPins } from "~/scene/globe/passportPins";
+  import { createProjection, radius, type Place, type Coordinates } from "~/scene/globe/projection";
+  import { drawGlobe } from "~/scene/globe/renderer";
+
   const props = defineProps<{
     lon: number;
     lat: number;
@@ -15,21 +15,14 @@
   }>();
   const emit = defineEmits<{ choose: [id: string]; grab: [] }>();
   const canvas = ref<HTMLCanvasElement>();
-  const center = ref<[number, number]>([props.lon, props.lat]);
-  const drawing = geoOrthographic().translate([240, 240]).scale(220).precision(0.65).clipAngle(90);
-  const grid = geoGraticule().step([30, 30])();
-  const flight = computed(
-    () => props.route?.map(([lon = 0, lat = 0]) => [lon / 100, lat / 100] as [number, number]) ?? [],
-  );
+  const center = ref<Coordinates>([props.lon, props.lat]);
+
+  const { orient, project } = createProjection();
+  const flight = computed(() => props.route?.map(([lon = 0, lat = 0]) => [lon / 100, lat / 100] as Coordinates) ?? []);
   const motion = inject<Ref<boolean>>("motion", ref(true));
   const moved = ref(false);
-  const radius = 220;
-  const point = ([lon, lat]: [number, number]) => {
-    const rotation = center.value;
-    const coords = drawing.rotate([-rotation[0], -rotation[1]])([lon, lat])!;
-    const distance = geoDistance(rotation, [lon, lat]);
-    return { x: coords[0], y: coords[1], front: distance < Math.PI / 2, depth: Math.cos(distance) };
-  };
+
+  const point = (position: Coordinates) => project(center.value, position);
   const markers = computed(() =>
     layoutPins(
       (props.places ?? []).map((p) => ({ ...p, ...point([p.lon, p.lat]) })),
@@ -41,61 +34,8 @@
     anim = 0;
   function draw() {
     if (!g) return;
-    const c = g;
-    c.clearRect(0, 0, 480, 480);
-    drawing.rotate([-center.value[0], -center.value[1]]);
-    const path = geoPath(drawing, c);
-    c.save();
-    c.beginPath();
-    c.arc(240, 240, radius, 0, 2 * Math.PI);
-    c.clip();
-    const ocean = c.createRadialGradient(145, 107, 12, 240, 240, 258);
-    ocean.addColorStop(0, "#245f72");
-    ocean.addColorStop(1, "#061f33");
-    c.fillStyle = ocean;
-    c.fillRect(0, 0, 480, 480);
-    c.beginPath();
-    path({ type: "MultiPolygon", coordinates: land });
-    c.fillStyle = props.places ? "#69b29d" : "#438c83";
-    c.fill();
-    c.strokeStyle = "#b5dacf";
-    c.lineWidth = 0.7;
-    c.stroke();
-    c.beginPath();
-    path(grid);
-    c.strokeStyle = "#bdebe74d";
-    c.lineWidth = 0.82;
-    c.stroke();
-    const shadow = c.createRadialGradient(135, 170, 42, 203, 213, 271);
-    shadow.addColorStop(0, "#ccf7de13");
-    shadow.addColorStop(0.64, "#12213700");
-    shadow.addColorStop(0.96, "#020d25b0");
-    shadow.addColorStop(1, "#86d9ff88");
-    c.fillStyle = shadow;
-    c.fillRect(0, 0, 480, 480);
-    const full = flight.value;
-    if (full.length) {
-      c.lineCap = "round";
-      c.beginPath();
-      path({ type: "LineString", coordinates: full });
-      c.strokeStyle = "#fff1cacc";
-      c.lineWidth = 2.4;
-      c.setLineDash([4, 6]);
-      c.stroke();
-      const last = Math.floor((props.completed ?? 0) * (full.length - 1));
-      c.setLineDash([]);
-      c.lineWidth = 4;
-      c.strokeStyle = "#ff9256";
-      c.beginPath();
-      path({ type: "LineString", coordinates: [...full.slice(0, last + 1), [props.lon, props.lat]] });
-      c.stroke();
-    }
-    c.restore();
-    c.beginPath();
-    c.arc(240, 240, radius, 0, Math.PI * 2);
-    c.strokeStyle = "#99e5ea";
-    c.lineWidth = 1.3;
-    c.stroke();
+
+    drawGlobe(g, orient(center.value), !!props.places, flight.value, props.completed ?? 0, [props.lon, props.lat]);
   }
   const clamp = (a: number) => Math.min(90, Math.max(-90, a));
   function aim(smooth = false) {
@@ -159,9 +99,11 @@
   );
   watch(motion, () => aim());
   onMounted(() => {
-    g = canvas.value?.getContext("2d") ?? null;
+    const surface = canvas.value;
+    if (!surface) return;
+    g = surface.getContext("2d");
     if (g) {
-      const scale = canvas.value!.width / 480;
+      const scale = surface.width / 480;
       g.scale(scale, scale);
       draw();
     }

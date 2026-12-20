@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createVelocityMotion } from "../app/scene/velocityMotion.ts";
+import { createVelocityMotion } from "../app/scene/journey/velocityMotion.ts";
 
 test("Velocity carries speed across uneven scroll updates and settles at the last confirmed position", () => {
   for (const fps of [60, 120]) {

@@ -61,8 +61,8 @@ function solarCells() {
   return texture;
 }
 
-export function createOrbiter(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+export function createOrbiter(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 200);
   camera.position.z = 75;

@@ -1,15 +1,14 @@
 <script setup lang="ts">
-  import type { OrbitPose } from "~/scene/journey";
-  import type { createOrbiter } from "~/scene/orbiter";
-
+  import { mountOrbiter, type Orbiter, type OrbitPose } from "~/scene/spacecraft/renderer";
   const props = defineProps<{ origin?: OrbitPose; motion: boolean; shadow: boolean }>();
   const canvas = ref<HTMLCanvasElement>();
   const mount = ref<HTMLDivElement>();
   const ready = ref(false);
-  let model: ReturnType<typeof createOrbiter> | undefined;
+  let model: Orbiter | undefined;
   let resize: ResizeObserver | undefined;
   let frame = 0;
-  let active = true;
+
+  let disposeOrbiter: (() => void) | undefined;
   let width = 0,
     height = 0,
     last = 0,
@@ -35,12 +34,12 @@
   function release() {
     cancelAnimationFrame(frame);
     resize?.disconnect();
-    model?.dispose();
+
     model = undefined;
     ready.value = false;
   }
 
-  onMounted(async () => {
+  onMounted(() => {
     const host = mount.value!;
     const surface = canvas.value!;
     if (!props.motion) return;
@@ -60,27 +59,24 @@
         { duration: 850, easing: "cubic-bezier(.2,.72,.22,1)" },
       );
     }
-    if (!window.WebGL2RenderingContext) return;
-    try {
-      const { createOrbiter } = await import("~/scene/orbiter");
-      if (!active || !surface.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" }))
-        return;
-      model = createOrbiter(surface);
-      surface.addEventListener("webglcontextlost", release);
-      resize = new ResizeObserver(() => {
-        width = host.clientWidth;
-        height = host.clientHeight;
-        if (width && height) model?.resize(width, height);
-      });
-      resize.observe(host);
-      frame = requestAnimationFrame(render);
-    } catch {
-      release();
-    }
+
+    disposeOrbiter = mountOrbiter(
+      surface,
+      (orbiter) => {
+        model = orbiter;
+        resize = new ResizeObserver(() => {
+          width = host.clientWidth;
+          height = host.clientHeight;
+          if (width && height) model?.resize(width, height);
+        });
+        resize.observe(host);
+        frame = requestAnimationFrame(render);
+      },
+      release,
+    );
   });
   onBeforeUnmount(() => {
-    active = false;
-    canvas.value?.removeEventListener("webglcontextlost", release);
+    disposeOrbiter?.();
     release();
   });
 </script>

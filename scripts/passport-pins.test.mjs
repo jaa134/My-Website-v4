@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { geoDistance, geoOrthographic } from "d3-geo";
 import { trips } from "../app/data/trips.ts";
-import { layoutPins } from "../app/scene/passportPins.ts";
+import { layoutPins } from "../app/scene/globe/passportPins.ts";
 
 const projection = geoOrthographic().translate([240, 240]).scale(220);
 function frame(lon, lat) {

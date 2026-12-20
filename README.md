@@ -6,7 +6,7 @@
 [![Nuxt 4](docs/images/badges/nuxt.svg)](nuxt.config.ts)
 [![Vue 3](docs/images/badges/vue.svg)](app/app.vue)
 [![TypeScript](docs/images/badges/typescript.svg)](tsconfig.json)
-[![Three.js](docs/images/badges/three.svg)](app/scene/orbiter.ts)
+[![Three.js](docs/images/badges/three.svg)](app/scene/spacecraft/orbiter.ts)
 [![Playwright](docs/images/badges/playwright.svg)](playwright.config.ts)
 
 I’m a certified satellite pilot and I lead frontend development for ground control software at K2 Space. Scroll from a mountain lookout into orbit, try a shift in Mission Control, then head back down to the climbing wall and the lakeside campsite.
@@ -100,18 +100,18 @@ scripts/             Orbit data generator, release tools and tests
 tests/               Playwright tests, fixtures and reference screenshots
 ```
 
-[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey.ts). On touch screens, the [scene animation](app/scene/velocityMotion.ts) uses swipe speed to fill gaps between native scroll updates. The [touch scrolling notes](docs/maintenance.md#touch-scrolling) explain the Safari behavior and the approaches tested on an iPhone. Lenis smooths desktop scrolling, and GSAP animates the chapter captions. The opening and Mission Control share [one Three.js satellite](app/scene/orbiter.ts). The passport globe uses D3 and Canvas.
+[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey/journey.ts). On touch screens, the [scene animation](app/scene/journey/velocityMotion.ts) uses swipe speed to fill gaps between native scroll updates. The [touch scrolling notes](docs/maintenance.md#touch-scrolling) explain the Safari behavior and the approaches tested on an iPhone. Lenis smooths desktop scrolling, and GSAP animates the chapter captions. The opening and Mission Control share [one Three.js satellite](app/scene/spacecraft/orbiter.ts). The passport globe uses D3 and Canvas.
 
 ## Edit the portfolio
 
-| To edit                               | Start here                                                                                                                          |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Current role, experience and bio      | [Career](app/data/career.ts) and [profile and links](app/data/profile.ts)                                                           |
-| Projects and photo captions           | [Projects](app/data/projects.ts) and [Field Notes](app/data/journal.ts)                                                             |
-| Résumé                                | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                                     |
-| Opening chapters and layout           | [Lookout](app/components/sections/Lookout.vue), [scroll animation](app/scene/journey.ts) and [styles](app/assets/styles/flight.css) |
-| Satellite model and power simulation  | [Three.js model](app/scene/orbiter.ts) and [mission logic](app/composables/useMission.ts)                                           |
-| Destinations, photos and achievements | [Trip data](app/data/trips.ts), [photos](public/photos) and [trail patches](app/data/patches.ts)                                    |
-| Shared styles and controls            | [Stylesheets](app/assets/styles/) and [Vue composables](app/composables/)                                                           |
+| To edit                               | Start here                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current role, experience and bio      | [Career](app/data/career.ts) and [profile and links](app/data/profile.ts)                                                                   |
+| Projects and photo captions           | [Projects](app/data/projects.ts) and [Field Notes](app/data/journal.ts)                                                                     |
+| Résumé                                | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                                             |
+| Opening chapters and layout           | [Lookout](app/components/sections/Lookout.vue), [scroll animation](app/scene/journey/journey.ts) and [styles](app/assets/styles/flight.css) |
+| Satellite model and power simulation  | [Three.js model](app/scene/spacecraft/orbiter.ts) and [mission logic](app/composables/useMission.ts)                                        |
+| Destinations, photos and achievements | [Trip data](app/data/trips.ts), [photos](public/photos) and [trail patches](app/data/patches.ts)                                            |
+| Shared styles and controls            | [Stylesheets](app/assets/styles/) and [Vue composables](app/composables/)                                                                   |
 
 The [maintenance guide](docs/maintenance.md) covers artwork, accessibility checks, project controls, local progress and how to regenerate the orbit data.

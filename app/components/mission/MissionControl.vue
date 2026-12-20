@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { OrbitPose } from "~/scene/journey";
+  import type { OrbitPose } from "~/scene/spacecraft/renderer";
   import { useMission, type System } from "~/composables/useMission";
 
   const props = defineProps<{ origin?: OrbitPose; motion: boolean }>();

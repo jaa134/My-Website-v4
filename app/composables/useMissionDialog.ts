@@ -1,4 +1,4 @@
-import type { OrbitPose } from "~/scene/journey";
+import type { OrbitPose } from "~/scene/spacecraft/renderer";
 
 const missionHash = "#mission-control";
 type Launch = { trigger: HTMLElement; y: number };

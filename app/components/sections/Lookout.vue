@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { profile } from "~/data/profile";
-  import type { startJourney } from "~/scene/journey";
+  import type { startJourney } from "~/scene/journey/journey";
   const props = defineProps<{ motion: boolean | null }>();
   const emit = defineEmits<{ ready: []; theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();
   const story = ref<HTMLElement>();
@@ -57,7 +57,7 @@
     active.value = false;
     if (props.motion) {
       try {
-        const { startJourney } = await import("~/scene/journey");
+        const { startJourney } = await import("~/scene/journey/journey");
         if (token !== version) return;
         offset = root.getBoundingClientRect().bottom;
         active.value = true;

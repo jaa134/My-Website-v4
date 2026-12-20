@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { OrbitPose } from "~/scene/journey";
+  import type { OrbitPose } from "~/scene/spacecraft/renderer";
 
   const props = defineProps<{ motion: boolean; pause: () => OrbitPose | undefined }>();
   const { mission, flight, launchMission, endMission } = useMissionDialog(() => props.pause());
