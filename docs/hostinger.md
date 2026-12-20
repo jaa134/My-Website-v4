@@ -1,43 +1,47 @@
 # Publishing to Hostinger
 
-[Back to the README](../README.md) · [GitHub Actions](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml) · [Live site](https://jacob-alspaw.com/)
+[Back to the README](../README.md) · [CI runs](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml) · [Release history](https://github.com/jaa134/My-Website-v4/commits/production/) · [Live site](https://jacob-alspaw.com/)
 
-The [CI workflow](../.github/workflows/ci.yml) tests the server build, generates a static site with `npm run generate` and checks the files in `.output/public/`. Main builds keep a downloadable site archive for seven days. Hostinger serves these files directly. No Node.js process runs on the host.
+The portfolio uses two branches. Develop on `main`. Hostinger follows `production`, which contains only the generated files visitors receive. Keep the branches separate. Merging the source into `production` would publish the repository itself.
 
-## First release
+## How a release works
 
-This setup targets the existing Hostinger Web or Cloud site under `~/domains/jacob-alspaw.com/public_html`. Keep a full Hostinger backup before switching from v3. Turn off any other deployment process that writes to this directory.
+1. The [workflow](../.github/workflows/ci.yml) runs the code and browser checks, generates the static site and checks the release files. Main builds keep a downloadable archive for seven days.
+2. The publish job downloads that same archive. [The publisher](../scripts/publish-production.sh) rejects stale builds, hidden files and symbolic links. It appends the verified site to the existing `production` history with the source commit ID. An identical tree needs no new commit.
+3. Hostinger pulls the selected branch through its GitHub integration. GitHub Actions uses its job token to update this repository. It needs no Hostinger SSH key, IP address or port.
+4. [The live check](../scripts/verify-release.mjs) allows about three minutes for Hostinger to catch up. It checks the Nuxt build ID, JavaScript, résumé, sharing image and illustrated 404. If verification fails, the workflow reports the failure and leaves the release history intact.
 
-1. In [hPanel](https://hpanel.hostinger.com/websites), manage **jacob-alspaw.com** and [enable SSH Access](https://www.hostinger.com/support/1583645-how-to-enable-ssh-access-in-hostinger/). Keep the SSH details and server fingerprints visible.
-2. On a trusted Mac or Linux computer with OpenSSH and [GitHub CLI](https://cli.github.com/), run `bash scripts/setup-hostinger.sh` from this repository. Enter the host, port and username from hPanel. Sign in as the repository owner when prompted.
-3. [Add the public key](https://www.hostinger.com/support/5634532-how-to-generate-ssh-keys-and-add-them-to-hostinger-dashboard/) printed by the helper to SSH Access. Check the fingerprint in the terminal against the matching algorithm in hPanel before accepting the server key. Stop if they differ.
-4. The helper checks the target directory, stores the connection details in GitHub, enables automatic publication and requests a release of `main`. Follow the **Hostinger** job in Actions. The setup helper removes its temporary key files on exit.
+## Connect the website
 
-The helper creates a `production` environment restricted to the `main` branch. It sets five environment secrets, `HOSTINGER_HOST`, `HOSTINGER_PORT`, `HOSTINGER_USER`, `HOSTINGER_KEY` (a dedicated private key) and `HOSTINGER_KNOWN_HOSTS` (the verified server key). These are available only to the upload step. Keep keys out of the repository and logs. Hostinger SSH access can extend beyond this site, so review changes to the workflow and deployment scripts before merging.
+Use [Hostinger’s Git integration](https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/) for the existing HTML website. Keep a backup of the website files before the initial connection. The branch history covers the portfolio files only. Preserve unrelated directories and any host-managed rules in `.htaccess`. If the dashboard requires an empty directory or warns about deleting files, stop and review the target before proceeding.
 
-## Normal releases
+In [hPanel](https://hpanel.hostinger.com/websites), manage **jacob-alspaw.com** and open **Advanced → Git**. Connect GitHub, grant access to this repository, and use these settings.
 
-- Pushes to `main` publish after checks pass when the **repository variable** `HOSTINGER_AUTO_DEPLOY` equals `true`. Set it to `false` under Settings → Secrets and variables → Actions → Variables to pause future automatic releases.
-- In Actions → CI → Run workflow, select `main`. Choose `checks-only` to build and test, `check-connection` to also preview an upload without changing the site, or `publish` to make a release even when automatic releases are paused.
-- Pull requests, other branches and scheduled checks never publish. Only one deployment runs at a time. A job rejects a commit that has fallen behind `main` before upload.
+| Setting              | Value                              |
+| -------------------- | ---------------------------------- |
+| Repository           | `jaa134/My-Website-v4`             |
+| Branch               | `production`                       |
+| Source directory     | `./`                               |
+| Website root         | `public_html` for jacob-alspaw.com |
+| Automatic deployment | On                                 |
 
-The deploy job downloads the checked archive and uses [rsync over SSH](https://www.hostinger.com/support/how-to-use-rsync-to-sync-files-and-directories-at-hostinger/). It uploads assets before `index.html`. It leaves unrelated files and subdomains in place. It removes the known v3 fallback from `.htaccess` and sets `ErrorDocument 404 /404.html`. Conflicting rules stop publication for review.
+Select **Deploy** and check the commit in **All deployments**. The server’s existing `.htaccess` should retain `ErrorDocument 404 /404.html`. Keep server-specific settings out of this public repository.
 
-## Connection failures
+## Release controls
 
-The Hostinger job allows 45 seconds per SSH connection attempt. For a timeout, refused or interrupted connection, unreachable network or temporary DNS failure, it waits 10 seconds before the second attempt and 20 seconds before the third. SSH and rsync reuse the authenticated connection during deployment. The job closes it on exit.
+- Pushes to `main` publish after checks pass when the repository variable `HOSTINGER_AUTO_DEPLOY` is `true`. Setting it to `false` pauses updates from those pushes. Hostinger still watches `production`.
+- **Actions → CI → Run workflow** on `main` offers `checks-only` and `publish`. An explicit publish works even when automatic publication is paused.
+- Pull requests, feature branches and scheduled checks never publish. Pushes to `production` skip CI. Only the publish job has write permission. Keep the GitHub `production` environment restricted to `main`.
 
-- **Connection failed after three attempts** means the upload never started. Check the SSH status, host and port in hPanel. If the same problem keeps happening, give Hostinger support the UTC timestamps from the job log so they can check for network restrictions.
-- **Authentication failed** means the job stopped immediately. Check the username and confirm that hPanel has the public key corresponding to the deployment key.
-- **Host key verification failed** means the job stopped before signing in. Verify the server fingerprint in hPanel before changing the known hosts entry.
-- **Later failures** identify the stage, such as the upload preview, backup, asset upload, homepage upload or live verification. The job never retries a write.
+## Verification and recovery
 
-Use `check-connection` on `main` to test access without publishing. Keep account details and keys out of logs and support messages.
+If the publish step succeeds but the live check fails, compare the latest [production commit](https://github.com/jaa134/My-Website-v4/commits/production/) with Hostinger’s deployment history. Check the branch, automatic deployment setting and directory before using **Redeploy**. If they match, check caching and the 404 rule. To repeat verification locally from the main checkout without publishing, run the following in Bash.
 
-## Recovery
+```bash
+git fetch origin production
+release=$(mktemp -d)
+git archive origin/production | tar -x -C "$release"
+node scripts/verify-release.mjs "$release" --live
+```
 
-If an upload or public check fails, the job attempts to restore the files it replaced. The checks require the exact Nuxt build on the homepage, matching résumé PDF and social JPEG, and the illustrated error document with HTTP 404. If Hostinger caching or image optimization changes these responses, check the cache and transformations before retrying.
-
-For a routine rollback, revert the change on `main` and let CI publish a fresh build. If a connection drops during upload, inspect the job log for its backup path. Each release keeps replaced files under `~/domains/jacob-alspaw.com/.portfolio-backups/<run-id>-<attempt>/`. Restore those files into `public_html/` if needed. New files remain on disk, including hashed assets for visitors with older pages open. These backups hold only changed files. Keep a separate full backup and remove obsolete release backups when space is needed.
-
-For key rotation, rerun the setup helper, confirm the new release succeeds, then remove the old public key in hPanel. If a server fingerprint changes, verify it in hPanel before reconnecting.
+For a routine rollback, revert the source change on `main` and let CI test and publish the fix. To restore the preceding generated files urgently, pause automatic publication from `main`, wait for active releases to finish and use a separate checkout of `production`. Review the last two commits, revert the latest release with `git revert --no-edit HEAD` and push normally. Confirm the result in hPanel and repeat the live check. Fix `main` before resuming automatic publication. Never force-push a release.

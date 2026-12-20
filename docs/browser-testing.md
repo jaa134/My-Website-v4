@@ -51,7 +51,7 @@ The table compares active scrolling within 150 ms of a visible height change wit
 
 ## Continuous integration
 
-The [workflow](../.github/workflows/ci.yml) runs `npm run test:ci` for desktop and mobile Chromium and visual comparisons on pull requests and pushes to feature branches. Pushes to `main`, manual runs and the Monday 07:27 UTC schedule run `npx playwright test` across all projects. Firefox and WebKit must pass before the workflow can publish to Hostinger. The [configuration](../playwright.config.ts) retries a failed CI test once.
+The [workflow](../.github/workflows/ci.yml) runs `npm run test:ci` for desktop and mobile Chromium and visual comparisons on pull requests and pushes to feature branches. Pushes to `main`, manual runs and the Monday 07:27 UTC schedule run `npx playwright test` across all projects. Firefox and WebKit must pass before the workflow can update the [production branch](hostinger.md). Pushes to that branch skip CI. The [configuration](../playwright.config.ts) retries a failed CI test once.
 
 Open the **playwright-report** artifact on the run page within seven days. Extract the folder and use `npx playwright show-report path/to/extracted-folder`. Open a failed test to inspect its screenshot, video and trace. A visual failure also shows the expected, actual and difference images.
 

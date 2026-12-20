@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches-ignore: [production]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -11,7 +12,6 @@ on:
         default: checks-only
         options:
           - checks-only
-          - check-connection
           - publish
   schedule:
     - cron: "27 7 * * 1"
@@ -78,12 +78,14 @@ jobs:
           retention-days: 7
 
   hostinger:
-    name: Hostinger
+    name: Publish to Hostinger via Git
     needs: check
+    permissions:
+      contents: write
     if: >-
       github.repository == 'jaa134/My-Website-v4' && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' && vars.HOSTINGER_AUTO_DEPLOY == 'true') ||
-       (github.event_name == 'workflow_dispatch' && (inputs.hostinger == 'check-connection' || inputs.hostinger == 'publish')))
+       (github.event_name == 'workflow_dispatch' && inputs.hostinger == 'publish'))
     environment:
       name: production
       url: https://jacob-alspaw.com/
@@ -94,8 +96,6 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
@@ -103,21 +103,7 @@ jobs:
         with:
           name: portfolio-${{ github.sha }}
           path: .output/public
-      - name: Check release and reject an outdated main build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node scripts/verify-release.mjs
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]; then
-            echo "::error::main has moved. Run the workflow on the latest commit."
-            exit 1
-          fi
-      - name: Verify SSH access and publish when requested
-        env:
-          HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
-          HOSTINGER_PORT: ${{ secrets.HOSTINGER_PORT }}
-          HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
-          HOSTINGER_KEY: ${{ secrets.HOSTINGER_KEY }}
-          HOSTINGER_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
-          MODE: ${{ github.event_name == 'push' && 'publish' || inputs.hostinger }}
-        run: bash scripts/hostinger.sh "$MODE"
+      - name: Publish the verified artifact to production
+        run: bash scripts/publish-production.sh
+      - name: Wait for Hostinger to serve the published build
+        run: node scripts/verify-release.mjs .output/public --live

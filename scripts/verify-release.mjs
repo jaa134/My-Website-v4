@@ -22,7 +22,7 @@ for (const path of [entry, "_payload.json", "art/day.webp", "art/trail-sign.svg"
 }
 console.log("Static release verified.");
 
-async function download(path, type, status = 200) {
+async function download(path, type, status = 200, alternatives = []) {
   const response = await fetch(site + path, {
     cache: "no-store",
     headers: { Accept: type },
@@ -30,7 +30,7 @@ async function download(path, type, status = 200) {
   });
   assert.equal(response.status, status, path + " returned HTTP " + response.status);
   const mime = response.headers.get("content-type")?.split(";")[0];
-  assert.equal(mime, type, path + " returned " + mime);
+  assert.ok(mime === type || alternatives.includes(mime), path + " returned " + mime);
   return Buffer.from(await response.arrayBuffer());
 }
 
@@ -43,18 +43,25 @@ async function verifyLive() {
   ]) {
     assert.ok((await download(path, type)).equals(await read(path)), path + " differs from the release");
   }
+  const javascript = await download(entry, "application/javascript", 200, [
+    "text/javascript",
+    "application/x-javascript",
+  ]);
+  assert.ok(javascript.equals(await read(entry)), "The public JavaScript differs from the release");
   const missing = await download("/missing/portfolio-release-check", "text/html", 404);
   assert.ok(missing.includes("Off trail"), "Hostinger did not serve the illustrated 404");
 }
 
 if (process.argv.includes("--live")) {
-  for (let attempt = 1; ; attempt++) {
+  // Hostinger pulls the branch asynchronously after GitHub accepts the push.
+  const deadline = Date.now() + 180_000;
+  for (;;) {
     try {
       await verifyLive();
-      console.log("Public homepage, résumé, sharing image and 404 verified.");
+      console.log("Public homepage, JavaScript, résumé, sharing image and 404 verified.");
       break;
     } catch (error) {
-      if (attempt === 5) throw error;
+      if (Date.now() >= deadline) throw error;
       console.warn(error.message, "Retrying in 10 seconds.");
       await delay(10000);
     }

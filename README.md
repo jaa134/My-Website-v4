@@ -69,7 +69,7 @@ Pull requests and pushes to feature branches run desktop and mobile Chromium plu
 
 ## Deploy
 
-[Connect Hostinger and publish a release](docs/hostinger.md). GitHub Actions checks the static files and saves a release archive on `main`. Once enabled, the Hostinger job publishes successful pushes, checks the public site and attempts to restore replaced files on failure.
+GitHub Actions tests `main` and publishes the verified static files to the [production branch](https://github.com/jaa134/My-Website-v4/tree/production). Hostinger follows that branch through its Git integration. CI then checks the live site. See the [deployment guide](docs/hostinger.md) for connection settings, release controls and rollback steps.
 
 ### Other hosts
 
@@ -96,7 +96,7 @@ app/
 └── scene/           Scroll animation, Three.js satellite and globe pins
 docs/                Guides and README artwork
 public/              Illustrations, fonts, photos, audio and résumé
-scripts/             Orbit data generator and unit tests
+scripts/             Orbit data generator, release tools and tests
 tests/               Playwright tests, fixtures and reference screenshots
 ```
 
