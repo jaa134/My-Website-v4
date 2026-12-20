@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 600" fill="none">
+  <title>A mountain goat in an orange bandana on a wooden trail marker</title>
+  <defs>
+    <linearGradient id="post" x2="1" y2=".12">
+      <stop stop-color="#513338"/>
+      <stop offset=".8" stop-color="#89503b"/>
+      <stop offset="1" stop-color="#d78447"/>
+    </linearGradient>
+    <linearGradient id="board" x2=".2" y2="1">
+      <stop stop-color="#bc6538"/>
+      <stop offset="1" stop-color="#8c3d29"/>
+    </linearGradient>
+    <linearGradient id="fur" x2="1" y2=".6">
+      <stop stop-color="#bacace"/>
+      <stop offset=".5" stop-color="#ffe9bc"/>
+      <stop offset="1" stop-color="#fff6ce"/>
+    </linearGradient>
+  </defs>
+  <!-- Fir-covered outcrop -->
+  <path fill="#041728" d="m0 600 64-20 87-25 41-9 40-43 64 6 20-27 56 4 28 21 50 17 35 27 102 28 53 21Z"/>
+  <path fill="#173145" d="m131 563 71-39 43-24 53 2-18 19-48 3-13 12-35 5Z"/>
+  <path fill="#34505b" d="m199 526 45-27 31 2-30 3-8 7Z"/>
+  <path fill="#112a3e" d="m338 481 39-6 48 36-14 14-36-17-57-5Z"/>
+  <path fill="#526467" d="m353 482 25-8 46 36-27-10-20-18Z"/>
+  <path fill="#2f4954" d="m410 521 23-7 73 47-34-14-4 8Z"/>
+  <path fill="#141c30" d="m292 240 59 10-17 260-62-2Z"/>
+  <path fill="url(#post)" d="m290 248 50 3-15 253-47 2Z"/>
+  <path fill="#e09c54" d="m341 333 8-11-14 171-7 6Z"/>
+  <path fill="#583439" d="m307 358 2 49-8 31 1-37Zm-18 85 3-29 1 39-10 37Zm28-48 6-34-1 23Zm5 76 6-63-1 41Z"/>
+  <path fill="#372635" d="m283 340 67-6-5 33-62 21Z"/>
+  <path fill="#d96133" d="m283 416 53-4-1 15-53 4Z"/>
+  <path fill="#ffe0a1" d="m282 431 53-4-1 8-53 4Z"/>
+  <g transform="rotate(-6 316 275)">
+    <!-- Notched cedar sign, with hand-painted numbers -->
+    <path fill="#2d2028" d="m132 299 87-64h267v132l-265-3Z"/>
+    <path fill="url(#board)" d="m129 290 88-60h266v28l-12 6 12-1v39l-38 4 38 1v46l-266-3Z"/>
+    <path fill="#ffbf6b" d="m129 290 87-64h269v5l-262 4Z"/>
+    <path fill="#eb8e44" d="m483 231 5 5-2 114-6 4 3-47-22-2 20-3Z"/>
+    <path stroke="#562d2b" stroke-width="3" opacity=".53" d="m177 285 41-13 93-7m-100 53 34 8 44-2m103 14 41-8 33 1m-193-82 66-2m138 21-77 5m-187 35 48-3 148 2 30-6"/>
+    <path fill="#e99250" d="m257 239-37 8 10-6Zm154 36 42-4-20 5Zm-195 59 33 3-23 1Zm170 10 92-2-52 5Z"/>
+    <path fill="#ffedba" d="m170 290 44-31-4 13-21 16 22 11 6 15Z"/>
+    <g fill="#fff2c9" fill-rule="evenodd">
+      <path d="m284 250 18 1-28 47h16v-17l15-1v18l8-1v14h-8v15h-16v-16h-33l2-13Z"/>
+      <path d="M342 249q24-1 24 23l-1 32q0 23-24 23-23 0-22-23l1-34q0-20 22-21Zm0 15q-6 0-6 7l-1 33q0 8 6 8 7 0 7-8l1-33q0-7-7-7Z"/>
+      <path d="m398 250 17 1-27 46h15v-16l16-1v17h7v14h-8v15h-16v-16l-32 1 1-14Z"/>
+    </g>
+    <g fill="#2b2832" stroke="#f4bb75" stroke-width="2">
+      <circle cx="236" cy="289" r="5"/><circle cx="454" cy="287" r="5"/>
+    </g>
+    <!-- The lookout's goat -->
+    <path fill="#0a1827" d="m228 225 63-7 131 2 28 5Z"/>
+    <path fill="#788e9a" d="m288 160 27 4-5 35 7 25-13 1-10-23Zm98-8 32 16-17 34-5 22-13-1 2-33Z"/>
+    <path fill="url(#fur)" d="m264 129 22-29 34 31 44 3 38 3 12-13 14-2-6 23-9 6-1 30-10 14 17 27-14 1-26-30-1-11-13 8 2-9-25 9-11-6-15 5 1-9-21 10-8 33-15 1 1-35-9-14-9-4 5-9-9-5Z"/>
+    <path fill="#aebfc0" d="m362 148 18 6 18 32 7-7-5 15 12 25-7 1-26-27-1-12-9 7-4-13-21 9-37-3-10 7-10 30h-12v-36l-14-11 15-15 2 11 12-16 2 15 17-13 2 17 22-5-4 10 27-11-4 8 25-8Z"/>
+    <path fill="#fff8da" d="m282 103 39 24 42 3 38 7-34-1-37 1 1 6-24-7 3 8-26-14Z"/>
+    <path fill="#163044" d="M271 218h18l1 8h-21Zm31 0h16l3 7h-19Zm80 0h16l2 7h-20Zm22 0h15l4 7h-16Z"/>
+    <path fill="#de471f" d="m248 143 43-36 10 13-27 37-12 14-2-19Z"/>
+    <path fill="#ff792e" d="m249 137 42-30 8 8-27 28-12 4Z"/>
+    <path fill="#ec572a" d="m284 123 13-15 21 4 18-10 17 4-26 5-13 11-16-5 14 13 16 4-14 5-22-14Z"/>
+    <path fill="#fff2c9" d="m265 94 20 3 18-11-6 17-9 6-1 18-11 11-4-9-12 13-15 1-3 11-5-13-10-5-1-11 19-19Z"/>
+    <path fill="#a0b7bb" d="m288 109-8 11-4 16-4-8-10 11-16 2-4 9-6-12-7-3 23-3 15-7 3-14 10 1Z"/>
+    <path fill="#102132" d="m226 125 8 2-4 9-6-5Zm29-11 9-1-3 5-5-1Z"/>
+    <path fill="#092033" stroke="#ffa551" stroke-width="1.3" d="M254 101q5-37 49-40-28 9-36 40Zm14 0q11-35 54-35-28 5-42 36Z"/>
+  </g>
+  <path fill="#061c2f" d="m183 554 33-36 45 2 10-23 62-9 34 21 58 36 55-2 17 29-72-15-138 23Z"/>
+  <path fill="#3e5258" d="m249 522 21-27 66-9 33 23-34-14-52 7Zm144 12 47 7-30 6Z"/>
+  <path fill="#1d3946" d="m266 524 24-21 32-4-16 12-14 3-3 6Zm81-21 44 34-14-5-16-16Z"/>
+  <path fill="#293e47" d="m183 538-18-33 23 17-3-42 16 45 8-33 1 27 27-42-18 42Zm237-23-7-49 14 31 28-39-17 46 27-14-24 32Z"/>
+  <path stroke="#9d673e" stroke-width="3.4" d="m216 522-5-54m8 47 16-40m199 36 7-45m-8 38-10-21"/>
+  <path fill="#fc803a" d="m205 477-3-12 10 3 7-6-2 13-5 6Zm23 9 1-11 9-4 3 9-7 7Zm206-17 3-10 7 3 5-4-3 15-7 4Zm-17 18-2-11 12 4 2 9-5 3Z"/>
+</svg>
