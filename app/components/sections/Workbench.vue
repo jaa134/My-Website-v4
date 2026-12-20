@@ -1,15 +1,30 @@
 <script setup lang="ts">
   import type { Component } from "vue";
-  import { CampusDemo, MusicDeck, OrbitReplay } from "#components";
+  import { OrbitReplay } from "#components";
   import { projects } from "~/data/projects";
 
   // PiClock has controls in the article and artwork in the display.
   type ProjectId = (typeof projects)[number]["id"];
+  const load = {
+    alarm: () => import("~/components/projects/piclock/MemoryAlarm.vue"),
+    clock: () => import("~/components/projects/piclock/ClockArt.vue"),
+    music: () => import("~/components/projects/synchrony/MusicDeck.vue"),
+    campus: () => import("~/components/projects/cwruded/CampusDemo.vue"),
+  };
+  const MemoryAlarm = defineAsyncComponent(load.alarm);
+  const ClockArt = defineAsyncComponent(load.clock);
   const demos = {
     orbit: OrbitReplay,
-    music: MusicDeck,
-    campus: CampusDemo,
+    music: defineAsyncComponent(load.music),
+    campus: defineAsyncComponent(load.campus),
   } satisfies Record<Exclude<ProjectId, "alarm">, Component>;
+
+  // Warm only the demo the visitor is pointing at. A click can retry a failed preload.
+  function prepare(id: ProjectId) {
+    if (id === "orbit" || id === current.value.id) return;
+    void load[id]().catch(() => {});
+    if (id === "alarm") void load.clock().catch(() => {});
+  }
 
   const { index, select } = useSectionLink("projects", projects);
   const current = computed(() => projects[index.value]!);
@@ -37,6 +52,8 @@
           v-for="(project, i) in projects"
           :key="project.id"
           :aria-pressed="index === i"
+          @pointerenter="prepare(project.id)"
+          @focus="prepare(project.id)"
           @click="select(i)"
         >
           <span>0{{ i + 1 }}</span

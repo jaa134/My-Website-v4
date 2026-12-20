@@ -94,7 +94,7 @@ The shield in the header opens a collection of nine patches. Edit names, hints a
 
 Each demo lives in its own directory under [projects](../app/components/projects/). [Project composables](../app/composables/projects/) manage the orbit timeline, memory game, sound effects and music player.
 
-Add each project to `app/data/projects.ts` and register its demo by ID in `app/components/sections/Workbench.vue`. Type checking catches missing demos. PiClock has its own layout because its controls and clock sit in separate columns.
+Add each project to `app/data/projects.ts` and register its demo by ID in `app/components/sections/Workbench.vue`. Type checking catches missing demos. The initial page includes NoradTrack. The other demos load on selection, with a head start on hover or keyboard focus. PiClock has its own layout because its controls and clock sit in separate columns.
 
 - NoradTrack starts on a rotatable globe. Drag horizontally, use the arrow keys, or change the view to Map. Dragging the globe pauses playback. Both views use the same time, satellite selection and orbit data.
 - PiClock plays a pattern of three, five or eight lights. Start the challenge, then repeat the sequence by tapping the numbered buttons or pressing 1 through 4 with the game in focus. Replay repeats the same sequence. Play again creates a new one. Sound effects are optional and start muted. A correct pattern turns the clock off and earns Early Bird.
