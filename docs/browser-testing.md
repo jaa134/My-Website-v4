@@ -33,6 +33,15 @@ Rebuild after changing the app. Changes to test files take effect on the next te
 
 The [fixture](../tests/fixtures/site.ts) fails a test on uncaught page errors and HTTP errors. Most flows use reduced motion so they can work directly with the page sections. Journey tests explicitly turn motion on. Clipboard checks simulate success and denial without touching your system clipboard. Synchrony plays local MP3s, and the PiClock test follows the random sequence exposed to screen readers.
 
+## Measuring scroll performance on a phone
+
+Open [the scroll test](https://jacob-alspaw.com/?debug=scroll) in Safari. Tap **Start recording** and scroll through the opening scenes in both directions. Leave time for the toolbar to settle between swipes. Tap **Stop & review** or wait 15 seconds. **Copy report** copies the summary for sharing. Repeat with Safari’s toolbar hidden for a comparison. The recorder sends no measurements to a server and saves nothing across reloads.
+
+The table compares active scrolling within 150 ms of a visible height change with the rest of the swipe. A height change is a proxy for toolbar movement. Safari may only report the final height. Idle gaps longer than 150 ms are omitted, and rotating the phone, zooming, hiding the tab or passing the journey ends the recording.
+
+- Compare browser callback rate and the percentage of gaps over 25 ms with scroll events and position changes per second. An event can arrive without a new position, and several events can arrive in one frame.
+- Compare the 95th percentile and peak JavaScript time spent drawing the scene. GPU work and final presentation can continue after the draw call returns. The test cannot count physical display refreshes or establish a cause on its own.
+
 ## Continuous integration
 
 The [workflow](../.github/workflows/ci.yml) runs `npm run test:ci` for desktop and mobile Chromium and visual comparisons on pull requests and pushes to feature branches. Pushes to `main`, manual runs and the Monday 07:27 UTC schedule run `npx playwright test` across all projects. Firefox and WebKit must pass before the workflow can publish to Hostinger. The [configuration](../playwright.config.ts) retries a failed CI test once.

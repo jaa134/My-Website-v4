@@ -4,6 +4,7 @@
   const props = defineProps<{ motion: boolean | null }>();
   const emit = defineEmits<{ ready: []; theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();
   const story = ref<HTMLElement>();
+  const debugScroll = ref(false);
   const step = ref(0);
   const active = ref(false);
   let journey: ReturnType<typeof startJourney> | undefined;
@@ -79,6 +80,7 @@
     emit("ready");
   }
   onMounted(() => {
+    debugScroll.value = new URLSearchParams(location.search).get("debug") === "scroll";
     window.addEventListener("scroll", normalHeader, { passive: true });
     watch(() => props.motion, configure, { immediate: true });
   });
@@ -207,5 +209,11 @@
       </div>
       <div class="track"><i></i></div>
     </div>
+    <LazyScrollDiagnostics
+      v-if="debugScroll && story"
+      :story="story"
+      :active="active"
+      @measure="journey?.measureDraws($event)"
+    />
   </div>
 </template>

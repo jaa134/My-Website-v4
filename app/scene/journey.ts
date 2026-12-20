@@ -52,7 +52,8 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     reveal.fromTo(copies[i]!, { y: 38, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }, at);
     if (i !== 3) reveal.to(copies[i]!, { y: -40, autoAlpha: 0, duration: 0.25 }, end);
   }
-  function draw() {
+  let draw = drawScene;
+  function drawScene() {
     const mobile = width / height <= 1.05;
     const dusk = ease(0.025, 0.36, t),
       rise = ease(0.34, 0.89, t),
@@ -200,6 +201,16 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   if (smooth) gsap.ticker.add(tick);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   return {
+    // Only the opt-in scroll test wraps the normal drawing path.
+    measureDraws(record?: (milliseconds: number) => void) {
+      draw = record
+        ? () => {
+            const start = performance.now();
+            drawScene();
+            record(performance.now() - start);
+          }
+        : drawScene;
+    },
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.
       smooth?.reset();
