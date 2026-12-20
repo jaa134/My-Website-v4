@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
-import { milestones, notes } from "../app/data/journal.ts";
-import { links } from "../app/data/profile.ts";
-import { trips } from "../app/data/trips.ts";
+import { milestones, notes } from "../../app/data/journal.ts";
+import { links } from "../../app/data/profile.ts";
+import { trips } from "../../app/data/trips.ts";
 
-const publicDir = new URL("../public/", import.meta.url);
+const publicDir = new URL("../../public/", import.meta.url);
 
 test("the journal, profile and passport have their photos", () => {
   const photos = new Set(readdirSync(new URL("photos/", publicDir)));
@@ -24,7 +24,7 @@ test("each Field Notes milestone points to a unique photo ID in the album", () =
 });
 
 test("the résumé and all Synchrony clips are available", () => {
-  const tracks = JSON.parse(readFileSync(new URL("../app/data/datasets/music.json", import.meta.url), "utf8"));
+  const tracks = JSON.parse(readFileSync(new URL("../../app/data/datasets/music.json", import.meta.url), "utf8"));
   for (const path of [links.resume, ...tracks.map((track) => `/music/${track.id}.mp3`)]) {
     const file = statSync(new URL(`.${path}`, publicDir));
     assert.ok(file.isFile() && file.size > 0, `Missing or empty file at ${path}`);

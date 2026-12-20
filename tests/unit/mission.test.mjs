@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ref } from "vue";
 import { mountComposable } from "./mount-composable.mjs";
-import { limit, systems, useMission } from "../app/composables/useMission.ts";
+import { limit, systems, useMission } from "../../app/composables/useMission.ts";
 
 // Mount the composable with Vue's real lifecycle and a clock controlled by the test.
 function launch(t, motion = true) {

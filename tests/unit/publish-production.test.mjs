@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const publisher = fileURLToPath(new URL("./publish-production.sh", import.meta.url));
+const publisher = fileURLToPath(new URL("../../scripts/publish-production.sh", import.meta.url));
 
 function checkout(t) {
   const dir = mkdtempSync(join(tmpdir(), "portfolio-release-"));
@@ -32,7 +32,7 @@ function checkout(t) {
   git("push", "-q", "origin", "HEAD:production");
   git("switch", "-q", "--orphan", "source");
   mkdirSync(join(cwd, "scripts"));
-  cpSync(new URL("./verify-release.mjs", import.meta.url), join(cwd, "scripts/verify-release.mjs"));
+  cpSync(new URL("../../scripts/verify-release.mjs", import.meta.url), join(cwd, "scripts/verify-release.mjs"));
   writeFileSync(join(cwd, ".gitignore"), ".output/\n");
   git("add", ".");
   git("commit", "-qm", "Source");

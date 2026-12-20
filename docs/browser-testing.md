@@ -35,7 +35,7 @@ The [fixture](../tests/fixtures/site.ts) fails a test on uncaught page errors an
 
 ## Checking touch scrolling
 
-[Viewport tests](../tests/e2e/viewport.spec.ts) check that the stage and controls stay in place during toolbar changes, that only touch devices animate intermediate positions, and that the scene reaches the correct chapter after rotation. [Motion tests](../scripts/scroll-motion.test.mjs) cover uneven input, stops, reversals and large jumps at simulated frame rates.
+[Viewport tests](../tests/e2e/viewport.spec.ts) check that the stage and controls stay in place during toolbar changes, that only touch devices animate intermediate positions, and that the scene reaches the correct chapter after rotation. [Motion tests](../tests/unit/scroll-motion.test.mjs) cover uneven input, stops, reversals and large jumps at simulated frame rates.
 
 On an iPhone, open the homepage in Safari with motion on. Swipe through the opening chapters until the toolbar hides, then scroll back until it expands. Stop abruptly and reverse direction. The controls should stay in place and the artwork should settle quickly at the page position. Repeat with the toolbar hidden to check for a difference in feel. See [Touch scrolling](maintenance.md#touch-scrolling) for the original measurements and design decision.
 

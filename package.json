@@ -13,7 +13,7 @@
     "typecheck": "nuxt typecheck && tsc -p tests/tsconfig.json",
     "postinstall": "nuxt prepare",
     "tracks": "node scripts/build-tracks.mjs",
-    "test": "node --test scripts/*.test.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

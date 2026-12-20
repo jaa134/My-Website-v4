@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { useClipboard } from "../app/composables/useClipboard.ts";
-import { useMotion } from "../app/composables/useMotion.ts";
+import { useClipboard } from "../../app/composables/useClipboard.ts";
+import { useMotion } from "../../app/composables/useMotion.ts";
 import { mountComposable } from "./mount-composable.mjs";
 
 function mockBrowserApi(t, name, value) {

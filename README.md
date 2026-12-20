@@ -45,13 +45,13 @@ Open the local URL printed by Nuxt. The motion control in the footer lets you sk
 
 Run `npm run check` to lint, check formatting and types, run unit tests and build the site. [GitHub Actions](.github/workflows/ci.yml) also tests the production build in real browsers.
 
-| Command                | What it does                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `npm run lint`         | Checks Vue, TypeScript and JavaScript with ESLint.                              |
-| `npm run format:check` | Checks formatting without changing files.                                       |
-| `npm run typecheck`    | Checks TypeScript and Vue templates.                                            |
-| `npm test`             | Tests the eclipse simulation, globe pins, media, motion and clipboard controls. |
-| `npm run build`        | Builds the server-rendered site in `.output/`.                                  |
+| Command                | What it does                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run lint`         | Checks Vue, TypeScript and JavaScript with ESLint.                                          |
+| `npm run format:check` | Checks formatting without changing files.                                                   |
+| `npm run typecheck`    | Checks TypeScript and Vue templates.                                                        |
+| `npm test`             | Runs the [unit tests](tests/unit/) for demos, motion, saved progress, content and releases. |
+| `npm run build`        | Builds the server-rendered site in `.output/`.                                              |
 
 To apply automatic fixes, run `npm run lint:fix`, then `npm run format`. Review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
 
@@ -96,8 +96,8 @@ app/
 └── scene/           Scroll animation, Three.js satellite and globe pins
 docs/                Guides and README artwork
 public/              Illustrations, fonts, photos, audio and résumé
-scripts/             Orbit data generator, release tools and tests
-tests/               Playwright tests, fixtures and reference screenshots
+scripts/             Orbit data generator and release tools
+tests/               Unit tests, browser tests, fixtures and reference screenshots
 ```
 
 [Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey/journey.ts). On touch screens, the [scene animation](app/scene/journey/velocityMotion.ts) uses swipe speed to fill gaps between native scroll updates. The [touch scrolling notes](docs/maintenance.md#touch-scrolling) explain the Safari behavior and the approaches tested on an iPhone. Lenis smooths desktop scrolling, and GSAP animates the chapter captions. The opening and Mission Control share [one Three.js satellite](app/scene/spacecraft/orbiter.ts). The passport globe uses D3 and Canvas.
