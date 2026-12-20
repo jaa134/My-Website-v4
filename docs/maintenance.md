@@ -10,6 +10,7 @@ Nuxt imports components by filename across `app/components/`. Keep filenames uni
 
 | Folder                                  | Contents                                                               |
 | --------------------------------------- | ---------------------------------------------------------------------- |
+| [layout](../app/components/layout/)     | Site header, navigation and contact footer                             |
 | [sections](../app/components/sections/) | The five sections in page order in `app/app.vue`                       |
 | [scenery](../app/components/scenery/)   | The wilderness, mountain goat and campfire illustrations               |
 | [projects](../app/components/projects/) | Interactive demos shown in the Workbench                               |

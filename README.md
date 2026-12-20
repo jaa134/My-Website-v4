@@ -88,9 +88,9 @@ Use `npm run preview` after a server build to test it locally. The site referenc
 
 ```text
 app/
-├── app.vue          Page layout and navigation
+├── app.vue          Page composition and shared motion preference
 ├── assets/styles/   Global styles and chapter layouts
-├── components/      Sections, scenery, projects, Mission Control and shared UI
+├── components/      Layout, sections, scenery, projects, Mission Control and shared UI
 ├── composables/     Progress, mission logic, motion and clipboard controls
 ├── data/            Portfolio content and local datasets
 └── scene/           Scroll animation, Three.js satellite and globe pins

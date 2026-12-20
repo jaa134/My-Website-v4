@@ -1,0 +1,21 @@
+export function usePortfolioHead() {
+  const site = "https://jacob-alspaw.com/";
+  const socialImage = site + "art/portfolio.jpg";
+  const imageAlt =
+    "Jacob Alspaw, frontend lead and satellite pilot. A satellite passes over a mountain lookout at sunrise.";
+  useSeoMeta({
+    ogTitle: "Jacob Alspaw — From the ground up",
+    ogDescription: "I build the tools that fly satellites. Sometimes I fly them, too.",
+    ogType: "website",
+    ogUrl: site,
+    ogImage: socialImage,
+    ogImageType: "image/jpeg",
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
+    ogImageAlt: imageAlt,
+    twitterCard: "summary_large_image",
+    twitterImage: socialImage,
+    twitterImageAlt: imageAlt,
+  });
+  useHead({ link: [{ rel: "preload", href: "/art/day.webp", as: "image" }] });
+}
