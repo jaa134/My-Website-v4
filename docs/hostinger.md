@@ -2,18 +2,18 @@
 
 [Back to the README](../README.md) · [CI runs](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml) · [Release history](https://github.com/jaa134/My-Website-v4/commits/production/) · [Live site](https://jacob-alspaw.com/)
 
-The portfolio uses two branches. Develop on `main`. Hostinger follows `production`, which contains only the generated files visitors receive. Keep the branches separate. Merging the source into `production` would publish the repository itself.
+The portfolio uses two branches. Develop on `main`. Hostinger follows `production`, which contains the generated site and a single public 404 rule. Keep the branches separate. Merging the source into `production` would publish the repository itself.
 
 ## How a release works
 
 1. The [workflow](../.github/workflows/ci.yml) runs the code and browser checks, generates the static site and checks the release files. Main builds keep a downloadable archive for seven days.
-2. The publish job downloads that same archive. [The publisher](../scripts/publish-production.sh) rejects stale builds, hidden files and symbolic links. It appends the verified site to the existing `production` history with the source commit ID. An identical tree needs no new commit.
+2. The publish job downloads that same archive. [The publisher](../scripts/publish-production.sh) rejects stale builds, hidden files and symbolic links. It adds a fixed public 404 rule and appends the verified site to the existing `production` history with the source commit ID. An identical tree needs no new commit.
 3. Hostinger pulls the selected branch through its GitHub integration. GitHub Actions uses its job token to update this repository. It needs no Hostinger SSH key, IP address or port.
 4. [The live check](../scripts/verify-release.mjs) allows about three minutes for Hostinger to catch up. It checks the Nuxt build ID, JavaScript, résumé, sharing image and illustrated 404. If verification fails, the workflow reports the failure and leaves the release history intact.
 
 ## Connect the website
 
-Use [Hostinger’s Git integration](https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/) for the existing HTML website. Keep a backup of the website files before the initial connection. The branch history covers the portfolio files only. Preserve unrelated directories and any host-managed rules in `.htaccess`. If the dashboard requires an empty directory or warns about deleting files, stop and review the target before proceeding.
+Use [Hostinger’s Git integration](https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/) for the existing HTML website. Keep a backup of the website files before the initial connection. The branch history covers the portfolio files only. Use a dedicated target. Back up unrelated directories and host-managed rules separately because Hostinger can replace files in the target directory. If the dashboard requires an empty directory or warns about deleting files, stop and review the target before proceeding.
 
 In [hPanel](https://hpanel.hostinger.com/websites), manage **jacob-alspaw.com** and open **Advanced → Git**. Connect GitHub, grant access to this repository, and use these settings.
 
@@ -25,7 +25,7 @@ In [hPanel](https://hpanel.hostinger.com/websites), manage **jacob-alspaw.com** 
 | Website root         | `public_html` for jacob-alspaw.com |
 | Automatic deployment | On                                 |
 
-Select **Deploy** and check the commit in **All deployments**. The server’s existing `.htaccess` should retain `ErrorDocument 404 /404.html`. Keep server-specific settings out of this public repository.
+Select **Deploy** and check the commit in **All deployments**. The publisher creates `.htaccess` with just `ErrorDocument 404 /404.html` on each release. Never copy private server configuration into this public repository.
 
 ## Release controls
 

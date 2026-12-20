@@ -61,13 +61,14 @@ function checkout(t) {
   return { git, publish, production, head, release, files };
 }
 
-test("a release contains only the verified artifact and preserves history without changing the source checkout", (t) => {
+test("a release adds only the 404 rule to the artifact and preserves history and the source checkout", (t) => {
   const { git, publish, production, head, files } = checkout(t);
   const previous = head();
   const source = git("rev-parse", "HEAD");
   const result = publish();
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(production("ls-tree", "-r", "--name-only").split("\n"), Object.keys(files).sort());
+  assert.deepEqual(production("ls-tree", "-r", "--name-only").split("\n"), [".htaccess", ...Object.keys(files)].sort());
+  assert.equal(git("show", head() + ":.htaccess"), "ErrorDocument 404 /404.html");
   assert.equal(production("log", "-1", "--format=%P"), previous);
   assert.ok(production("log", "-1", "--format=%B").includes(source));
   const published = head();

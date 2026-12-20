@@ -23,6 +23,9 @@ tree=$(
   cd "$release"
   git read-tree --empty
   git add --force --all -- .
+  # Hostinger resets the site directory on deployment. Supply only the public 404 rule.
+  rule=$(printf '%s\n' 'ErrorDocument 404 /404.html' | git hash-object -w --stdin)
+  git update-index --add --cacheinfo 100644 "$rule" .htaccess
   git write-tree
 )
 
