@@ -35,6 +35,7 @@ test("frame gaps, native events, position changes and drawing work are independe
     "Gaps over 25 ms": "33%",
     "Longest gap": "50 ms",
     "Largest step": "30 px",
+    "Scene draws/s": "20.0",
     "Scene draws": "2",
     "Peak scene JS": "4.0 ms",
   }))

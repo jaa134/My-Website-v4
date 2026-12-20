@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { recordingSeconds, recordScroll, type summarizeScroll } from "~/scene/scrollDiagnostics";
 
-  const props = defineProps<{ active: boolean; story: HTMLElement }>();
+  const props = defineProps<{ active: boolean; story: HTMLElement; touch: boolean }>();
+  const smoothed = defineModel<boolean>("smoothed", { required: true });
   const emit = defineEmits<{ measure: [record?: (ms: number) => void] }>();
   const panel = ref<HTMLDialogElement>();
   const recording = ref(false);
@@ -15,7 +16,7 @@
     status.value = "idle";
     recording.value = true;
     window.scrollTo({ top: 0, behavior: "instant" });
-    session = recordScroll(props.story, finish);
+    session = recordScroll(props.story, smoothed.value, finish);
     emit("measure", session.draw);
   }
   function finish(note?: string) {
@@ -91,7 +92,7 @@
           />
         </svg>
       </button>
-      <p class="eyebrow">Journey diagnostics</p>
+      <p class="eyebrow">{{ result ? result.mode + " · Journey" : "Journey diagnostics" }}</p>
       <h2 id="scroll-title">{{ result ? "Scroll report" : "Scroll test" }}<span>.</span></h2>
       <template v-if="result">
         <p class="range">{{ result.summary }}</p>
@@ -138,17 +139,42 @@
         />
       </template>
       <template v-else-if="active">
-        <p>Swipe up and down through the opening scenes. Let the browser toolbar hide and reappear a few times.</p>
+        <p>Swipe both ways through the opening scenes. Let the toolbar hide and reappear.</p>
+        <p
+          v-if="touch"
+          class="fine"
+        >
+          Repeat the same swipes in both modes. Smoothed fills gaps between scroll updates.
+        </p>
         <p class="tip">
-          Tap <b>Stop & review</b> when you’re ready. The test ends after {{ recordingSeconds }} seconds or at the end
-          of the journey.
+          Tap <b>Stop & review</b> or wait {{ recordingSeconds }} seconds. Leaving the scenes also ends the test.
         </p>
-        <p class="fine">
-          Only timing and scroll measurements are recorded. They stay on this device. No screenshots or video.
-        </p>
+        <p class="fine">Timing and scroll measurements stay on this device. No screenshots or video.</p>
       </template>
       <p v-if="!active">Motion is off. Close this panel, turn on motion in the footer and tap Scroll test to return.</p>
       <div class="actions">
+        <div
+          v-if="active && touch"
+          class="modes"
+          role="group"
+          aria-label="Scene smoothing"
+        >
+          <span>{{ result ? "Next run" : "Scene" }}</span>
+          <button
+            type="button"
+            :aria-pressed="!smoothed"
+            @click="smoothed = false"
+          >
+            Original
+          </button>
+          <button
+            type="button"
+            :aria-pressed="smoothed"
+            @click="smoothed = true"
+          >
+            Smoothed
+          </button>
+        </div>
         <button
           v-if="result"
           type="button"
@@ -204,6 +230,7 @@
     max-width: 94vw;
     max-height: 94svh;
     overscroll-behavior: contain;
+    scroll-padding-bottom: 116px;
     border-radius: 18px;
     padding: clamp(14px, 5vw, 24px);
     font-size: 16px;
@@ -250,7 +277,8 @@
   }
   th,
   td {
-    padding: 2.5px 5px;
+    line-height: 1.25;
+    padding: 1.5px 5px;
     border-bottom: 1px solid #0d343620;
   }
   thead {
@@ -275,23 +303,47 @@
     cursor: pointer;
     font-weight: 700;
   }
+  .modes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-basis: 100%;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .modes span {
+    margin-right: auto;
+  }
+  .modes button {
+    padding: 0 clamp(8px, 3vw, 14px);
+    min-height: 44px;
+    border-radius: 22px;
+    border: 1px solid #0d343680;
+  }
+  .modes [aria-pressed="true"] {
+    color: var(--cream);
+    background: var(--pine);
+  }
   .actions {
     position: sticky;
     bottom: -6px;
-    padding: 8px 0;
+    padding: 8px 0 0;
     background: var(--paper);
-    box-shadow: 0 10px var(--paper);
+    box-shadow:
+      0 12px 0 2px var(--paper),
+      0 24px var(--paper);
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 5px;
+    gap: 8px;
+    margin-top: 4px;
   }
   .actions button {
     font-size: 14px;
     min-height: 44px;
   }
   .pill {
-    padding: 0 16px;
+    flex: 1;
+    padding: 0 8px;
   }
   .retry {
     flex: 1;

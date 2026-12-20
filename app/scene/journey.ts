@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { createScrollMotion } from "./scrollMotion";
 
 type Orbiter = ReturnType<(typeof import("./orbiter"))["createOrbiter"]>;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -13,7 +14,11 @@ const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 export type OrbitPose = { x: number; y: number; scale: number; roll: number };
 
 // All time values below are scroll positions. The four stops are 0, 1, 2 and 3.
-export function startJourney(root: HTMLElement, report: (step: number, mode: "sun" | "dark" | "paper") => void) {
+export function startJourney(
+  root: HTMLElement,
+  report: (step: number, mode: "sun" | "dark" | "paper") => void,
+  smoothed: boolean,
+) {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const stage = find(".flight");
   const canvas = find("canvas") as HTMLCanvasElement;
@@ -37,10 +42,8 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   let alive = true,
     started = false,
     t = 0;
-  const smooth = matchMedia("(pointer:fine)").matches
-    ? new Lenis({ lerp: 0.13, autoRaf: false, anchors: false })
-    : null;
-  const tick = (time: number) => smooth?.raf(time * 1000);
+  const lenis = matchMedia("(pointer:fine)").matches ? new Lenis({ lerp: 0.13, autoRaf: false, anchors: false }) : null;
+  const tick = (time: number) => lenis?.raf(time * 1000);
 
   const reveal = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
   reveal.to(copies[0]!, { y: -42, autoAlpha: 0, duration: 0.23 }, 0.035);
@@ -153,8 +156,10 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   }
   let lastStep = -1,
     lastMode = "";
-  function update(resized = false) {
-    const y = window.scrollY;
+  const motion = createScrollMotion();
+  let frame: number | undefined;
+
+  function update(y: number, resized = false) {
     const progress = clamp(y / distance) * 3;
     const step = Math.round(progress);
     const mode = y >= paperStart ? "paper" : progress < 0.195 ? "sun" : "dark";
@@ -167,6 +172,23 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     t = progress;
     if (t > 0.03 && t < 2.85) void loadModel();
     draw();
+  }
+
+  function syncPosition(resized = false) {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+    update(motion.reset(window.scrollY), resized);
+  }
+
+  // Read the latest position even between scroll events. Stop as soon as we catch up.
+  function scheduleUpdate() {
+    frame ??= requestAnimationFrame((now) => {
+      frame = undefined;
+      const y = window.scrollY;
+      const sceneY = smoothed && y > 0 && y < distance ? motion.sample(y, now, height) : motion.reset(y);
+      update(sceneY);
+      if (sceneY !== y) scheduleUpdate();
+    });
   }
 
   // Measure only when the layout changes. The toolbar can move without changing any of these boxes.
@@ -182,7 +204,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     const storyHeight = root.offsetHeight;
     distance = Math.max(1, storyHeight - height);
     paperStart = storyHeight - (header?.offsetHeight ?? 80) - 1;
-    update(resized);
+    syncPosition(resized);
   }
   const observer = new ResizeObserver(measure);
   observer.observe(stage);
@@ -190,19 +212,16 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   if (header) observer.observe(header, { box: "border-box" });
   measure();
 
-  // Sample the latest native scroll position once per frame, including quick reversals.
-  let frame: number | undefined;
-  function scheduleUpdate() {
-    frame ??= requestAnimationFrame(() => {
-      frame = undefined;
-      update();
-    });
-  }
-  if (smooth) gsap.ticker.add(tick);
+  if (lenis) gsap.ticker.add(tick);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   return {
+    setSmoothing(enabled: boolean) {
+      smoothed = enabled;
+      syncPosition();
+    },
     // Only the opt-in scroll test wraps the normal drawing path.
     measureDraws(record?: (milliseconds: number) => void) {
+      if (record) syncPosition();
       draw = record
         ? () => {
             const start = performance.now();
@@ -213,13 +232,14 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
     },
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.
-      smooth?.reset();
+      lenis?.reset();
       window.scrollTo({ top: window.scrollY, behavior: "instant" });
+      syncPosition();
       return lastStep === 1 ? pose : undefined;
     },
     go(stop: number) {
       const y = (stop / 3) * distance;
-      if (smooth) smooth.scrollTo(y, { duration: 1.1 });
+      if (lenis) lenis.scrollTo(y, { duration: 1.1 });
       else window.scrollTo({ top: y, behavior: "smooth" });
     },
     destroy() {
@@ -230,7 +250,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
       if (frame !== undefined) cancelAnimationFrame(frame);
       reveal.revert();
       gsap.ticker.remove(tick);
-      smooth?.destroy();
+      lenis?.destroy();
       model?.dispose();
       for (const el of [stage, night, horizon, specks, spark, earth, craft, camera, canvas, still, bar])
         el.removeAttribute("style");

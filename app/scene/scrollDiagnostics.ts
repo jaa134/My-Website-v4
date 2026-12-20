@@ -33,6 +33,7 @@ function metrics(frames: ScrollFrame[]) {
       "Scroll events/s": rate(frames.reduce((sum, f) => sum + f.events, 0)),
       "Position changes/s": rate(changes),
       "Largest step": Math.round(Math.max(...frames.map((f) => Math.abs(f.delta)))) + " px",
+      "Scene draws/s": rate(draws.length),
       "Scene draws": String(draws.length),
       "Scene JS (p95)": p95 === undefined ? "—" : precision(p95) + " ms",
       "Peak scene JS": draws.length ? precision(draws[draws.length - 1]!) + " ms" : "—",
@@ -40,7 +41,7 @@ function metrics(frames: ScrollFrame[]) {
   };
 }
 
-export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeight: number) {
+export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeight: number, smoothed = false) {
   // Some browsers only announce the final height. Mark both sides of a change, then
   // bridge short pauses inside a swipe without counting time spent reading the page.
   const moving: ScrollFrame[] = [];
@@ -76,6 +77,7 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
   const height = range([startHeight, ...frames.map((f) => f.height)]);
   const position = range([startY, ...frames.map((f) => f.y)]);
   const changed = frames.filter((f) => f.resized).length;
+  const mode = smoothed ? "Smoothed" : "Original";
   const summary = `Height ${height} · Scroll ${position}`;
   const near = moving.length ? metrics(moving) : null;
   const stable = steady.length ? metrics(steady) : null;
@@ -86,24 +88,24 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
   else if (!near || !stable || Math.min(moving.length, steady.length) < 12)
     tip = "Short sample. Try longer swipes and reverse direction several times.";
   else
-    tip = `Near resizes, ${near.slow} of gaps exceeded 25 ms versus ${stable.slow} at steady height. Scroll position changed on ${near.changed} versus ${stable.changed} of frames.`;
+    tip = `Near resize vs. steady height, ${near.slow} vs. ${stable.slow} of gaps exceeded 25 ms. Position changed on ${near.changed} vs. ${stable.changed} of frames.`;
   const labels = Object.keys(near?.rows ?? stable?.rows ?? {}) as (keyof ReturnType<typeof metrics>["rows"])[];
   const rows = labels.map((label) => ({ label, near: near?.rows[label] ?? "—", steady: stable?.rows[label] ?? "—" }));
-  const explanation = `Near resize covers ${nearResize} ms before and after a visible height change. FPS counts browser callbacks. Scene JS measures drawing code, excluding final screen presentation. 95% of draws took at most the p95 time.`;
+  const explanation = `Near resize covers ${nearResize} ms before and after a visible height change. FPS counts browser callbacks. Scene draws/s includes intermediate steps. Scene JS measures drawing code, excluding final screen presentation. 95% of draws took at most the p95 time.`;
   const text = [
-    "Scroll test · " + summary,
+    `Scroll test · ${mode} · ${summary}`,
     changed + (changed === 1 ? " height change" : " height changes"),
     "Metric / Near resize / Steady",
     ...rows.map((row) => [row.label, row.near, row.steady].join(" / ")),
     tip,
     explanation,
   ].join("\n");
-  return { summary, tip, rows, explanation, text };
+  return { mode, summary, tip, rows, explanation, text };
 }
 
 export const recordingSeconds = 15;
 
-export function recordScroll(story: HTMLElement, finish: (note?: string) => void) {
+export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (note?: string) => void) {
   const viewport = window.visualViewport;
   const width = window.innerWidth;
   const scale = viewport?.scale;
@@ -179,7 +181,7 @@ export function recordScroll(story: HTMLElement, finish: (note?: string) => void
       window.removeEventListener("resize", resize);
       viewport?.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", visibility);
-      return summarizeScroll(frames, startY, startHeight);
+      return summarizeScroll(frames, startY, startHeight, smoothed);
     },
   };
 }
