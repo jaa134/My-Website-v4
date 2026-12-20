@@ -40,3 +40,37 @@ test("reversals, jumps and layout resets discard pending motion", () => {
   assert.equal(motion.sample(560, 180, 390), 560);
   assert.equal(motion.sample(560, 250, 390), 560);
 });
+
+test("one fast update after a gap keeps the scene moving without a sudden catch-up", () => {
+  for (const fps of [60, 120]) {
+    const frame = 1000 / fps;
+    const motion = createScrollMotion();
+    motion.sample(10, 0, 735);
+    assert.equal(motion.sample(20, frame, 735), 20);
+    const afterGap = frame + 155;
+    const first = motion.sample(140, afterGap, 735);
+    const second = motion.sample(155, afterGap + frame, 735);
+    assert.ok(second > first && second - first < 45);
+    const third = motion.sample(155, afterGap + 2 * frame, 735);
+    assert.ok(third > second && third < 155);
+    assert.equal(motion.sample(155, afterGap + frame + 50, 735), 155);
+  }
+});
+
+test("a slow interval expires after two quick updates, a reversal, a jump or a pause", () => {
+  for (const [target, next] of [
+    [140, 150],
+    [20, 10],
+    [700, 710],
+  ]) {
+    const motion = createScrollMotion();
+    motion.sample(10, 0, 735);
+    motion.sample(120, 80, 735);
+    const position = motion.sample(target, 96, 735);
+    if (target === 140) assert.ok(position < target);
+    else assert.equal(position, target);
+    assert.equal(motion.sample(next, 112, 735), next);
+    motion.sample(next + 10, 1000, 735);
+    assert.equal(motion.sample(next + 20, 1016, 735), next + 20);
+  }
+});

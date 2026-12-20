@@ -220,13 +220,13 @@ export function startJourney(
       syncPosition();
     },
     // Only the opt-in scroll test wraps the normal drawing path.
-    measureDraws(record?: (milliseconds: number) => void) {
+    measureDraws(record?: (milliseconds: number, sceneY: number) => void) {
       if (record) syncPosition();
       draw = record
         ? () => {
             const start = performance.now();
             drawScene();
-            record(performance.now() - start);
+            record(performance.now() - start, (t / 3) * distance);
           }
         : drawScene;
     },

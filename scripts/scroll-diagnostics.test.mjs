@@ -3,7 +3,18 @@ import test from "node:test";
 import { summarizeScroll } from "../app/scene/scrollDiagnostics.ts";
 
 function frame(overrides = {}) {
-  return { ms: 20, y: 100, delta: 10, height: 664, resized: false, events: 1, touch: false, draws: [2], ...overrides };
+  return {
+    ms: 20,
+    y: 100,
+    delta: 10,
+    sceneStep: 0,
+    height: 664,
+    resized: false,
+    events: 1,
+    touch: false,
+    draws: [2],
+    ...overrides,
+  };
 }
 const idle = (ms) => frame({ ms, delta: 0, events: 0, draws: [] });
 const metric = (report, label) => report.rows.find((row) => row.label === label);
@@ -22,7 +33,7 @@ test("a height change includes the preceding and following 150 ms without double
 test("frame gaps, native events, position changes and drawing work are independent", () => {
   const frames = [
     idle(300),
-    frame({ ms: 50, delta: -30, events: 3, draws: [1, 4] }),
+    frame({ ms: 50, delta: -30, sceneStep: 12, events: 3, draws: [1, 4] }),
     idle(25),
     frame({ ms: 25, delta: 0, events: 0, touch: true, draws: [] }),
     idle(900),
@@ -34,7 +45,8 @@ test("frame gaps, native events, position changes and drawing work are independe
     "Position changes/s": "10.0",
     "Gaps over 25 ms": "33%",
     "Longest gap": "50 ms",
-    "Largest step": "30 px",
+    "Largest scroll step": "30 px",
+    "Largest scene step": "12 px",
     "Scene draws/s": "20.0",
     "Scene draws": "2",
     "Peak scene JS": "4.0 ms",

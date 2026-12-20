@@ -44,7 +44,7 @@ test("the scroll recorder is opt-in and compares movement with and without a hei
   if (hasTouch) await panel.getByRole("button", { name: "Original" }).click();
   await panel.getByRole("button", { name: "Copy report" }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain(hasTouch ? "Scroll test · Smoothed" : "Scroll test · Original");
+  expect(copied).toContain(hasTouch ? "Scroll test · Smoothed v2" : "Scroll test · Original");
   expect(copied).toContain("Scene draws/s");
   expect(copied).toContain("Metric / Near resize / Steady");
   expect(copied).toMatch(/Scene draws \/ [0-9]+ \/ [1-9]/);
@@ -97,5 +97,10 @@ test("touch smoothing adds scene steps without moving the page or changing the d
     expect(result.positions.some((y) => y > 0 && y < 180)).toBe(mode === "Smoothed");
     await page.getByRole("button", { name: "Stop & review" }).click();
     await expect(panel.locator(".eyebrow")).toContainText(mode);
+    const step = (name: string) => panel.getByRole("row", { name }).getByRole("cell").last();
+    await expect(step("Largest scroll step")).toHaveText("180 px");
+    const sceneStep = parseInt(await step("Largest scene step").innerText(), 10);
+    if (mode === "Smoothed") expect(sceneStep).toBeLessThan(180);
+    else expect(sceneStep).toBe(180);
   }
 });

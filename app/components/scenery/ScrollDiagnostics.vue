@@ -3,7 +3,7 @@
 
   const props = defineProps<{ active: boolean; story: HTMLElement; touch: boolean }>();
   const smoothed = defineModel<boolean>("smoothed", { required: true });
-  const emit = defineEmits<{ measure: [record?: (ms: number) => void] }>();
+  const emit = defineEmits<{ measure: [record?: (ms: number, sceneY: number) => void] }>();
   const panel = ref<HTMLDialogElement>();
   const recording = ref(false);
   const result = shallowRef<ReturnType<typeof summarizeScroll>>();

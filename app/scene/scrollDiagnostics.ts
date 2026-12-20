@@ -3,6 +3,7 @@ export type ScrollFrame = {
   ms: number;
   y: number;
   delta: number;
+  sceneStep: number;
   height: number;
   resized: boolean;
   events: number;
@@ -32,7 +33,8 @@ function metrics(frames: ScrollFrame[]) {
       "Longest gap": Math.round(Math.max(...frames.map((f) => f.ms))) + " ms",
       "Scroll events/s": rate(frames.reduce((sum, f) => sum + f.events, 0)),
       "Position changes/s": rate(changes),
-      "Largest step": Math.round(Math.max(...frames.map((f) => Math.abs(f.delta)))) + " px",
+      "Largest scroll step": Math.round(Math.max(...frames.map((f) => Math.abs(f.delta)))) + " px",
+      "Largest scene step": draws.length ? Math.round(Math.max(...frames.map((f) => f.sceneStep))) + " px" : "—",
       "Scene draws/s": rate(draws.length),
       "Scene draws": String(draws.length),
       "Scene JS (p95)": p95 === undefined ? "—" : precision(p95) + " ms",
@@ -77,7 +79,7 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
   const height = range([startHeight, ...frames.map((f) => f.height)]);
   const position = range([startY, ...frames.map((f) => f.y)]);
   const changed = frames.filter((f) => f.resized).length;
-  const mode = smoothed ? "Smoothed" : "Original";
+  const mode = smoothed ? "Smoothed v2" : "Original";
   const summary = `Height ${height} · Scroll ${position}`;
   const near = moving.length ? metrics(moving) : null;
   const stable = steady.length ? metrics(steady) : null;
@@ -91,7 +93,7 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
     tip = `Near resize vs. steady height, ${near.slow} vs. ${stable.slow} of gaps exceeded 25 ms. Position changed on ${near.changed} vs. ${stable.changed} of frames.`;
   const labels = Object.keys(near?.rows ?? stable?.rows ?? {}) as (keyof ReturnType<typeof metrics>["rows"])[];
   const rows = labels.map((label) => ({ label, near: near?.rows[label] ?? "—", steady: stable?.rows[label] ?? "—" }));
-  const explanation = `Near resize covers ${nearResize} ms before and after a visible height change. FPS counts browser callbacks. Scene draws/s includes intermediate steps. Scene JS measures drawing code, excluding final screen presentation. 95% of draws took at most the p95 time.`;
+  const explanation = `Near resize covers ${nearResize} ms before and after a visible height change. FPS counts browser callbacks. Scroll steps track the page. Scene steps track the animation in equivalent scroll pixels between draws. Scene JS measures drawing code, excluding final screen presentation. 95% of draws took at most the p95 time.`;
   const text = [
     `Scroll test · ${mode} · ${summary}`,
     changed + (changed === 1 ? " height change" : " height changes"),
@@ -116,6 +118,8 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
   const startY = window.scrollY;
   let height = startHeight;
   let y = startY;
+  let sceneY = startY;
+  let sceneStep = 0;
   let last: number | undefined;
   let events = 0;
   let touch = false;
@@ -147,6 +151,7 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
         ms: now - last,
         y: nextY,
         delta: nextY - y,
+        sceneStep,
         height: nextHeight,
         resized: height !== nextHeight,
         events,
@@ -160,6 +165,7 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
     events = 0;
     touch = false;
     draws = [];
+    sceneStep = 0;
     frame = requestAnimationFrame(sample);
   }
   let frame = requestAnimationFrame(sample);
@@ -170,7 +176,9 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
   viewport?.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", visibility);
   return {
-    draw(ms: number) {
+    draw(ms: number, position: number) {
+      sceneStep = Math.max(sceneStep, Math.abs(position - sceneY));
+      sceneY = position;
       draws.push(ms);
     },
     stop() {

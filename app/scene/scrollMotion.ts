@@ -5,12 +5,14 @@ export function createScrollMotion() {
   let origin = 0;
   let direction = 0;
   let changedAt = -Infinity;
+  let previousGap = 0;
   let duration = 0;
 
   function reset(y: number) {
     position = target = y;
     direction = 0;
     changedAt = -Infinity;
+    previousGap = 0;
     return y;
   }
 
@@ -22,8 +24,12 @@ export function createScrollMotion() {
       direction = Math.sign(delta);
       origin = position;
       target = y;
-      // Leave frequent updates alone. Spread sparse samples over roughly four frames at 60 Hz.
-      duration = snap ? 0 : Math.min(60, (now - changedAt) * 0.9);
+      // A quick pair can arrive between long gaps as the toolbar moves. Keep the
+      // longer of the last two intervals so one fast update doesn't end smoothing.
+      const gap = now - changedAt;
+      duration = snap ? 0 : Math.min(60, Math.max(gap, previousGap) * 0.9);
+      // Treat a quarter-second pause as a new swipe.
+      previousGap = snap || gap >= 250 ? 0 : gap;
       changedAt = now;
     }
     if (position === target) return target;
