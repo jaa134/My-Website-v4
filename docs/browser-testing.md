@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-Playwright tests the production build with a new browser context for each test. The test server listens on `127.0.0.1:4173` and shuts down after the run. Keep that port free. The suite checks the site locally and inspects outgoing link destinations without visiting them.
+Playwright tests the Nuxt server build and the [static release](#test-the-static-release) in separate runs. Each run starts a local server on `127.0.0.1:4173`, uses a fresh browser context for each test and stops the server afterward. Keep that port free. The suite inspects outgoing link destinations without visiting them.
 
 ## Run the tests
 
@@ -23,6 +23,21 @@ Rebuild after changing the app. Changes to test files take effect on the next te
 | Check accessibility in Chromium     | `npx playwright test tests/accessibility --project=chromium` |
 | Open the last HTML report           | `npx playwright show-report`                                 |
 
+## Test the static release
+
+Run these commands after installing dependencies. Both Nuxt builds write to `.output/`, so finish the server tests first. Run `npm run build` again to switch back to the server tests.
+
+```sh
+npx playwright install chromium webkit
+npm run generate
+node scripts/verify-release.mjs
+npm run test:release
+```
+
+The [release configuration](../playwright.release.config.ts) runs the journey, navigation, shared links, Mission Control, project demos and sharing tests in desktop Chromium and mobile WebKit. The [static server](../scripts/serve-release.mjs) reads only `.output/public/` and mirrors Hostinger’s error page rule. [Release tests](../tests/release/static.spec.ts) compare the homepage and Nuxt payload received by the browser with the generated files and check that a missing script returns the generated 404 page with HTTP 404.
+
+Use `npx playwright show-report playwright-report/release` to open the release report. In the GitHub artifact, the `release/` folder sits next to the server report’s `index.html`.
+
 ## What is covered
 
 - [Sharing and error pages](../tests/e2e/sharing.spec.ts) run with JavaScript disabled. They check the social preview, icon sizes, a missing URL’s 404 response and the link back to the lookout.
@@ -42,6 +57,8 @@ On an iPhone, open the homepage in Safari with motion on. Swipe through the open
 ## Continuous integration
 
 The [workflow](../.github/workflows/ci.yml) runs `npm run test:ci` for desktop and mobile Chromium and visual comparisons on pull requests and pushes to feature branches. Pushes to `main`, manual runs and the Monday 07:27 UTC schedule run `npx playwright test` across all projects. Firefox and WebKit must pass before the workflow can update the [production branch](hostinger.md). Pushes to that branch skip CI. The [configuration](../playwright.config.ts) retries a failed CI test once.
+
+After the server tests pass, the workflow generates the site once, verifies the release files and runs `npm run test:release`. A failure blocks the upload of the site and deployment. Successful main builds package the tested directory without rebuilding it.
 
 Open the **playwright-report** artifact on the run page within seven days. Extract the folder and use `npx playwright show-report path/to/extracted-folder`. Open a failed test to inspect its screenshot, video and trace. A visual failure also shows the expected, actual and difference images.
 

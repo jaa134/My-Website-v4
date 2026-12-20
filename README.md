@@ -43,7 +43,7 @@ Open the local URL printed by Nuxt. The motion control in the footer lets you sk
 
 ## Check a change
 
-Run `npm run check` to lint, check formatting and types, run unit tests and build the site. [GitHub Actions](.github/workflows/ci.yml) also tests the production build in real browsers.
+Run `npm run check` to lint, check formatting and types, run unit tests and build the site. [GitHub Actions](.github/workflows/ci.yml) tests both the Nuxt server and the static files that go to Hostinger in real browsers.
 
 | Command                | What it does                                                                                |
 | ---------------------- | ------------------------------------------------------------------------------------------- |
@@ -61,11 +61,13 @@ After `npm run check`, install Chromium with `npx playwright install chromium` a
 
 | Coverage                                     | What Playwright checks                                                                                                                                 |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Visitor flows](tests/e2e/)                  | Chapter navigation, loading, shared links, demos, Mission Control and all nine patches. Layout checks cover seven sizes from 320 × 568 to 1920 × 1080. |
+| [Visitor flows](tests/e2e/)                  | Chapter navigation, loading, shared links, demos, Mission Control and all nine patches. Layout checks cover eight sizes from 320 × 568 to 1920 × 1080. |
 | [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                                          |
 | [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                                      |
 
 Pull requests and pushes to feature branches run desktop and mobile Chromium plus the visual comparisons. Pushes to `main`, Monday runs and manual runs also check desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
+
+To test the static release locally, install both browsers with `npx playwright install chromium webkit`, then run `npm run generate` followed by `npm run test:release`. The [release checks](playwright.release.config.ts) exercise the files in `.output/public/` before GitHub saves them for deployment.
 
 ## Deploy
 

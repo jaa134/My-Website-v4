@@ -6,7 +6,7 @@ The portfolio uses two branches. Develop on `main`. Hostinger follows `productio
 
 ## How a release works
 
-1. The [workflow](../.github/workflows/ci.yml) runs the code and browser checks, generates the static site and checks the release files. Main builds keep a downloadable archive for seven days.
+1. The [workflow](../.github/workflows/ci.yml) runs the code and Nuxt server checks, generates the static site once and verifies the release files. Desktop Chromium and mobile WebKit then [test the generated files](browser-testing.md#test-the-static-release). Only a passing main build can upload that directory for deployment. GitHub keeps the archive for seven days.
 2. The publish job downloads that same archive. [The publisher](../scripts/publish-production.sh) rejects stale builds, hidden files and symbolic links. It adds a fixed public 404 rule and appends the verified site to the existing `production` history with the source commit ID. An identical tree needs no new commit.
 3. Hostinger pulls the selected branch through its GitHub integration. GitHub Actions uses its job token to update this repository. It needs no Hostinger SSH key, IP address or port.
 4. [The live check](../scripts/verify-release.mjs) allows about three minutes for Hostinger to catch up. It checks the Nuxt build ID, JavaScript, résumé, sharing image and illustrated 404. If verification fails, the workflow reports the failure and leaves the release history intact.
