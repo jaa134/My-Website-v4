@@ -59,6 +59,29 @@ for (const [width, small, large] of [
   });
 }
 
+test("only touch devices animate the scene between native scroll positions", async ({ page, hasTouch }) => {
+  await openSite(page, true);
+  const { pageY, positions } = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const bar = document.querySelector<HTMLElement>(".track i")!;
+    const stage = document.querySelector<HTMLElement>(".flight")!;
+    const distance = document.querySelector<HTMLElement>(".story")!.offsetHeight - stage.clientHeight;
+    // Let the initial layout settle before making one instantaneous page movement.
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    window.scrollTo({ top: 180, behavior: "instant" });
+    const positions = [];
+    for (let i = 0; i < 10; i++) {
+      await new Promise(requestAnimationFrame);
+      positions.push(Math.round((bar.getBoundingClientRect().width * distance) / bar.offsetWidth));
+    }
+    return { pageY: window.scrollY, positions };
+  });
+  expect(pageY).toBe(180);
+  expect(positions.at(-1)).toBe(pageY);
+  expect(positions.some((y) => y > 0 && y < pageY)).toBe(hasTouch);
+});
+
 test("scroll progress follows reversals and uses the new chapter distances after rotation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openSite(page, true);

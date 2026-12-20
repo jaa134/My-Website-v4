@@ -100,7 +100,7 @@ scripts/             Orbit data generator, release tools and tests
 tests/               Playwright tests, fixtures and reference screenshots
 ```
 
-[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey.ts). On touch screens, the [scene animation](app/scene/scrollMotion.ts) fills short gaps between native scroll updates. Lenis smooths desktop scrolling, and GSAP animates the chapter captions. The opening and Mission Control share [one Three.js satellite](app/scene/orbiter.ts). The passport globe uses D3 and Canvas.
+[Lookout.vue](app/components/sections/Lookout.vue) connects the opening chapters to [the scroll animation](app/scene/journey.ts). On touch screens, the [scene animation](app/scene/velocityMotion.ts) uses swipe speed to fill gaps between native scroll updates. The [touch scrolling notes](docs/maintenance.md#touch-scrolling) explain the Safari behavior and the approaches tested on an iPhone. Lenis smooths desktop scrolling, and GSAP animates the chapter captions. The opening and Mission Control share [one Three.js satellite](app/scene/orbiter.ts). The passport globe uses D3 and Canvas.
 
 ## Edit the portfolio
 

@@ -1,12 +1,7 @@
 import { gsap } from "gsap";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import { createScrollMotion } from "./scrollMotion";
-
-export type ScrollMeasurement = {
-  draw: (milliseconds: number, sceneY: number, pageY: number) => void;
-  motion: ReturnType<typeof createScrollMotion> | undefined;
-};
+import { createVelocityMotion } from "./velocityMotion";
 
 type Orbiter = ReturnType<(typeof import("./orbiter"))["createOrbiter"]>;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -19,11 +14,7 @@ const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 export type OrbitPose = { x: number; y: number; scale: number; roll: number };
 
 // All time values below are scroll positions. The four stops are 0, 1, 2 and 3.
-export function startJourney(
-  root: HTMLElement,
-  report: (step: number, mode: "sun" | "dark" | "paper") => void,
-  touch: boolean,
-) {
+export function startJourney(root: HTMLElement, report: (step: number, mode: "sun" | "dark" | "paper") => void) {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const stage = find(".flight");
   const canvas = find("canvas") as HTMLCanvasElement;
@@ -47,6 +38,7 @@ export function startJourney(
   let alive = true,
     started = false,
     t = 0;
+  const touchMotion = matchMedia("(pointer: coarse)").matches ? createVelocityMotion() : null;
   const lenis = matchMedia("(pointer:fine)").matches ? new Lenis({ lerp: 0.13, autoRaf: false, anchors: false }) : null;
   const tick = (time: number) => lenis?.raf(time * 1000);
 
@@ -60,8 +52,7 @@ export function startJourney(
     reveal.fromTo(copies[i]!, { y: 38, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }, at);
     if (i !== 3) reveal.to(copies[i]!, { y: -40, autoAlpha: 0, duration: 0.25 }, end);
   }
-  let draw = drawScene;
-  function drawScene() {
+  function draw() {
     const mobile = width / height <= 1.05;
     const dusk = ease(0.025, 0.36, t),
       rise = ease(0.34, 0.89, t),
@@ -161,8 +152,6 @@ export function startJourney(
   }
   let lastStep = -1,
     lastMode = "";
-  const defaultMotion = touch ? createScrollMotion() : undefined;
-  let motion = defaultMotion;
   let frame: number | undefined;
 
   function update(y: number, resized = false) {
@@ -184,7 +173,8 @@ export function startJourney(
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
     const y = window.scrollY;
-    update(motion?.reset(y) ?? y, resized);
+    touchMotion?.reset(y);
+    update(y, resized);
   }
 
   // Read the latest position even between scroll events. Stop as soon as we catch up.
@@ -192,7 +182,8 @@ export function startJourney(
     frame ??= requestAnimationFrame((now) => {
       frame = undefined;
       const y = window.scrollY;
-      const sceneY = !motion ? y : y > 0 && y < distance ? motion.sample(y, now, height) : motion.reset(y);
+      if (!touchMotion) return update(y);
+      const sceneY = y > 0 && y < distance ? touchMotion.sample(y, now, height) : touchMotion.reset(y);
       update(sceneY);
       if (sceneY !== y) scheduleUpdate();
     });
@@ -222,21 +213,6 @@ export function startJourney(
   if (lenis) gsap.ticker.add(tick);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   return {
-    // Override motion only while recording. Clear any pending animation
-    // before starting a run or handing the scene back to the regular page.
-    measureDraws(test?: ScrollMeasurement) {
-      draw = drawScene;
-      motion = test ? test.motion : defaultMotion;
-      syncPosition();
-      if (!test) return;
-      draw = () => {
-        // Ignore rubber-band overscroll outside the journey.
-        const pageY = Math.max(0, Math.min(window.scrollY, distance));
-        const start = performance.now();
-        drawScene();
-        test.draw(performance.now() - start, (t / 3) * distance, pageY);
-      };
-    },
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.
       lenis?.reset();

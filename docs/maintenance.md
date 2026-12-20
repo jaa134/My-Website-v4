@@ -22,13 +22,38 @@ Nuxt imports components by filename across `app/components/`. Keep filenames uni
 - Edit the contact address, links, headline, bio and page description in [profile.ts](../app/data/profile.ts). The profile reads the company name from `currentRole`. Replace the résumé PDF in `public/documents` when needed.
 - Edit project descriptions in [projects.ts](../app/data/projects.ts), Field Notes captions and milestones in [journal.ts](../app/data/journal.ts) and passport entries in [trips.ts](../app/data/trips.ts). [The datasets folder](../app/data/datasets/) holds the globe outlines, music waveforms and orbit samples.
 - Keep each project and destination `slug` unique within its section and stable across edits. [useSectionLink](../app/composables/useSectionLink.ts) uses these values in bookmarks such as `/#projects/noradtrack` and `/#passport/south-africa`. The internal IDs still identify demos and saved stamps.
-- Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. Lenis smooths desktop wheel input. Touch scrolling stays native. On devices with a coarse primary pointer, `app/scene/scrollMotion.ts` uses the longer of the last two intervals between scroll updates to smooth bursts. Two fast updates restore direct tracking. Pauses of 250 ms or more clear the timing history. It catches up within about 50 ms at 60 Hz and follows direction changes and large jumps immediately. Use the [phone scroll test](browser-testing.md#measuring-scroll-performance-on-a-phone) to compare modes. A resize observer caches the chapter distances and header height. Size chapter layouts against the flight container so expanding and collapsing mobile toolbars leave them in place.
+- Edit the four opening chapters in `app/components/sections/Lookout.vue`. The scroll positions in `app/scene/journey.ts` run from 0 to 3. See [Touch scrolling](#touch-scrolling) before changing how the scene follows a swipe.
 - The fourth chapter layers `public/art/ascent.svg` over `public/art/valley.svg`. Adjust the framing in the `.cliff` rules in `app/assets/styles/flight.css`.
 - The Three.js satellite lives in `app/scene/orbiter.ts`. It uses procedurally constructed geometry, hinged solar arrays, and a generated solar-cell texture. The renderer loads on demand and redraws when scroll position or viewport size changes. A static satellite illustration takes over if WebGL 2 is unavailable.
 - Global styles live in [app/assets/styles](../app/assets/styles/). Use `base.css` for shared typography, colors and motion rules, `navigation.css` for the header and menu, `contact.css` for the footer, `flight.css` for the opening scenes and `mission.css` for the launch buttons and dialog. Nuxt loads them in the order listed in `nuxt.config.ts`. Individual components keep their scoped styles. All photos, illustrations and fonts are local. Font licenses are in `public/fonts`.
 - [useMotion](../app/composables/useMotion.ts) reads the device preference and saves changes from the footer under `portfolio-motion`. With reduced motion enabled the lookout leads directly to the regular portfolio. [useClipboard](../app/composables/useClipboard.ts) handles the email copy button and clears feedback after three seconds. There is no form service, tracking or remote API to configure.
 
 The contact illustration uses `public/art/campsite.svg` and `app/components/scenery/Campfire.vue`. They share a 1000 × 800 drawing area. The flame, embers, reflected light, stars and satellite pause when the campsite leaves the screen. With motion off, the campfire stays lit in a still landscape.
+
+## Touch scrolling
+
+Safari on an iPhone 14 showed a stutter as the toolbar expanded or collapsed. Hiding the toolbar made scrolling feel smooth. In the first recording, the browser still called the animation loop about 59 times per second. The page position changed only 14.7 times per second near toolbar changes, compared with 41.5 at a steady height. The drawing code took at most 1 ms for 95% of draws in both cases. We focused on filling the gaps in reported scroll positions.
+
+### What we tried
+
+First we stabilized the layout. [The flight styles](../app/assets/styles/flight.css) use `100lvh` for the stage and reserve the difference between `100lvh` and `100svh` for the controls. [The journey](../app/scene/journey.ts) caches dimensions with a resize observer. This kept the artwork and controls in place, but the motion still looked uneven.
+
+A temporary on-device recorder compared ways to move the artwork while leaving page scrolling native. Each row summarizes a separate iPhone session and includes only samples within 150 ms before or after a visible height change.
+
+| Approach                                              | Page changes/s | Scene draws/s | Largest scene step | Result                                |
+| ----------------------------------------------------- | -------------: | ------------: | -----------------: | ------------------------------------- |
+| Original followed the reported position directly      |           14.7 |           ≈14 |                  — | Long gaps between visible steps       |
+| Smoothed used the most recent update interval         |           14.9 |          32.2 |                  — | Smoother, with some lingering stutter |
+| Smoothed v2 used the longer of the last two intervals |           14.1 |          33.0 |             161 px | Quick bursts still felt much the same |
+| **Velocity** used swipe speed                         |       **11.0** |      **42.7** |          **79 px** | Smoothest feel during toolbar changes |
+
+The first two runs predated scene step measurements, which use equivalent scroll pixels. Swipes varied in speed and distance. Draw counts show how often the scene updated in code. Actual screen presentation was outside the scope of the recorder.
+
+### What shipped
+
+[Velocity](../app/scene/velocityMotion.ts) estimates swipe speed from distance and time on devices with a coarse primary pointer. Each animation frame advances the artwork toward the last reported position without passing it. The scene aims to catch up within 90 ms after the last update. Reversals discard the previous speed, and large jumps or layout changes reset the scene immediately.
+
+The tradeoff is a short delay between the page and the artwork. During toolbar changes in the Velocity run, 95% of draws were within 151 scroll pixels of the page position. Desktop wheel input still uses Lenis. Turning motion off skips the animated journey. We removed the recorder and earlier algorithms after selecting Velocity.
 
 ## Manual checks
 

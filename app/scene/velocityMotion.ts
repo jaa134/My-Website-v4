@@ -1,5 +1,5 @@
-// Used only by the optional touch recorder. Estimate speed from native updates
-// and keep moving between them, never beyond the last confirmed scroll position.
+// Estimate swipe speed from native updates. Only the artwork moves between
+// updates, and it stops at the last scroll position the browser reported.
 export function createVelocityMotion() {
   let position = 0;
   let target = 0;
