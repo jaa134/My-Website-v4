@@ -222,6 +222,32 @@
     filter: brightness(calc(1 - var(--dusk, 0) * 0.49));
     animation: wind 6s ease-in-out infinite alternate;
   }
+  @media (aspect-ratio > 16/9) {
+    /* Keep the two halves of the foreground at the edges as the valley opens up. */
+    .forest {
+      left: 71%;
+      width: 100cqw;
+      transform: translateX(-71%);
+    }
+    .branches {
+      background: none;
+    }
+    .branches::before,
+    .branches::after {
+      content: "";
+      position: absolute;
+      height: 100%;
+      aspect-ratio: 5 / 6;
+      background: url("/art/pines.svg") left bottom / 200% 100% no-repeat;
+    }
+    .branches::before {
+      left: 0;
+    }
+    .branches::after {
+      right: 0;
+      background-position: right bottom;
+    }
+  }
   @keyframes wind {
     0% {
       transform: skewX(-0.52deg);

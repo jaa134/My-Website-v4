@@ -88,6 +88,11 @@
     animation: walk 14s ease-in-out infinite;
     filter: drop-shadow(0 2px 2px #092c3877);
   }
+  @media (aspect-ratio > 16/9) {
+    .slope .landscape {
+      container-type: inline-size;
+    }
+  }
   .goat svg {
     width: 90%;
     overflow: visible;
@@ -118,14 +123,14 @@
       translate: 0 0;
     }
     24% {
-      translate: 1.2vw -0.9vh;
+      translate: 1.2cqw -0.9vh;
     }
     36%,
     58% {
-      translate: 2.6vw -1.6vh;
+      translate: 2.6cqw -1.6vh;
     }
     65% {
-      translate: 2.5vw -1.6vh;
+      translate: 2.5cqw -1.6vh;
     }
     85% {
       translate: 0 0;

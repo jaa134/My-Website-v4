@@ -30,6 +30,33 @@ test("header and opening copy fit from small phones to large screens", async ({ 
   }
 });
 
+test("wide lookouts keep the scenery and goat aligned without loading both sunrises", async ({ page }) => {
+  const sunrises = new Set<string>();
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/art/day")) sunrises.add(path);
+  });
+  await page.setViewportSize({ width: 1680, height: 720 });
+  await openSite(page, true);
+  expect([...sunrises]).toEqual(["/art/day-wide.webp"]);
+
+  for (const width of [1680, 2560]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(page.locator(".sunrise")).toHaveCSS("background-size", "cover");
+    await expect(page.locator(".blue-hour")).toHaveCSS("background-image", /night-wide\.webp/);
+    for (const selector of [".ground > .landscape", ".slope > .landscape"]) {
+      const box = (await page.locator(selector).boundingBox())!;
+      expect(box.width / box.height).toBeCloseTo(5 / 3, 3);
+      expect(box.x + 0.71 * box.width).toBeCloseTo(0.71 * width, 0);
+    }
+    await expect(page.getByRole("button", { name: "Mountain goat" })).toBeInViewport();
+  }
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator(".sunrise")).toHaveCSS("background-image", /day\.webp/);
+  await expect(page.locator(".blue-hour")).toHaveCSS("background-image", /night\.webp/);
+});
+
 test("phone header keeps four separate tap targets with a labelled menu", async ({ page }) => {
   await openSite(page);
   await page.evaluate(() => document.fonts.ready);

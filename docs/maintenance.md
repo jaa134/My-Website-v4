@@ -84,7 +84,9 @@ The [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php
 
 ## Lookout and trail patches
 
-[LookoutLoader.vue](../app/components/scenery/LookoutLoader.vue) shows an illustrated sunrise if the opening artwork is still loading 350 ms after the component mounts. It shares the `/art/day.webp` request with the preload and CSS background. If you replace that file, update all three references. To preview the sunrise, disable the browser cache and throttle the network while opening the homepage at the top.
+[LookoutLoader.vue](../app/components/scenery/LookoutLoader.vue) shows an illustrated sunrise if the opening artwork is still loading 350 ms after the component mounts. The loader and preload share [the image selection rules](../app/data/lookout.ts) with the backgrounds in [flight.css](../app/assets/styles/flight.css). Keep their media queries in sync. To preview the sunrise, disable the browser cache and throttle the network while opening the homepage at the top.
+
+Viewports wider than 16:9 use `day-wide.webp` and `night-wide.webp`. Both 5:1 panoramas extend the original 5:3 composition around a point 71% across the frame. Keep that anchor and the full height of the original artwork when editing either panorama so the smoke and goat stay aligned with the lookout and trail.
 
 The foreground pines, birds, clouds, smoke, night lights and occasional snow live in `Wilderness.vue`. The goat is a separate button so it stays reachable with a keyboard. All three layers share the same landscape coordinates and scroll transform. Motion can be disabled in the footer, and the site honors the device preference on first visit.
 

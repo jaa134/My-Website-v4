@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { lookoutImages } from "~/data/lookout";
+
   // The background and the preload share this request. Never hold up navigation or the rest of the page.
   const visible = ref(false);
   let delay: ReturnType<typeof setTimeout>;
@@ -12,8 +14,10 @@
 
   onMounted(() => {
     if ((location.hash && location.hash !== "#top") || window.scrollY > 0) return;
+    const image = lookoutImages.find(({ media }) => matchMedia(media).matches);
+    if (!image) return;
     const artwork = new Image();
-    artwork.src = "/art/day.webp";
+    artwork.src = image.href;
     if (artwork.complete) return;
     delay = setTimeout(() => {
       visible.value = true;

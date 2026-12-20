@@ -1,3 +1,5 @@
+import { lookoutImages } from "~/data/lookout";
+
 export function usePortfolioHead() {
   const site = "https://jacob-alspaw.com/";
   const socialImage = site + "art/portfolio.jpg";
@@ -17,5 +19,5 @@ export function usePortfolioHead() {
     twitterImage: socialImage,
     twitterImageAlt: imageAlt,
   });
-  useHead({ link: [{ rel: "preload", href: "/art/day.webp", as: "image" }] });
+  useHead({ link: lookoutImages.map((image) => ({ rel: "preload", as: "image", ...image })) });
 }

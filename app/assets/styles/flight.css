@@ -455,6 +455,31 @@
   height: 100%;
   translate: -71% 0;
 }
+@media (aspect-ratio > 16/9) {
+  .caption.intro {
+    left: max(7.45%, 50% - 77cqh);
+  }
+  .sunrise {
+    background-image: url("/art/day-wide.webp");
+  }
+  .blue-hour {
+    background-image: url("/art/night-wide.webp");
+  }
+  .sunrise,
+  .blue-hour {
+    background-size: cover;
+    background-position: 71% center;
+  }
+  /* The 5:1 panorama extends the original 5:3 scene around its 71% summit anchor. */
+  .ground > .landscape,
+  .slope > .landscape {
+    width: auto;
+    height: max(100%, 20cqw);
+    aspect-ratio: 5 / 3;
+    bottom: 50%;
+    translate: -71% 50%;
+  }
+}
 .ground {
   transform: var(--lift, none);
 }
