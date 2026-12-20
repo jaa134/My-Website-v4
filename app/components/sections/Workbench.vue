@@ -26,8 +26,7 @@
     if (id === "alarm") void load.clock().catch(() => {});
   }
 
-  const { index, select } = useSectionLink("projects", projects);
-  const current = computed(() => projects[index.value]!);
+  const { index, current, select } = useSectionLink("projects", projects);
   const silenced = ref(false);
   watch(index, () => {
     silenced.value = false;

@@ -22,7 +22,8 @@ function solarCells() {
   const sheet = document.createElement("canvas");
   sheet.width = 512;
   sheet.height = 768;
-  const ctx = sheet.getContext("2d")!;
+  const ctx = sheet.getContext("2d");
+  if (!ctx) throw new Error("Cannot draw the solar panel texture");
   ctx.fillStyle = "#929fae";
   ctx.fillRect(0, 0, 512, 768);
   const blue = ctx.createLinearGradient(20, 0, 425, 750);
@@ -84,10 +85,11 @@ export function createOrbiter(canvas: HTMLCanvasElement, context: WebGL2Renderin
   const batches = new Map<Group, Map<Material, BufferGeometry[]>>();
   function part(parent: Group, geometry: BufferGeometry, material: Material, x: number, y: number, z: number) {
     geometry.translate(x, y, z);
-    if (!batches.has(parent)) batches.set(parent, new Map());
-    const batch = batches.get(parent)!;
-    if (!batch.has(material)) batch.set(material, []);
-    batch.get(material)!.push(geometry);
+    const batch = batches.get(parent) ?? new Map<Material, BufferGeometry[]>();
+    batches.set(parent, batch);
+    const pieces = batch.get(material);
+    if (pieces) pieces.push(geometry);
+    else batch.set(material, [geometry]);
   }
   function box(parent: Group, m: Material, x: number, y: number, z: number, w: number, h: number, d: number) {
     part(parent, new BoxGeometry(w, h, d), m, x, y, z);

@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import { useOrbitReplay } from "~/composables/projects/useOrbitReplay";
   import { start, tracks } from "~/data/datasets/tracks.json";
+  const host = useTemplateRef<HTMLElement>("host");
   const globe = ref(true);
   const { earn } = useExpedition();
 
   const {
-    host,
     selected,
     track,
     elapsed,
@@ -20,7 +20,7 @@
     select,
     toggle,
     seek,
-  } = useOrbitReplay();
+  } = useOrbitReplay(host);
   const clock = computed(() => instant.value.toISOString().slice(11, 19));
   const day = computed(() =>
     instant.value.toLocaleDateString("en-GB", {

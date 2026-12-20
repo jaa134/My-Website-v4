@@ -9,9 +9,13 @@ const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 
 // The four chapters share a timeline. Positions 0 through 3 are chapter stops.
 export function createChoreography(root: HTMLElement) {
-  const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  function find<T extends HTMLElement = HTMLElement>(selector: string) {
+    const el = root.querySelector<T>(selector);
+    if (!el) throw new Error("Missing journey element " + selector);
+    return el;
+  }
   const stage = find(".flight");
-  const canvas = root.querySelector("canvas")!;
+  const canvas = find<HTMLCanvasElement>(".craft canvas");
   const still = find(".still");
   const bar = find(".track i");
   const spark = find(".spark");
@@ -21,16 +25,16 @@ export function createChoreography(root: HTMLElement) {
   const earth = find(".earth");
   const camera = find(".cliff");
   const craft = find(".craft");
-  const copies = Array.from(root.querySelectorAll<HTMLElement>(".caption"));
+  const copies = [find(".intro"), find(".on-shift"), find(".migration"), find(".off-duty")] as const;
   const reveal = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
-  reveal.to(copies[0]!, { y: -42, autoAlpha: 0, duration: 0.23 }, 0.035);
+  reveal.to(copies[0], { y: -42, autoAlpha: 0, duration: 0.23 }, 0.035);
   for (const [i, at, end] of [
     [1, 0.64, 1.13],
     [2, 1.63, 2.095],
     [3, 2.6, 3.1],
   ] as const) {
-    reveal.fromTo(copies[i]!, { y: 38, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }, at);
-    if (i !== 3) reveal.to(copies[i]!, { y: -40, autoAlpha: 0, duration: 0.25 }, end);
+    reveal.fromTo(copies[i], { y: 38, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }, at);
+    if (i !== 3) reveal.to(copies[i], { y: -40, autoAlpha: 0, duration: 0.25 }, end);
   }
 
   function draw(t: number, width: number, height: number, model?: Orbiter) {

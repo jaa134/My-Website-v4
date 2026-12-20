@@ -1,7 +1,6 @@
 import { geoDistance, geoOrthographic } from "d3-geo";
 
 export type Coordinates = [longitude: number, latitude: number];
-export type Place = { id: string; label: string; lon: number; lat: number };
 export const radius = 220;
 
 export function createProjection() {

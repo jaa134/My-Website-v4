@@ -1,15 +1,16 @@
 <script setup lang="ts">
   import { layoutPins } from "~/scene/globe/passportPins";
-  import { createProjection, radius, type Place, type Coordinates } from "~/scene/globe/projection";
+  import type { Place } from "~/data/trips";
+  import { createProjection, radius, type Coordinates } from "~/scene/globe/projection";
   import { drawGlobe } from "~/scene/globe/renderer";
 
   const props = defineProps<{
     lon: number;
     lat: number;
     label: string;
-    places?: Place[];
+    places?: readonly Place[];
     selected?: string;
-    visited?: string[];
+    visited?: readonly string[];
     route?: number[][];
     completed?: number;
   }>();
@@ -19,7 +20,7 @@
 
   const { orient, project } = createProjection();
   const flight = computed(() => props.route?.map(([lon = 0, lat = 0]) => [lon / 100, lat / 100] as Coordinates) ?? []);
-  const motion = inject<Ref<boolean>>("motion", ref(true));
+  const motion = useSiteMotion();
   const moved = ref(false);
 
   const point = (position: Coordinates) => project(center.value, position);

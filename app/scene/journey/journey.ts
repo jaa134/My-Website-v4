@@ -5,8 +5,10 @@ import { createVelocityMotion } from "./velocityMotion";
 import { createChoreography } from "./choreography";
 import { mountOrbiter, type Orbiter, type OrbitPose } from "../spacecraft/renderer";
 
+export type HeaderTheme = "sun" | "dark" | "paper";
+
 // All time values below are scroll positions. The four stops are 0, 1, 2 and 3.
-export function startJourney(root: HTMLElement, report: (step: number, mode: "sun" | "dark" | "paper") => void) {
+export function startJourney(root: HTMLElement, report: (step: number, mode: HeaderTheme) => void) {
   const scene = createChoreography(root);
   const { stage, canvas } = scene;
   const header = document.querySelector("header");
@@ -22,8 +24,8 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: "su
   const touchMotion = matchMedia("(pointer: coarse)").matches ? createVelocityMotion() : null;
   const lenis = matchMedia("(pointer:fine)").matches ? new Lenis({ lerp: 0.13, autoRaf: false, anchors: false }) : null;
   const tick = (time: number) => lenis?.raf(time * 1000);
-  let lastStep = -1,
-    lastMode = "";
+  let lastStep = -1;
+  let lastMode: HeaderTheme | undefined;
   let frame: number | undefined;
 
   function draw() {

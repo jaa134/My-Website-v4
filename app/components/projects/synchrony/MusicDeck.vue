@@ -1,10 +1,14 @@
 <script setup lang="ts">
   import { useMusicPlayer } from "~/composables/projects/useMusicPlayer";
   const { earn } = useExpedition();
-  const motion = inject<Ref<boolean>>("motion", ref(true));
+  const audio = useTemplateRef<HTMLAudioElement>("audio");
+  const motion = useSiteMotion();
 
-  const { audio, index, track, time, playing, failed, source, start, stop, sync, change, toggle, seek } =
-    useMusicPlayer(motion, () => earn("music"));
+  const { index, track, time, playing, failed, source, start, stop, sync, change, toggle, seek } = useMusicPlayer(
+    audio,
+    motion,
+    () => earn("music"),
+  );
   const ratio = computed(() => time.value / track.value.duration);
   const spin = computed(() => (time.value * track.value.bpm) / 240);
   function clock(n: number) {

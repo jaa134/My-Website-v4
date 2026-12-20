@@ -14,6 +14,10 @@
   }>();
   const emit = defineEmits<{ inspect: []; replay: []; proceed: [] }>();
 
+  const selectedSystem = computed(() => {
+    if (!props.selected) throw new Error("Command review needs a selected system");
+    return props.selected;
+  });
   const status = computed(() => {
     switch (props.phase) {
       case "sun":
@@ -47,9 +51,9 @@
         };
       case "review":
         return {
-          title: "Shut down the " + props.selected!.name.toLowerCase() + "?",
+          title: "Shut down the " + selectedSystem.value.name.toLowerCase() + "?",
           message:
-            props.selected!.role + " Projected draw is " + props.projected + " W against a " + limit + " W limit.",
+            selectedSystem.value.role + " Projected draw is " + props.projected + " W against a " + limit + " W limit.",
           action: "Send command",
         };
       case "uplink":
@@ -62,7 +66,7 @@
         return {
           title: "Command blocked",
           message:
-            props.selected!.role +
+            selectedSystem.value.role +
             " You’d still draw " +
             props.projected +
             " W. Pick a larger load to reach " +

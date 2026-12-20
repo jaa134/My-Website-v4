@@ -9,8 +9,10 @@ export function focusLinkedSection() {
   target?.focus({ preventScroll: true });
 }
 
-export function useSectionLink(section: LinkedSection, entries: readonly { slug: string }[]) {
+type LinkedEntry = { slug: string };
+export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]]>(section: LinkedSection, entries: T) {
   const index = ref(0);
+  const current = computed<T[number]>(() => entries[index.value] ?? entries[0]);
   const anchor = "#" + section;
   const prefix = anchor + "/";
 
@@ -46,5 +48,5 @@ export function useSectionLink(section: LinkedSection, entries: readonly { slug:
     void restore();
   });
   onBeforeUnmount(() => window.removeEventListener("hashchange", restore));
-  return { index, select };
+  return { index, current, select };
 }

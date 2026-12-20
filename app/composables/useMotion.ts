@@ -1,4 +1,12 @@
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { inject, onBeforeUnmount, onMounted, ref, type InjectionKey, type Ref } from "vue";
+
+export const motionKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol("motion");
+
+export function useSiteMotion() {
+  const motion = inject(motionKey);
+  if (!motion) throw new Error("The site motion preference must be provided by the app");
+  return motion;
+}
 
 const storageKey = "portfolio-motion";
 

@@ -9,13 +9,13 @@
   }
   const photo = ref<PhotoId>(notes[0].img);
   const current = computed(() => notes.findIndex((note) => note.img === photo.value));
-  const entry = computed(() => notes[current.value]!);
+  const entry = computed(() => notes[current.value] ?? notes[0]);
   // Count the opening photo when the visitor begins browsing the album.
   watch(photo, (next, previous) => viewPhotos(previous, next));
   let startX = 0,
     startY = 0;
   function move(n: number) {
-    photo.value = notes[(current.value + n + notes.length) % notes.length]!.img;
+    photo.value = notes[(current.value + n + notes.length) % notes.length]?.img ?? notes[0].img;
   }
   function touch(e: TouchEvent) {
     startX = e.touches[0]?.clientX ?? 0;

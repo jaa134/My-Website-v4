@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { quietOccupancy } from "~/data/patches";
   // Illustrative samples at two-hour intervals, from 6 AM to 10 PM.
   const buildings = [
     { name: "Gym", x: 160, y: 155, samples: [18, 71, 46, 62, 35, 75, 92, 64, 19] },
@@ -18,9 +19,9 @@
   const blocks = computed(() =>
     buildings.map((b) => {
       const t = (hour.value - 6) / 2,
-        i = Math.min(Math.floor(t), 7);
+        i = Math.min(Math.floor(t), b.samples.length - 2);
       const count = Math.round(b.samples[i]! * (1 - t + i) + b.samples[i + 1]! * (t - i));
-      const color = count < 25 ? "#80e4bf" : count < 65 ? "#ffd18a" : "#ff884c";
+      const color = count < quietOccupancy ? "#80e4bf" : count < 65 ? "#ffd18a" : "#ff884c";
       return { ...b, count, color, height: 14 + count * 0.65 };
     }),
   );
@@ -28,7 +29,7 @@
   const mapBlocks = computed(() => [...blocks.value.entries()].sort(([, a], [, b]) => a.y - b.y));
   const current = computed(() => blocks.value[selected.value]!);
   watch(current, (building) => {
-    if (building.count < 25) earn("campus");
+    if (building.count < quietOccupancy) earn("campus");
   });
 </script>
 <template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+  import type { HeaderTheme } from "~/scene/journey/journey";
   import { links } from "~/data/profile";
   import { patches } from "~/data/patches";
-  defineProps<{ theme: "sun" | "dark" | "paper" }>();
+  defineProps<{ theme: HeaderTheme }>();
   const awards = useTemplateRef("awards");
   const { progress } = useExpedition();
   const menu = ref(false);

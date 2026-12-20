@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { profile } from "~/data/profile";
-  import type { startJourney } from "~/scene/journey/journey";
+  import type { startJourney, HeaderTheme } from "~/scene/journey/journey";
   const props = defineProps<{ motion: boolean | null }>();
-  const emit = defineEmits<{ ready: []; theme: [mode: "sun" | "dark" | "paper"]; launch: [event: MouseEvent] }>();
+  const emit = defineEmits<{ ready: []; theme: [mode: HeaderTheme]; launch: [event: MouseEvent] }>();
   const story = ref<HTMLElement>();
   const step = ref(0);
   const active = ref(false);

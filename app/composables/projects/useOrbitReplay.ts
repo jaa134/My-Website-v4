@@ -1,8 +1,8 @@
+import type { Ref } from "vue";
 import { start, tracks } from "~/data/datasets/tracks.json";
 import { createOrbitTrack } from "~/scene/globe/orbitTrack";
 
-export function useOrbitReplay() {
-  const host = ref<HTMLElement>();
+export function useOrbitReplay(host: Readonly<Ref<HTMLElement | null>>) {
   const selected = ref(0);
   const track = computed(() => tracks[selected.value]!);
   const elapsed = ref(0);
@@ -65,7 +65,6 @@ export function useOrbitReplay() {
   });
 
   return {
-    host,
     selected,
     track,
     elapsed,

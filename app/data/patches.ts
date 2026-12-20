@@ -1,3 +1,6 @@
+export const travelStamps = 5;
+export const quietOccupancy = 25;
+
 export const patches = [
   { id: "goat", name: "Summiteer", hint: "Find the mountain goat near the lookout.", icon: "peak" },
   {
@@ -17,13 +20,13 @@ export const patches = [
   {
     id: "campus",
     name: "Quiet Hours",
-    hint: "Find a campus building below 25% occupancy.",
+    hint: `Find a campus building below ${quietOccupancy}% occupancy.`,
     icon: "campus",
   },
   {
     id: "travel",
     name: "Globetrotter",
-    hint: "Stamp five different places in the passport.",
+    hint: `Stamp ${travelStamps} different places in the passport.`,
     icon: "world",
   },
   { id: "shutterbug", name: "Shutterbug", hint: "View every photo in Field Notes.", icon: "camera" },

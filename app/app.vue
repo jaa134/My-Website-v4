@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { HeaderTheme } from "~/scene/journey/journey";
   // With no pages directory, Nuxt would serve the portfolio for every path.
   if (!["/", "/index.html"].includes(useRoute().path)) {
     throw createError({ statusCode: 404, statusMessage: "Page not found", fatal: import.meta.client });
@@ -7,9 +8,11 @@
   usePortfolioHead();
   const lookout = useTemplateRef("lookout");
   const dialog = useTemplateRef("dialog");
-  const theme = ref<"sun" | "dark" | "paper">("sun");
+  const theme = ref<HeaderTheme>("sun");
   const { motion, ready, toggleMotion } = useMotion();
-  provide("motion", motion);
+  provide(motionKey, motion);
+  const { load: loadProgress } = useExpedition();
+  onMounted(loadProgress);
 
   function launchMission(event: MouseEvent) {
     dialog.value?.launchMission(event);

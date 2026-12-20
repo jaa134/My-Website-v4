@@ -1,8 +1,11 @@
 import type { Ref } from "vue";
 import tracks from "~/data/datasets/music.json";
 
-export function useMusicPlayer(motion: Readonly<Ref<boolean>>, onPlay: () => void) {
-  const audio = ref<HTMLAudioElement>();
+export function useMusicPlayer(
+  audio: Readonly<Ref<HTMLAudioElement | null>>,
+  motion: Readonly<Ref<boolean>>,
+  onPlay: () => void,
+) {
   const index = ref(0);
   const track = computed(() => tracks[index.value]!);
   const time = ref(0);
@@ -100,5 +103,5 @@ export function useMusicPlayer(motion: Readonly<Ref<boolean>>, onPlay: () => voi
     if (playing.value) audio.value?.pause();
     else void listen();
   }
-  return { audio, index, track, time, playing, failed, source, start, stop, sync, change, toggle, seek };
+  return { index, track, time, playing, failed, source, start, stop, sync, change, toggle, seek };
 }

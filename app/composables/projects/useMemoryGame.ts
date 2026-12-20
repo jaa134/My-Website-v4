@@ -63,7 +63,8 @@ export function useMemoryGame(beep: (pitch: number) => void) {
     timer = setTimeout(showNext, 450);
   }
   function press(index: number) {
-    if (phase.value !== "repeat") return;
+    const pad = pads[index];
+    if (phase.value !== "repeat" || !pad) return;
     clearTimeout(timer);
     lit.value = index;
     timer = setTimeout(() => {
@@ -74,7 +75,7 @@ export function useMemoryGame(beep: (pitch: number) => void) {
       phase.value = "miss";
       return;
     }
-    beep(pads[index]!.pitch);
+    beep(pad.pitch);
     progress.value++;
     if (progress.value === pattern.value.length) {
       phase.value = "won";

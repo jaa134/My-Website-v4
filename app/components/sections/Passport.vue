@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import { trips } from "~/data/trips";
   const { progress, stamp } = useExpedition();
-  const { index: page, select } = useSectionLink("passport", trips);
-  const entry = computed(() => trips[page.value]!);
+  const { index: page, current: entry, select } = useSectionLink("passport", trips);
   const stamped = computed(() => progress.value.stamps.includes(entry.value.id));
   function choose(id: string) {
     const next = trips.findIndex((p) => p.id === id);
@@ -49,16 +48,13 @@
               :key="entry.id"
               :src="'/photos/' + entry.id + '.webp'"
               :alt="entry.alt"
-              :style="{
-                objectPosition:
-                  entry.id === 'rome' ? 'center 80%' : entry.id === 'lisbon' ? 'center 32%' : 'center 44%',
-              }"
+              :style="{ objectPosition: entry.photoPosition ?? 'center 44%' }"
               loading="lazy"
             />
             <span
               v-if="stamped"
               class="seal"
-              :class="{ left: entry.id === 'rome' }"
+              :class="{ left: entry.sealSide === 'left' }"
               aria-hidden="true"
               ><small>Admitted</small>{{ entry.code }}<small>★ {{ entry.date.slice(-4) }} ★</small></span
             >

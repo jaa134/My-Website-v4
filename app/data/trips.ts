@@ -1,5 +1,17 @@
+export type Place = { id: string; label: string; lon: number; lat: number };
+export type Trip = Place & {
+  slug: string;
+  code: string;
+  country: string;
+  date: string;
+  alt: string;
+  note: string;
+  photoPosition?: string;
+  sealSide?: "left" | "right";
+};
+
 // Each stop links to a local photograph. Coordinates are approximate.
-export const trips = [
+export const trips: [Trip, ...Trip[]] = [
   {
     id: "chobe",
     slug: "botswana",
@@ -62,6 +74,8 @@ export const trips = [
   },
   {
     id: "rome",
+    photoPosition: "center 80%",
+    sealSide: "left",
     slug: "italy",
     code: "ITA",
     label: "Rome",
@@ -98,6 +112,7 @@ export const trips = [
   },
   {
     id: "lisbon",
+    photoPosition: "center 32%",
     slug: "portugal",
     code: "PRT",
     label: "Lisbon",

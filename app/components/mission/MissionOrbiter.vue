@@ -40,9 +40,9 @@
   }
 
   onMounted(() => {
-    const host = mount.value!;
-    const surface = canvas.value!;
-    if (!props.motion) return;
+    const host = mount.value;
+    const surface = canvas.value;
+    if (!props.motion || !host || !surface) return;
     const start = props.origin;
     const box = host.getBoundingClientRect();
     if (start && box.width && box.height && host.animate) {
