@@ -23,6 +23,17 @@ The helper creates a `production` environment restricted to the `main` branch. I
 
 The deploy job downloads the checked archive and uses [rsync over SSH](https://www.hostinger.com/support/how-to-use-rsync-to-sync-files-and-directories-at-hostinger/). It uploads assets before `index.html`. It leaves unrelated files and subdomains in place. It removes the known v3 fallback from `.htaccess` and sets `ErrorDocument 404 /404.html`. Conflicting rules stop publication for review.
 
+## Connection failures
+
+The Hostinger job allows 45 seconds per SSH connection attempt. For a timeout, refused or interrupted connection, unreachable network or temporary DNS failure, it waits 10 seconds before the second attempt and 20 seconds before the third. SSH and rsync reuse the authenticated connection during deployment. The job closes it on exit.
+
+- **Connection failed after three attempts** means the upload never started. Check the SSH status, host and port in hPanel. If the same problem keeps happening, give Hostinger support the UTC timestamps from the job log so they can check for network restrictions.
+- **Authentication failed** means the job stopped immediately. Check the username and confirm that hPanel has the public key corresponding to the deployment key.
+- **Host key verification failed** means the job stopped before signing in. Verify the server fingerprint in hPanel before changing the known hosts entry.
+- **Later failures** identify the stage, such as the upload preview, backup, asset upload, homepage upload or live verification. The job never retries a write.
+
+Use `check-connection` on `main` to test access without publishing. Keep account details and keys out of logs and support messages.
+
 ## Recovery
 
 If an upload or public check fails, the job attempts to restore the files it replaced. The checks require the exact Nuxt build on the homepage, matching résumé PDF and social JPEG, and the illustrated error document with HTTP 404. If Hostinger caching or image optimization changes these responses, check the cache and transformations before retrying.
