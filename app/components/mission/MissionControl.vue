@@ -381,7 +381,8 @@
       margin-left: auto;
     }
     .viewer {
-      flex: 1 0 clamp(146px, 27dvh, 340px);
+      /* Give the panels and primary action their space before sizing the satellite. */
+      flex: 1 0 76px;
       height: auto;
       max-height: 43dvh;
     }
@@ -427,6 +428,8 @@
       margin-left: auto;
       letter-spacing: 0.045em;
     }
+  }
+  @media (max-width: 620px) and (height > 560px) {
     .readings {
       display: block;
     }
@@ -460,7 +463,6 @@
       padding-top: 3px;
     }
     .viewer {
-      flex-basis: clamp(115px, 23dvh, 156px);
       max-height: 31dvh;
     }
     .readings,
@@ -468,7 +470,7 @@
       padding-block: 8px;
     }
   }
-  @media (min-width: 660px) and (max-height: 560px) {
+  @media (min-width: 540px) and (max-height: 560px) {
     .workspace {
       display: grid;
       grid-template-columns: 2fr 3fr;
@@ -490,6 +492,16 @@
     .console[data-view="Command"] .workspace {
       grid-template-areas: "center switch" "center command";
       grid-template-rows: 44px 1fr;
+    }
+  }
+  @media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
+    .workspace {
+      row-gap: 4px;
+    }
+    .readings {
+      grid-template-columns: 2fr 3fr;
+      gap: 8px;
+      padding: 6px 10px;
     }
   }
 </style>

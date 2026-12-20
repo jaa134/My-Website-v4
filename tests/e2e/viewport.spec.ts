@@ -3,6 +3,7 @@ import { expect, openSite, test } from "../fixtures/site";
 for (const [width, small, large] of [
   [390, 664, 745],
   [375, 580, 660], // Cross the compact Orbit layout breakpoint.
+  [844, 300, 369], // Short landscape with the toolbar expanded and collapsed.
 ]) {
   test(`touch scenes and controls stay still as the toolbar moves at ${width}px`, async ({ page, hasTouch }) => {
     await page.setViewportSize({ width, height: small });
@@ -44,6 +45,8 @@ for (const [width, small, large] of [
         .toBe(hasTouch ? small : height);
       await expect(stage).toHaveCSS("height", (hasTouch ? large : height) + "px");
       await expect(controls).toBeInViewport({ ratio: 0.99 });
+      const button = (await launch.boundingBox())!;
+      expect(button.y + button.height).toBeLessThanOrEqual((await controls.boundingBox())!.y);
       if (hasTouch) {
         expect((await controls.boundingBox())!.y).toBe(initialY);
         expect(await launch.boundingBox()).toEqual(initialLaunch);

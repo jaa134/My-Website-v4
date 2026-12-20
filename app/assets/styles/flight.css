@@ -18,7 +18,6 @@
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  min-height: 330px;
   --landscape-height: min(63%, calc(100% - 180px));
   color: #fff5df;
 }
@@ -408,21 +407,37 @@
   }
 }
 @container flight (max-height: 540px) and (aspect-ratio > 105/100) {
+  /* Center the later chapters between the header and controls, even with the toolbar open. */
+  .caption:not(.intro) {
+    top: var(--edge);
+    bottom: calc(56px + var(--toolbar-space, 0px));
+  }
   .caption h2 {
-    font-size: min(11vw, 15vh);
+    font-size: min(11vw, 15svh);
   }
   .caption .lede {
-    font-size: clamp(13px, 3.6vh, 17px);
+    font-size: clamp(13px, 3.6svh, 17px);
   }
   .caption .eyebrow {
     font-size: 10px;
     letter-spacing: 0.04em;
   }
   .flight-controls {
-    bottom: 2vh;
+    bottom: max(2svh, env(safe-area-inset-bottom));
   }
   .next span {
     font-size: 14px;
+  }
+}
+@container flight (max-height: 280px) and (aspect-ratio > 105/100) {
+  .caption .eyebrow {
+    display: none;
+  }
+  .caption h2 {
+    margin-block: 0.06em;
+  }
+  .caption .lede {
+    max-width: 23em;
   }
 }
 /* Keep the shortcut clear of the header and treeline in short, wide windows. */

@@ -265,6 +265,7 @@
     margin: -9px 0 6px;
   }
   .views button {
+    min-width: 44px;
     min-height: 44px;
     font-size: 14px;
     font-weight: 700;

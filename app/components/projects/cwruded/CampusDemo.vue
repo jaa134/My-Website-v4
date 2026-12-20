@@ -221,7 +221,8 @@
     display: block;
   }
   .quick button {
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .quick button:hover {
     text-decoration: underline;

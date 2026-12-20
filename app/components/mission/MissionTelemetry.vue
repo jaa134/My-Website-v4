@@ -137,7 +137,7 @@
       margin: 0.85em 0 0;
     }
   }
-  @media (max-width: 620px) {
+  @media (max-width: 620px) and (height > 560px) {
     .plot {
       height: 46px;
     }
@@ -169,6 +169,24 @@
     .plot {
       height: 34px;
       margin-top: 6px;
+    }
+  }
+  @media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
+    .power-line {
+      flex-wrap: wrap;
+      gap: 0 4px;
+      font-size: 12px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+    }
+    dl div {
+      display: block;
+      border: 0;
+      padding: 0;
+      font-size: 12px;
     }
   }
 </style>

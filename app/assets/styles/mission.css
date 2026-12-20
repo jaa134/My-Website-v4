@@ -63,6 +63,11 @@
 .mission::backdrop {
   background: #050e1c;
 }
+@media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
+  .mission {
+    --bar: 56px;
+  }
+}
 .exit-mission {
   z-index: 3;
   position: absolute;

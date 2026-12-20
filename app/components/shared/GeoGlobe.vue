@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { layoutPins } from "~/scene/globe/passportPins";
+  import { layoutPins, pinDiameter } from "~/scene/globe/passportPins";
   import type { Place } from "~/data/trips";
   import { createProjection, radius, type Coordinates } from "~/scene/globe/projection";
   import { drawGlobe } from "~/scene/globe/renderer";
@@ -16,6 +16,8 @@
   }>();
   const emit = defineEmits<{ choose: [id: string]; grab: [] }>();
   const canvas = ref<HTMLCanvasElement>();
+  const globeWidth = ref<number>();
+  let resize: ResizeObserver | undefined;
   const center = ref<Coordinates>([props.lon, props.lat]);
 
   const { orient, project } = createProjection();
@@ -28,6 +30,7 @@
     layoutPins(
       (props.places ?? []).map((p) => ({ ...p, ...point([p.lon, p.lat]) })),
       radius,
+      globeWidth.value,
     ),
   );
   const marker = computed(() => point([props.lon, props.lat]));
@@ -102,6 +105,12 @@
   onMounted(() => {
     const surface = canvas.value;
     if (!surface) return;
+    if (props.places) {
+      resize = new ResizeObserver(([entry]) => {
+        if (entry?.contentRect.width) globeWidth.value = entry.contentRect.width;
+      });
+      resize.observe(surface);
+    }
     g = surface.getContext("2d");
     if (g) {
       const scale = surface.width / 480;
@@ -109,7 +118,10 @@
       draw();
     }
   });
-  onBeforeUnmount(() => cancelAnimationFrame(anim));
+  onBeforeUnmount(() => {
+    resize?.disconnect();
+    cancelAnimationFrame(anim);
+  });
 </script>
 <template>
   <div
@@ -254,7 +266,7 @@
     position: absolute;
     transform: translate(-50%, -50%) scale(var(--visibility));
     opacity: var(--visibility);
-    width: clamp(24px, 10%, 44px);
+    width: v-bind("pinDiameter + 'px'");
     aspect-ratio: 1;
     display: grid;
     place-items: center;

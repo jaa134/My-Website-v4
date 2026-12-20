@@ -406,4 +406,17 @@
       font-size: 13px;
     }
   }
+  @media (min-width: 540px) and (max-height: 560px) {
+    .console:not([data-view="Command"]) .brief {
+      flex: 1;
+    }
+    .console:not([data-view="Command"]) .actions {
+      flex: none;
+    }
+  }
+  @media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
+    .briefing {
+      padding-block: 8px;
+    }
+  }
 </style>

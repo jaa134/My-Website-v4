@@ -11,8 +11,10 @@
     const header = event.currentTarget as HTMLElement;
     if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) menu.value = false;
   }
-  function openAwards() {
+  function openAwards(event: MouseEvent) {
     menu.value = false;
+    // WebKit can leave a tapped button unfocused. Give the dialog a focus target to restore.
+    if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus({ preventScroll: true });
     awards.value?.open();
   }
 </script>

@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createProjection, radius } from "../../app/scene/globe/projection.ts";
 import { trips } from "../../app/data/trips.ts";
-import { layoutPins } from "../../app/scene/globe/passportPins.ts";
+import { layoutPins, pinDiameter } from "../../app/scene/globe/passportPins.ts";
 
 const { project } = createProjection();
-function frame(lon, lat) {
+function frame(lon, lat, width = 480) {
   const places = trips.map((p) => ({ ...p, ...project([lon, lat], [p.lon, p.lat]) }));
-  const pins = layoutPins(places, radius);
+  const pins = layoutPins(places, radius, width);
   for (const pin of pins) {
     const location = places.find((p) => p.id === pin.id);
     assert.ok(location.depth > 0);
@@ -15,7 +15,7 @@ function frame(lon, lat) {
     assert.ok(Math.hypot(pin.x - 240, pin.y - 240) <= radius + 0.001);
     for (const other of pins) {
       if (other === pin || Math.min(pin.visibility, other.visibility) < 1) continue;
-      assert.ok(distance(pin, other) >= 48, pin.id + " overlaps " + other.id);
+      assert.ok(distance(pin, other) >= Math.max(48, (pinDiameter * 480) / width), pin.id + " overlaps " + other.id);
     }
   }
   return new Map(pins.map((pin) => [pin.id, pin]));
@@ -38,6 +38,14 @@ test("each destination remains selectable when centered", () => {
     const pin = frame(place.lon, place.lat).get(place.id);
     assert.equal(pin.visibility, 1);
     assert.deepEqual([pin.baseX, pin.baseY], [240, 240]);
+  }
+});
+
+test("fully visible pins keep separate touch targets as a phone globe rotates", () => {
+  for (const width of [227, 260, 316]) {
+    for (const lat of [-18, 0, 42, 80]) {
+      for (let lon = -180; lon < 180; lon += 2) frame(lon, lat, width);
+    }
   }
 });
 

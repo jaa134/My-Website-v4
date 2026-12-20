@@ -1,11 +1,12 @@
 type ProjectedPlace = { id: string; label: string; x: number; y: number; depth: number };
 
-// The globe and its overlay share a 480 × 480 view. Leave room for the tap
-// targets, including the minimum 24px button on a small phone.
-const spacing = 52;
-const origin = 240;
+const viewSize = 480;
+export const pinDiameter = 44;
+const origin = viewSize / 2;
 
-export function layoutPins(places: ProjectedPlace[], radius: number) {
+export function layoutPins(places: ProjectedPlace[], radius: number, width = viewSize) {
+  // Convert the touch diameter and a small gap from CSS pixels to globe coordinates.
+  const spacing = Math.max(52, ((pinDiameter + 2) * viewSize) / width);
   const pins = places
     .filter((p) => p.depth > 0)
     .map((p) => {
