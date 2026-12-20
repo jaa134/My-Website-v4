@@ -3,6 +3,11 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createScrollMotion } from "./scrollMotion";
 
+export type ScrollMeasurement = {
+  draw: (milliseconds: number, sceneY: number, pageY: number) => void;
+  motion: ReturnType<typeof createScrollMotion> | undefined;
+};
+
 type Orbiter = ReturnType<(typeof import("./orbiter"))["createOrbiter"]>;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (a: number, b: number, t: number) => {
@@ -17,7 +22,7 @@ export type OrbitPose = { x: number; y: number; scale: number; roll: number };
 export function startJourney(
   root: HTMLElement,
   report: (step: number, mode: "sun" | "dark" | "paper") => void,
-  smoothed: boolean,
+  touch: boolean,
 ) {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const stage = find(".flight");
@@ -156,7 +161,8 @@ export function startJourney(
   }
   let lastStep = -1,
     lastMode = "";
-  const motion = createScrollMotion();
+  const defaultMotion = touch ? createScrollMotion() : undefined;
+  let motion = defaultMotion;
   let frame: number | undefined;
 
   function update(y: number, resized = false) {
@@ -177,7 +183,8 @@ export function startJourney(
   function syncPosition(resized = false) {
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
-    update(motion.reset(window.scrollY), resized);
+    const y = window.scrollY;
+    update(motion?.reset(y) ?? y, resized);
   }
 
   // Read the latest position even between scroll events. Stop as soon as we catch up.
@@ -185,7 +192,7 @@ export function startJourney(
     frame ??= requestAnimationFrame((now) => {
       frame = undefined;
       const y = window.scrollY;
-      const sceneY = smoothed && y > 0 && y < distance ? motion.sample(y, now, height) : motion.reset(y);
+      const sceneY = !motion ? y : y > 0 && y < distance ? motion.sample(y, now, height) : motion.reset(y);
       update(sceneY);
       if (sceneY !== y) scheduleUpdate();
     });
@@ -215,20 +222,20 @@ export function startJourney(
   if (lenis) gsap.ticker.add(tick);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   return {
-    setSmoothing(enabled: boolean) {
-      smoothed = enabled;
+    // Override motion only while recording. Clear any pending animation
+    // before starting a run or handing the scene back to the regular page.
+    measureDraws(test?: ScrollMeasurement) {
+      draw = drawScene;
+      motion = test ? test.motion : defaultMotion;
       syncPosition();
-    },
-    // Only the opt-in scroll test wraps the normal drawing path.
-    measureDraws(record?: (milliseconds: number, sceneY: number) => void) {
-      if (record) syncPosition();
-      draw = record
-        ? () => {
-            const start = performance.now();
-            drawScene();
-            record(performance.now() - start, (t / 3) * distance);
-          }
-        : drawScene;
+      if (!test) return;
+      draw = () => {
+        // Ignore rubber-band overscroll outside the journey.
+        const pageY = Math.max(0, Math.min(window.scrollY, distance));
+        const start = performance.now();
+        drawScene();
+        test.draw(performance.now() - start, (t / 3) * distance, pageY);
+      };
     },
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.

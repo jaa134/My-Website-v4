@@ -6,7 +6,7 @@ test("the scroll recorder is opt-in and compares movement with and without a hei
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto("/");
+  await page.goto("/?mode=velocity");
   await expect(page.getByRole("button", { name: "Jump to Orbit" })).toBeVisible();
   await expect(page.locator(".scroll-test")).toHaveCount(0);
   await page.addInitScript(() => {
@@ -58,9 +58,10 @@ test("the scroll recorder is opt-in and compares movement with and without a hei
 });
 
 test("the scroll test respects reduced motion", async ({ page }) => {
-  await page.goto("/?debug=scroll");
+  await page.goto("/?debug=scroll&mode=velocity");
   const panel = page.getByRole("dialog", { name: /Scroll test/i });
   await expect(panel).toContainText("Motion is off");
+  await expect(panel.getByRole("button", { name: "Velocity" })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: "Start recording" })).toHaveCount(0);
   await panel.getByRole("button", { name: "Close scroll test" }).click();
   await expect(panel).toBeHidden();
@@ -71,9 +72,13 @@ test("touch smoothing adds scene steps without moving the page or changing the d
   hasTouch,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/?debug=scroll");
+  await page.goto("/?debug=scroll&mode=velocity");
   const panel = page.getByRole("dialog", { name: /Scroll (test|report)/i });
-  const modes = hasTouch ? ["Original", "Smoothed"] : ["Original"];
+  await expect(panel).toBeVisible();
+  const velocity = panel.getByRole("button", { name: "Velocity" });
+  if (hasTouch) await expect(velocity).toHaveAttribute("aria-pressed", "true");
+  else await expect(velocity).toHaveCount(0);
+  const modes = hasTouch ? ["Velocity", "Original", "Smoothed v2"] : ["Original"];
   for (const mode of modes) {
     if (hasTouch) await panel.getByRole("button", { name: mode }).click();
     await panel.getByRole("button", { name: /Start recording|Record again/ }).click();
@@ -94,13 +99,19 @@ test("touch smoothing adds scene steps without moving the page or changing the d
     });
     expect(result.y).toBe(180);
     expect(result.positions.at(-1)).toBe(180);
-    expect(result.positions.some((y) => y > 0 && y < 180)).toBe(mode === "Smoothed");
+    expect(result.positions.some((y) => y > 0 && y < 180)).toBe(mode !== "Original");
     await page.getByRole("button", { name: "Stop & review" }).click();
     await expect(panel.locator(".eyebrow")).toContainText(mode);
     const step = (name: string) => panel.getByRole("row", { name }).getByRole("cell").last();
     await expect(step("Largest scroll step")).toHaveText("180 px");
     const sceneStep = parseInt(await step("Largest scene step").innerText(), 10);
-    if (mode === "Smoothed") expect(sceneStep).toBeLessThan(180);
-    else expect(sceneStep).toBe(180);
+    const lag = parseInt(await step("Scene lag (p95)").innerText(), 10);
+    if (mode === "Original") {
+      expect(sceneStep).toBe(180);
+      expect(lag).toBe(0);
+    } else {
+      expect(sceneStep).toBeLessThan(180);
+      expect(lag).toBeGreaterThan(0);
+    }
   }
 });

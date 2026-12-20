@@ -1,3 +1,6 @@
+export const scrollModes = ["Original", "Smoothed v2", "Velocity"] as const;
+export type ScrollMode = (typeof scrollModes)[number];
+
 // One interval between browser animation callbacks. All times are in milliseconds.
 export type ScrollFrame = {
   ms: number;
@@ -8,7 +11,7 @@ export type ScrollFrame = {
   resized: boolean;
   events: number;
   touch: boolean;
-  draws: number[];
+  draws: { ms: number; lag: number }[];
 };
 
 const nearResize = 150;
@@ -17,10 +20,12 @@ const precision = (n: number) => n.toFixed(1);
 function metrics(frames: ScrollFrame[]) {
   const duration = frames.reduce((sum, frame) => sum + frame.ms, 0);
   const rate = (n: number) => precision((1000 * n) / duration);
-  const draws = frames.flatMap((f) => f.draws).sort((a, b) => a - b);
+  const draws = frames.flatMap((f) => f.draws);
+  const times = draws.map((draw) => draw.ms).sort((a, b) => a - b);
+  const lags = draws.map((draw) => draw.lag).sort((a, b) => a - b);
   const slow = frames.filter((f) => f.ms > 25).length;
   const changes = frames.filter((f) => f.delta !== 0).length;
-  const p95 = draws[Math.ceil(draws.length * 0.95) - 1];
+  const p95 = Math.ceil(draws.length * 0.95) - 1;
   const percent = (n: number) => Math.round((100 * n) / frames.length) + "%";
   return {
     changed: percent(changes),
@@ -35,15 +40,21 @@ function metrics(frames: ScrollFrame[]) {
       "Position changes/s": rate(changes),
       "Largest scroll step": Math.round(Math.max(...frames.map((f) => Math.abs(f.delta)))) + " px",
       "Largest scene step": draws.length ? Math.round(Math.max(...frames.map((f) => f.sceneStep))) + " px" : "—",
+      "Scene lag (p95)": draws.length ? Math.round(lags[p95]!) + " px" : "—",
       "Scene draws/s": rate(draws.length),
       "Scene draws": String(draws.length),
-      "Scene JS (p95)": p95 === undefined ? "—" : precision(p95) + " ms",
-      "Peak scene JS": draws.length ? precision(draws[draws.length - 1]!) + " ms" : "—",
+      "Scene JS (p95)": draws.length ? precision(times[p95]!) + " ms" : "—",
+      "Peak scene JS": draws.length ? precision(times[times.length - 1]!) + " ms" : "—",
     },
   };
 }
 
-export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeight: number, smoothed = false) {
+export function summarizeScroll(
+  frames: ScrollFrame[],
+  startY: number,
+  startHeight: number,
+  mode: ScrollMode = "Original",
+) {
   // Some browsers only announce the final height. Mark both sides of a change, then
   // bridge short pauses inside a swipe without counting time spent reading the page.
   const moving: ScrollFrame[] = [];
@@ -79,7 +90,6 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
   const height = range([startHeight, ...frames.map((f) => f.height)]);
   const position = range([startY, ...frames.map((f) => f.y)]);
   const changed = frames.filter((f) => f.resized).length;
-  const mode = smoothed ? "Smoothed v2" : "Original";
   const summary = `Height ${height} · Scroll ${position}`;
   const near = moving.length ? metrics(moving) : null;
   const stable = steady.length ? metrics(steady) : null;
@@ -93,7 +103,7 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
     tip = `Near resize vs. steady height, ${near.slow} vs. ${stable.slow} of gaps exceeded 25 ms. Position changed on ${near.changed} vs. ${stable.changed} of frames.`;
   const labels = Object.keys(near?.rows ?? stable?.rows ?? {}) as (keyof ReturnType<typeof metrics>["rows"])[];
   const rows = labels.map((label) => ({ label, near: near?.rows[label] ?? "—", steady: stable?.rows[label] ?? "—" }));
-  const explanation = `Near resize covers ${nearResize} ms before and after a visible height change. FPS counts browser callbacks. Scroll steps track the page. Scene steps track the animation in equivalent scroll pixels between draws. Scene JS measures drawing code, excluding final screen presentation. 95% of draws took at most the p95 time.`;
+  const explanation = `Near resize covers ${nearResize} ms before and after a visible height change. FPS counts browser callbacks. Scroll steps track the page. Scene steps track the animation in equivalent scroll pixels between draws. Scene lag is the distance between the scene and the page at draw time. Scene JS excludes final screen presentation. 95% of draws were at or below each p95 value.`;
   const text = [
     `Scroll test · ${mode} · ${summary}`,
     changed + (changed === 1 ? " height change" : " height changes"),
@@ -107,7 +117,7 @@ export function summarizeScroll(frames: ScrollFrame[], startY: number, startHeig
 
 export const recordingSeconds = 15;
 
-export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (note?: string) => void) {
+export function recordScroll(story: HTMLElement, mode: ScrollMode, finish: (note?: string) => void) {
   const viewport = window.visualViewport;
   const width = window.innerWidth;
   const scale = viewport?.scale;
@@ -123,7 +133,7 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
   let last: number | undefined;
   let events = 0;
   let touch = false;
-  let draws: number[] = [];
+  let draws: ScrollFrame["draws"] = [];
 
   function scroll() {
     events++;
@@ -176,10 +186,10 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
   viewport?.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", visibility);
   return {
-    draw(ms: number, position: number) {
+    draw(ms: number, position: number, pageY: number) {
       sceneStep = Math.max(sceneStep, Math.abs(position - sceneY));
       sceneY = position;
-      draws.push(ms);
+      draws.push({ ms, lag: Math.abs(position - pageY) });
     },
     stop() {
       cancelAnimationFrame(frame);
@@ -189,7 +199,7 @@ export function recordScroll(story: HTMLElement, smoothed: boolean, finish: (not
       window.removeEventListener("resize", resize);
       viewport?.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", visibility);
-      return summarizeScroll(frames, startY, startHeight, smoothed);
+      return summarizeScroll(frames, startY, startHeight, mode);
     },
   };
 }

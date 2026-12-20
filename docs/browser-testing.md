@@ -39,14 +39,16 @@ Open [the scroll test](https://jacob-alspaw.com/?debug=scroll) in Safari on your
 
 1. Choose **Original** and tap **Start recording**. Swipe through the opening scenes in both directions. Let the toolbar hide and reappear several times.
 2. Tap **Stop & review** or wait 15 seconds. Tap **Copy report** and save the result before starting another run.
-3. Choose **Smoothed** under **Next run** and tap **Record again**. Repeat the same swipes with the same toolbar settings. Compare how each run feels, especially when you reverse direction.
+3. Choose **Smoothed v2** and tap **Record again**. Repeat the same swipes with the same toolbar settings.
+4. Repeat with **Velocity**. Try a sudden stop and a quick reversal in each mode. Compare how closely the scene follows your finger while the toolbar moves.
 
-**Smoothed** is the default on touch devices. Reports for the two-interval smoother are labelled **Smoothed v2**. Both modes use native touch scrolling. The switch is only available when the primary pointer is coarse and motion is on.
+**Smoothed v2** is the default on touch devices. [Velocity](https://jacob-alspaw.com/?debug=scroll&mode=velocity) estimates swipe speed between page updates and stops at the last reported position. Only the recorder offers this experiment. When a recording ends, the regular page resumes its default behavior. All three modes use native touch scrolling. The controls appear when the primary pointer is coarse and motion is on.
 
 The table compares active scrolling within 150 ms of a visible height change with the rest of the swipe. A height change is a proxy for toolbar movement. Safari may only report the final height. Idle gaps longer than 150 ms are omitted, and rotating the phone, zooming, hiding the tab or passing the journey ends the recording.
 
 - Compare browser callback rate and the percentage of gaps over 25 ms with scroll events and position changes per second. An event can arrive without a new position, and several events can arrive in one frame.
 - Compare **Largest scroll step** with **Largest scene step**. Both use scroll pixels. The first measures the largest page movement between browser callbacks. The second measures the largest change in the position used to draw the scene. Their peaks can occur at different times.
+- Check **Scene lag (p95)** alongside scene step size. At least 95% of draws were within this many scroll pixels of the page position. Smaller steps can come at the cost of a scene that trails your finger.
 - Compare **Scene draws/s** with **Position changes/s**. The scene can redraw between changes in the native scroll position. A higher drawing rate alone does not establish that the display looks smoother.
 - Compare the 95th percentile and peak JavaScript time spent drawing the scene. GPU work and final presentation can continue after the draw call returns. The test cannot count physical display refreshes or establish a cause on its own.
 

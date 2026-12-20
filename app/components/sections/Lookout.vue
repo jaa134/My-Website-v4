@@ -6,7 +6,6 @@
   const story = ref<HTMLElement>();
   const debugScroll = ref(false);
   const touch = ref(false);
-  const smoothed = ref(false);
   const step = ref(0);
   const active = ref(false);
   let journey: ReturnType<typeof startJourney> | undefined;
@@ -72,7 +71,7 @@
             step.value = n;
             emit("theme", mode);
           },
-          smoothed.value,
+          touch.value,
         );
       } catch {
         active.value = false;
@@ -87,9 +86,7 @@
   }
   onMounted(() => {
     touch.value = matchMedia("(pointer: coarse)").matches;
-    smoothed.value = touch.value;
     debugScroll.value = new URLSearchParams(location.search).get("debug") === "scroll";
-    if (debugScroll.value) watch(smoothed, (enabled) => journey?.setSmoothing(enabled));
     window.addEventListener("scroll", normalHeader, { passive: true });
     watch(() => props.motion, configure, { immediate: true });
   });
@@ -220,7 +217,6 @@
     </div>
     <LazyScrollDiagnostics
       v-if="debugScroll && story"
-      v-model:smoothed="smoothed"
       :touch="touch"
       :story="story"
       :active="active"

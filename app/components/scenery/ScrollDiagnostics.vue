@@ -1,9 +1,23 @@
 <script setup lang="ts">
-  import { recordingSeconds, recordScroll, type summarizeScroll } from "~/scene/scrollDiagnostics";
+  import type { ScrollMeasurement } from "~/scene/journey";
+  import {
+    recordingSeconds,
+    recordScroll,
+    scrollModes,
+    type ScrollMode,
+    type summarizeScroll,
+  } from "~/scene/scrollDiagnostics";
+  import { createScrollMotion } from "~/scene/scrollMotion";
+  import { createVelocityMotion } from "~/scene/velocityMotion";
 
+  const createMotion = {
+    Original: () => undefined,
+    "Smoothed v2": createScrollMotion,
+    Velocity: createVelocityMotion,
+  };
   const props = defineProps<{ active: boolean; story: HTMLElement; touch: boolean }>();
-  const smoothed = defineModel<boolean>("smoothed", { required: true });
-  const emit = defineEmits<{ measure: [record?: (ms: number, sceneY: number) => void] }>();
+  const mode = ref<ScrollMode>(props.touch ? "Smoothed v2" : "Original");
+  const emit = defineEmits<{ measure: [test?: ScrollMeasurement] }>();
   const panel = ref<HTMLDialogElement>();
   const recording = ref(false);
   const result = shallowRef<ReturnType<typeof summarizeScroll>>();
@@ -16,8 +30,8 @@
     status.value = "idle";
     recording.value = true;
     window.scrollTo({ top: 0, behavior: "instant" });
-    session = recordScroll(props.story, smoothed.value, finish);
-    emit("measure", session.draw);
+    session = recordScroll(props.story, mode.value, finish);
+    emit("measure", { draw: session.draw, motion: createMotion[mode.value]() });
   }
   function finish(note?: string) {
     if (!session) return;
@@ -33,7 +47,10 @@
     panel.value?.showModal();
     if (panel.value) panel.value.scrollTop = 0;
   }
-  onMounted(() => panel.value?.showModal());
+  onMounted(() => {
+    if (props.touch && new URLSearchParams(location.search).get("mode") === "velocity") mode.value = "Velocity";
+    panel.value?.showModal();
+  });
   watch(
     () => props.active,
     (active) => {
@@ -144,7 +161,7 @@
           v-if="touch"
           class="fine"
         >
-          Repeat the same swipes in both modes. Smoothed fills gaps between scroll updates.
+          Compare Velocity with Smoothed v2. Try the same swipes, stop suddenly and reverse direction.
         </p>
         <p class="tip">
           Tap <b>Stop & review</b> or wait {{ recordingSeconds }} seconds. Leaving the scenes also ends the test.
@@ -157,22 +174,16 @@
           v-if="active && touch"
           class="modes"
           role="group"
-          aria-label="Scene smoothing"
+          :aria-label="result ? 'Mode for next run' : 'Scene smoothing'"
         >
-          <span>{{ result ? "Next run" : "Scene" }}</span>
           <button
+            v-for="option in scrollModes"
+            :key="option"
             type="button"
-            :aria-pressed="!smoothed"
-            @click="smoothed = false"
+            :aria-pressed="mode === option"
+            @click="mode = option"
           >
-            Original
-          </button>
-          <button
-            type="button"
-            :aria-pressed="smoothed"
-            @click="smoothed = true"
-          >
-            Smoothed
+            {{ option }}
           </button>
         </div>
         <button
@@ -311,11 +322,9 @@
     font-size: 14px;
     font-weight: 700;
   }
-  .modes span {
-    margin-right: auto;
-  }
   .modes button {
-    padding: 0 clamp(8px, 3vw, 14px);
+    flex: 1 0 auto;
+    padding: 0 6px;
     min-height: 44px;
     border-radius: 22px;
     border: 1px solid #0d343680;
