@@ -1,4 +1,3 @@
-import { gsap } from "gsap";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createVelocityMotion } from "./velocityMotion";
@@ -22,8 +21,8 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   let disposeOrbiter: (() => void) | undefined;
   let t = 0;
   const touchMotion = matchMedia("(pointer: coarse)").matches ? createVelocityMotion() : null;
-  const lenis = matchMedia("(pointer:fine)").matches ? new Lenis({ lerp: 0.13, autoRaf: false, anchors: false }) : null;
-  const tick = (time: number) => lenis?.raf(time * 1000);
+  // Use real frame times for scrolling. GSAP's ticker shortens long frames to 33 ms.
+  const lenis = matchMedia("(pointer:fine)").matches ? new Lenis({ lerp: 0.13, autoRaf: true, anchors: false }) : null;
   let lastStep = -1;
   let lastMode: HeaderTheme | undefined;
   let frame: number | undefined;
@@ -99,7 +98,6 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   if (header) observer.observe(header, { box: "border-box" });
   measure();
 
-  if (lenis) gsap.ticker.add(tick);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   return {
     pause() {
@@ -120,7 +118,6 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
       observer.disconnect();
       window.removeEventListener("scroll", scheduleUpdate);
       if (frame !== undefined) cancelAnimationFrame(frame);
-      gsap.ticker.remove(tick);
       lenis?.destroy();
     },
   };

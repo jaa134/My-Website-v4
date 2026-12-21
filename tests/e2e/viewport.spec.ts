@@ -62,6 +62,22 @@ for (const [width, small, large] of [
   });
 }
 
+test("desktop chapter jumps catch up after a long frame", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "Touch devices use native scrolling for chapter jumps.");
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(60_000);
+  await openSite(page, true);
+  await page.getByRole("button", { name: "Jump to Off duty" }).click();
+  await page.clock.runFor(50);
+  // Drop frames for longer than the 1.1-second transition.
+  await page.clock.fastForward(1500);
+  const remaining = await page.locator(".story").evaluate((story) => {
+    const stage = story.querySelector<HTMLElement>(".flight")!;
+    return story.clientHeight - stage.clientHeight - window.scrollY;
+  });
+  expect(Math.abs(remaining)).toBeLessThanOrEqual(1);
+});
+
 test("only touch devices animate the scene between native scroll positions", async ({ page, hasTouch }) => {
   await openSite(page, true);
   const { pageY, positions } = await page.evaluate(async () => {
