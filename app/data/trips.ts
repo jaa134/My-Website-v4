@@ -1,5 +1,5 @@
 export type Place = { id: string; label: string; lon: number; lat: number };
-export type Trip = Place & {
+type Trip = Place & {
   slug: string;
   code: string;
   country: string;

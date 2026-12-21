@@ -19,10 +19,7 @@
   }
 </script>
 <template>
-  <div
-    class="site"
-    :class="{ quiet: !motion }"
-  >
+  <div :class="{ quiet: !motion }">
     <a
       class="skip"
       href="#experience"

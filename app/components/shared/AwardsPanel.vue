@@ -26,7 +26,6 @@
   <div
     role="status"
     aria-live="polite"
-    class="alerts"
   >
     <button
       v-if="current"

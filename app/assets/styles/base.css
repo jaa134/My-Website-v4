@@ -95,8 +95,7 @@ svg {
   color: #092c2e;
 }
 h1,
-h2,
-.display {
+h2 {
   font:
     800 clamp(56px, 7vw, 126px)/0.9 Barlow,
     Impact,

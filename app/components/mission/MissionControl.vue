@@ -86,7 +86,6 @@
   <div
     class="console"
     :class="{ warning, stable }"
-    :data-phase="phase"
     :data-view="view"
   >
     <div class="mast">

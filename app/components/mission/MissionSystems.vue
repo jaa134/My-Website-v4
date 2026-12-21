@@ -15,7 +15,6 @@
     v-for="item in systems"
     :key="item.id"
     class="subsystem"
-    :data-system="item.id"
     :disabled="!canSelect"
     :aria-pressed="selected?.id === item.id && !stable"
     @click="emit('select', item)"
