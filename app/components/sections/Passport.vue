@@ -1,16 +1,20 @@
 <script setup lang="ts">
   import { trips } from "~/data/trips";
+
   const { progress, stamp } = useExpedition();
   const { index: page, current: entry, select } = useSectionLink("passport", trips);
   const stamped = computed(() => progress.value.stamps.includes(entry.value.id));
+
   function choose(id: string) {
     const next = trips.findIndex((p) => p.id === id);
     select(next);
   }
+
   function go(direction: number) {
     select((page.value + direction + trips.length) % trips.length);
   }
 </script>
+
 <template>
   <section
     id="passport"
@@ -30,6 +34,7 @@
           >{{ progress.stamps.length }} / {{ trips.length }} stamps</span
         >
       </div>
+
       <div class="atlas">
         <div class="globe">
           <GeoGlobe
@@ -42,6 +47,7 @@
             @choose="choose"
           />
         </div>
+
         <article class="postcard">
           <div class="photo">
             <img
@@ -59,6 +65,7 @@
               ><small>Admitted</small>{{ entry.code }}<small>★ {{ entry.date.slice(-4) }} ★</small></span
             >
           </div>
+
           <div class="paper">
             <div
               aria-live="polite"
@@ -68,6 +75,7 @@
               <h3>{{ entry.label }}</h3>
               <p class="note">{{ entry.note }}</p>
             </div>
+
             <div class="actions">
               <button
                 class="stamp pill"
@@ -76,6 +84,7 @@
               >
                 {{ stamped ? "Stamped ✓" : "Stamp passport" }}
               </button>
+
               <div>
                 <button
                   aria-label="Previous destination"
@@ -83,6 +92,7 @@
                 >
                   ←
                 </button>
+
                 <button
                   aria-label="Next destination"
                   @click="go(1)"
@@ -94,6 +104,7 @@
           </div>
         </article>
       </div>
+
       <div
         class="stamps"
         role="group"
@@ -118,6 +129,7 @@
     </div>
   </section>
 </template>
+
 <style scoped>
   .passport {
     position: relative;
@@ -125,6 +137,7 @@
     color: #123f46;
     outline-offset: -4px;
   }
+
   .title,
   .actions,
   .actions div {
@@ -134,24 +147,29 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+
   .title {
     align-items: baseline;
     gap: 20px;
   }
+
   .title h2 {
     font-size: clamp(46px, 6vw, 102px);
   }
+
   .count,
   .meta {
     font: 600 clamp(12px, 1.02vw, 16px) var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
+
   .count {
     border: 1px solid #1c555780;
     border-radius: 40px;
     padding: 12px 18px;
   }
+
   .atlas {
     display: grid;
     grid-template-columns: 48% 45%;
@@ -159,10 +177,12 @@
     align-items: center;
     margin: clamp(28px, 4vw, 70px) 0;
   }
+
   .globe {
     position: relative;
     isolation: isolate;
   }
+
   .globe:before,
   .globe:after {
     content: "";
@@ -176,9 +196,11 @@
     border: 1px dashed #15585065;
     transform: rotate(-30deg);
   }
+
   .globe:after {
     transform: rotate(20deg);
   }
+
   .postcard {
     position: relative;
     isolation: isolate;
@@ -190,9 +212,11 @@
       0 4px 6px #2132281a,
       0 20px 42px #33352920;
   }
+
   .photo {
     position: relative;
   }
+
   .photo img {
     width: 100%;
     height: clamp(230px, 22vw, 345px);
@@ -200,12 +224,14 @@
     object-position: center 44%;
     animation: flip 0.4s ease-out;
   }
+
   @keyframes flip {
     from {
       opacity: 0.6;
       transform: translateX(5px);
     }
   }
+
   .seal {
     position: absolute;
     right: 4%;
@@ -227,39 +253,49 @@
     animation: print 0.32s both;
     text-transform: uppercase;
   }
+
   .seal.left {
     left: 4%;
     right: auto;
   }
+
   .seal small {
     font: 600 0.5em var(--mono);
   }
+
   @keyframes print {
     from {
       opacity: 0;
       scale: 1.6;
     }
+
     70% {
       scale: 0.91;
     }
   }
+
   .paper {
     padding: 26px 3% 2%;
   }
+
   .meta {
     color: #a1411d;
   }
+
   h3 {
     font-size: clamp(25px, 2.35vw, 41px);
     margin: 0.25em 0;
   }
+
   .note {
     font-size: clamp(15px, 1.22vw, 19px);
     min-height: 4.5em;
   }
+
   .actions {
     margin-top: 12px;
   }
+
   .actions div button {
     height: 44px;
     width: 44px;
@@ -267,15 +303,18 @@
     border: 1px solid;
     font-size: 20px;
   }
+
   .actions div button:hover {
     color: var(--cream);
     background: var(--ink);
   }
+
   .stamp[aria-disabled="true"] {
     background: #e0ebde;
     color: var(--ink);
     cursor: default;
   }
+
   .stamps {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
@@ -283,6 +322,7 @@
     padding-top: clamp(24px, 3vw, 45px);
     row-gap: 18px;
   }
+
   .stamps button {
     display: grid;
     justify-items: center;
@@ -291,6 +331,7 @@
     padding: 6px 0;
     font-size: clamp(12px, 1.05vw, 17px);
   }
+
   .stamps b {
     display: grid;
     place-items: center;
@@ -302,15 +343,18 @@
     font: 600 clamp(13px, 1.2vw, 22px) var(--mono);
     letter-spacing: 0.06em;
   }
+
   .stamps .ink b {
     background: #f9edd7;
     color: #b13310;
     border: 4px double;
     animation: print 0.32s both;
   }
+
   .stamps .ink:nth-child(even) b {
     color: #114d78;
   }
+
   .stamps button[aria-pressed="true"] span,
   .stamps button:hover span {
     font-weight: 700;
@@ -319,6 +363,7 @@
     text-underline-offset: 4px;
     text-decoration-thickness: 2px;
   }
+
   .sr {
     position: absolute;
     clip-path: inset(50%);
@@ -326,49 +371,61 @@
     width: 1px;
     overflow: hidden;
   }
+
   @media (max-width: 980px) {
     .stamps {
       grid-template-columns: repeat(5, 1fr);
     }
   }
+
   @media (max-width: 800px) {
     .atlas {
       grid-template-columns: 100%;
       gap: 20px;
     }
+
     .globe {
       width: min(92%, 380px);
       margin: auto;
     }
+
     .photo img {
       height: clamp(210px, 58vw, 330px);
     }
+
     .note {
       min-height: 3em;
     }
+
     .stamps button {
       font-size: 12px;
       line-height: 1.3;
     }
+
     .stamps b {
       width: 82%;
     }
   }
+
   @media (max-width: 430px) {
     .stamp {
       padding: 0 1em;
       font-size: 13px;
     }
+
     .actions,
     .actions div {
       gap: 5px;
     }
+
     .stamps {
       column-gap: 3px;
     }
+
     .stamps button {
       font-size: 11px;
     }
+
     .stamps b {
       font-size: 12px;
     }

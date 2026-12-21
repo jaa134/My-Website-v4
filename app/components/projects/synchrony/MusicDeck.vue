@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { useMusicPlayer } from "~/composables/projects/useMusicPlayer";
+
   const { earn } = useExpedition();
   const audio = useTemplateRef<HTMLAudioElement>("audio");
   const motion = useSiteMotion();
@@ -9,12 +10,15 @@
     motion,
     () => earn("music"),
   );
+
   const ratio = computed(() => time.value / track.value.duration);
   const spin = computed(() => (time.value * track.value.bpm) / 240);
+
   function clock(n: number) {
     return Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
   }
 </script>
+
 <template>
   <div
     class="deck"
@@ -32,6 +36,7 @@
       @timeupdate="sync"
       @error="failed = true"
     ></audio>
+
     <div
       class="sleeve"
       aria-hidden="true"
@@ -45,10 +50,12 @@
         <b>Syn<br />chrony.</b><small>Side 0{{ index + 1 }}</small>
       </div>
     </div>
+
     <div class="song">
       <div aria-live="polite">
         <small>Original demo · {{ track.bpm }} BPM</small><strong>{{ track.title }}</strong>
       </div>
+
       <div class="transport">
         <button
           aria-label="Previous track"
@@ -56,6 +63,7 @@
         >
           <svg viewBox="0 0 20 20"><path d="M2 3h2v14H2zm3 7 12-7v14Z" /></svg>
         </button>
+
         <button
           class="listen"
           :disabled="!source"
@@ -66,6 +74,7 @@
             <path :d="playing ? 'M4 3h4v14H4zm8 0h4v14h-4z' : 'M5 2l13 8-13 8z'" />
           </svg>
         </button>
+
         <button
           aria-label="Next track"
           @click="change(1)"
@@ -74,6 +83,7 @@
         </button>
       </div>
     </div>
+
     <div class="wave">
       <i
         v-for="(n, i) in track.peaks"
@@ -96,6 +106,7 @@
         @input="seek"
       />
     </div>
+
     <div class="times">
       <span>{{ clock(time) }}</span><span
         v-if="failed"
@@ -105,18 +116,22 @@
     </div>
   </div>
 </template>
+
 <style scoped>
   .deck {
     width: min(100%, 535px);
     --label: #ff8848;
     padding: 4% 0;
   }
+
   .night-pass {
     --label: #b2a7ff;
   }
+
   .still-water {
     --label: #75d7ba;
   }
+
   .sleeve {
     position: relative;
     isolation: isolate;
@@ -126,6 +141,7 @@
     transform: translateX(-20%) rotate(-8deg);
     filter: drop-shadow(0 14px 18px #02101266);
   }
+
   .cover {
     display: grid;
     width: 100%;
@@ -137,6 +153,7 @@
     container-type: inline-size;
     position: relative;
   }
+
   .cover b {
     font:
       800 23cqw/0.85 Barlow,
@@ -145,6 +162,7 @@
     letter-spacing: -0.04em;
     text-transform: uppercase;
   }
+
   .cover small {
     position: absolute;
     bottom: 6%;
@@ -153,6 +171,7 @@
     background: var(--cream);
     padding: 2%;
   }
+
   .record {
     position: absolute;
     height: 97%;
@@ -166,6 +185,7 @@
       conic-gradient(#01050a88, #7795a855, #02080e99, #7795a855, #02080e88),
       repeating-radial-gradient(circle, #070b13 0 2px, #1a2437 2px 4px);
   }
+
   .record:after {
     content: "";
     position: absolute;
@@ -174,9 +194,11 @@
     border-radius: 50%;
     inset: 37%;
   }
+
   .spinning {
     will-change: transform;
   }
+
   .song,
   .times,
   .transport,
@@ -185,30 +207,36 @@
     align-items: center;
     justify-content: space-between;
   }
+
   .song {
     gap: 10px;
     flex-wrap: wrap;
   }
+
   .song small,
   .times {
     font: 500 12px var(--mono);
     color: #bdd7cd;
   }
+
   .song strong {
     display: block;
     font-size: clamp(24px, 2.3vw, 34px);
     letter-spacing: -0.04em;
   }
+
   .transport button {
     width: 44px;
     min-height: 44px;
     display: grid;
     place-items: center;
   }
+
   .transport svg {
     width: 22px;
     fill: currentColor;
   }
+
   .transport .listen {
     background: var(--label);
     color: var(--pine);
@@ -216,28 +244,34 @@
     width: 50px;
     height: 50px;
   }
+
   .transport button:hover {
     color: white;
   }
+
   .wave {
     position: relative;
     height: 65px;
     gap: 2px;
     margin: 8px 0 2px;
   }
+
   .wave i {
     flex: 1;
     background: #588181;
     border-radius: 5px;
     transition: transform 0.12s;
   }
+
   .wave i.played {
     background: var(--label);
   }
+
   .wave i.beat {
     transform: scaleY(1.35);
     background: white;
   }
+
   .wave input {
     position: absolute;
     inset: 0;
@@ -246,6 +280,7 @@
     cursor: pointer;
     margin: 0;
   }
+
   .wave:focus-within {
     outline: 2px solid var(--cream);
     outline-offset: 3px;

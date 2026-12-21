@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { useOrbitReplay } from "~/composables/projects/useOrbitReplay";
   import { start, tracks } from "~/data/datasets/tracks.json";
+
   const host = useTemplateRef<HTMLElement>("host");
   const globe = ref(true);
   const { earn } = useExpedition();
@@ -11,16 +12,19 @@
     elapsed,
     speed,
     playing,
+
     whole,
     fraction,
     position,
     instant,
     ended,
+
     pause,
     select,
     toggle,
     seek,
   } = useOrbitReplay(host);
+
   const clock = computed(() => instant.value.toISOString().slice(11, 19));
   const day = computed(() =>
     instant.value.toLocaleDateString("en-GB", {
@@ -30,12 +34,14 @@
       timeZone: "UTC",
     }),
   );
+
   const buttonLabel = computed(() => (playing.value ? "Pause" : ended.value ? "Replay" : "Play"));
 
   watch(ended, (done) => {
     if (done) earn("orbit");
   });
 </script>
+
 <template>
   <section
     ref="host"
@@ -46,6 +52,7 @@
       <span>Orbit simulation</span>
       <time :datetime="start.slice(0, 10)">{{ day }}</time>
     </div>
+
     <div
       class="targets"
       role="group"
@@ -61,6 +68,7 @@
         {{ item.name }}
       </button>
     </div>
+
     <div
       class="views"
       role="group"
@@ -72,6 +80,7 @@
       >
         Globe
       </button>
+
       <button
         :aria-pressed="!globe"
         @click="globe = false"
@@ -79,6 +88,7 @@
         Map
       </button>
     </div>
+
     <GeoGlobe
       v-if="globe"
       :key="track.id"
@@ -89,6 +99,7 @@
       :completed="fraction"
       @grab="pause"
     />
+
     <div
       v-else
       class="map"
@@ -111,6 +122,7 @@
             stroke-width="2.5"
             stroke-dasharray="6 7"
           />
+
           <polyline
             :points="position.trail"
             fill="none"
@@ -119,6 +131,7 @@
             stroke-linejoin="round"
             stroke-linecap="round"
           />
+
           <g :transform="'translate(' + position.x + ' ' + position.y + ')'">
             <circle
               r="28"
@@ -131,6 +144,7 @@
               stroke="#ff9256"
               stroke-width="2.4"
             />
+
             <g
               :transform="'rotate(' + position.angle + ')'"
               fill="#fff2d5"
@@ -150,6 +164,7 @@
         </g>
       </svg>
     </div>
+
     <div
       class="status"
       role="group"
@@ -158,6 +173,7 @@
       <span>{{ position.lat }} &nbsp;{{ position.lon }}</span>
       <span>{{ position.km }} km up</span>
     </div>
+
     <div class="transport">
       <button
         type="button"
@@ -189,10 +205,12 @@
         </svg>
         {{ buttonLabel }}
       </button>
+
       <div class="timeline">
         <div class="scale">
           <time :datetime="instant.toISOString()">{{ clock }} UTC</time><span>×{{ speed }}</span>
         </div>
+
         <input
           type="range"
           min="0"
@@ -211,6 +229,7 @@
     </div>
   </section>
 </template>
+
 <style scoped>
   .replay {
     width: 100%;
@@ -218,6 +237,7 @@
     color: var(--cream);
     container-type: inline-size;
   }
+
   .legend,
   .scale,
   .status {
@@ -228,19 +248,23 @@
     font: 500 clamp(11px, 2.4cqw, 14px)/1.4 var(--mono);
     font-variant-numeric: tabular-nums;
   }
+
   .legend {
     color: #b6d4c8;
   }
+
   .legend span {
     color: #ffc69a;
     text-transform: uppercase;
     letter-spacing: 0.07em;
   }
+
   .targets {
     margin: 14px 0 16px;
     display: flex;
     gap: 7px;
   }
+
   .targets button {
     flex: 1;
     border-radius: 6px;
@@ -250,20 +274,24 @@
     font-size: clamp(14px, 3cqw, 17px);
     font-weight: 500;
   }
+
   .targets button:hover {
     border-color: #f7e9cd;
   }
+
   .targets button[aria-pressed="true"] {
     background: var(--cream);
     color: var(--ink);
     font-weight: 700;
   }
+
   .views {
     display: flex;
     gap: 1.4em;
     justify-content: center;
     margin: -9px 0 6px;
   }
+
   .views button {
     min-width: 44px;
     min-height: 44px;
@@ -271,6 +299,7 @@
     font-weight: 700;
     color: #b2cec6;
   }
+
   .views button[aria-pressed="true"] {
     color: var(--cream);
     text-decoration: underline;
@@ -278,6 +307,7 @@
     text-underline-offset: 6px;
     text-decoration-thickness: 2px;
   }
+
   .map {
     width: 100%;
     aspect-ratio: 2;
@@ -286,6 +316,7 @@
     position: relative;
     background: #072328 url("/art/world.svg") center/100% 100% no-repeat;
   }
+
   .map:after {
     content: "";
     position: absolute;
@@ -294,24 +325,29 @@
     border-radius: inherit;
     pointer-events: none;
   }
+
   .map svg {
     width: 100%;
     height: auto;
     overflow: hidden;
   }
+
   .status {
     color: #c5e0d5;
     padding: 10px 1px 0;
   }
+
   .status span:last-child {
     color: #ffbf93;
   }
+
   .transport {
     display: flex;
     align-items: center;
     gap: clamp(12px, 4cqw, 24px);
     margin-top: 18px;
   }
+
   .play {
     display: inline-flex;
     align-items: center;
@@ -325,25 +361,31 @@
     color: #0b3032;
     font-size: 15px;
   }
+
   .play svg {
     width: 17px;
     height: 17px;
   }
+
   .play:hover {
     background: var(--cream);
   }
+
   .timeline {
     flex: 1;
     min-width: 0;
   }
+
   .scale {
     margin-bottom: -6px;
     color: #c5e0d5;
     pointer-events: none;
   }
+
   .scale span {
     color: var(--cream);
   }
+
   input {
     display: block;
     cursor: pointer;
@@ -356,6 +398,7 @@
     background: linear-gradient(to right, #ff995d var(--progress), #63827d var(--progress)) center / 100% 4px no-repeat;
     accent-color: #ffa165;
   }
+
   input::-webkit-slider-thumb {
     width: 18px;
     height: 18px;
@@ -364,6 +407,7 @@
     background: var(--cream);
     border: 2px solid #ff995d;
   }
+
   input::-moz-range-thumb {
     width: 15px;
     height: 15px;
@@ -371,14 +415,17 @@
     background: var(--cream);
     border: 2px solid #ff995d;
   }
+
   input::-moz-range-track {
     background: transparent;
   }
+
   @container (max-width:320px) {
     .play {
       min-width: 88px;
       font-size: 14px;
     }
+
     .play svg {
       width: 14px;
     }

@@ -22,11 +22,13 @@ export function useMotion() {
     } catch {
       // Use the device preference when storage is unavailable.
     }
+
     motion.value = saved === null ? !matches : saved === "true";
   }
 
   function toggleMotion() {
     motion.value = !motion.value;
+
     try {
       localStorage.setItem(storageKey, String(motion.value));
     } catch {
@@ -40,6 +42,7 @@ export function useMotion() {
     ready.value = true;
     media.addEventListener("change", applyPreference);
   });
+
   onBeforeUnmount(() => media?.removeEventListener("change", applyPreference));
 
   return { motion, ready, toggleMotion };

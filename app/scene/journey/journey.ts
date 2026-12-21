@@ -11,10 +11,12 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   const scene = createChoreography(root);
   const { stage, canvas } = scene;
   const header = document.querySelector("header");
+
   let width = 0,
     height = 0,
     distance = 1,
     paperStart = 0;
+
   let model: Orbiter | undefined;
   let pose: OrbitPose | undefined;
 
@@ -23,6 +25,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   const touchMotion = matchMedia("(pointer: coarse)").matches ? createVelocityMotion() : null;
   // Use real frame times for scrolling. GSAP's ticker shortens long frames to 33 ms.
   const lenis = matchMedia("(pointer:fine)").matches ? new Lenis({ lerp: 0.13, autoRaf: true, anchors: false }) : null;
+
   let lastStep = -1;
   let lastMode: HeaderTheme | undefined;
   let frame: number | undefined;
@@ -30,26 +33,31 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   function draw() {
     pose = scene.draw(t, width, height, model);
   }
+
   function showOrbiter(orbiter: Orbiter) {
     model = orbiter;
     model.resize(width, height);
     scene.showModel(true);
     draw();
   }
+
   function showStill() {
     model = undefined;
     scene.showModel(false);
     draw();
   }
+
   function update(y: number, resized = false) {
     const progress = Math.min(1, Math.max(0, y / distance)) * 3;
     const step = Math.round(progress);
     const mode = y >= paperStart ? "paper" : progress < 0.195 ? "sun" : "dark";
+
     if (step !== lastStep || mode !== lastMode) {
       report(step, mode);
       lastStep = step;
       lastMode = mode;
     }
+
     if (!resized && progress === t) return;
     t = progress;
 
@@ -60,6 +68,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   function syncPosition(resized = false) {
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
+
     const y = window.scrollY;
     touchMotion?.reset(y);
     update(y, resized);
@@ -71,6 +80,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
       frame = undefined;
       const y = window.scrollY;
       if (!touchMotion) return update(y);
+
       const sceneY = y > 0 && y < distance ? touchMotion.sample(y, now, height) : touchMotion.reset(y);
       update(sceneY);
       if (sceneY !== y) scheduleUpdate();
@@ -82,16 +92,19 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     const resized = width !== w || height !== h;
+
     if (resized) {
       width = w;
       height = h;
       model?.resize(w, h);
     }
+
     const storyHeight = root.offsetHeight;
     distance = Math.max(1, storyHeight - height);
     paperStart = storyHeight - (header?.offsetHeight ?? 80) - 1;
     syncPosition(resized);
   }
+
   const observer = new ResizeObserver(measure);
   observer.observe(stage);
   observer.observe(root);
@@ -99,6 +112,7 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
   measure();
 
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
+
   return {
     pause() {
       // Stop wheel inertia and an in-flight chapter jump before showing the dialog.
@@ -107,11 +121,13 @@ export function startJourney(root: HTMLElement, report: (step: number, mode: Hea
       syncPosition();
       return lastStep === 1 ? pose : undefined;
     },
+
     go(stop: number) {
       const y = (stop / 3) * distance;
       if (lenis) lenis.scrollTo(y, { duration: 1.1 });
       else window.scrollTo({ top: y, behavior: "smooth" });
     },
+
     destroy() {
       disposeOrbiter?.();
       scene.destroy();

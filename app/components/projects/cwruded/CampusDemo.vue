@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { quietOccupancy } from "~/data/patches";
+
   // Illustrative samples at two-hour intervals, from 6 AM to 10 PM.
   const buildings = [
     { name: "Gym", x: 160, y: 155, samples: [18, 71, 46, 62, 35, 75, 92, 64, 19] },
@@ -9,13 +10,16 @@
     { name: "Dining hall", x: 160, y: 265, samples: [3, 83, 33, 92, 30, 26, 88, 35, 6] },
     { name: "Study hall", x: 395, y: 265, samples: [2, 14, 55, 47, 82, 77, 62, 71, 35] },
   ];
+
   const { earn } = useExpedition();
   const hour = ref(18);
   const selected = ref(0);
+
   const time = computed(() => {
     const value = hour.value;
     return (Math.floor(value) % 12 || 12) + (value % 1 ? ":30" : ":00") + (value < 12 ? " AM" : " PM");
   });
+
   const blocks = computed(() =>
     buildings.map((b) => {
       const t = (hour.value - 6) / 2,
@@ -25,13 +29,16 @@
       return { ...b, count, color, height: 14 + count * 0.65 };
     }),
   );
+
   // Paint the map back to front, preserving each building’s original number and control index.
   const mapBlocks = computed(() => [...blocks.value.entries()].sort(([, a], [, b]) => a.y - b.y));
   const current = computed(() => blocks.value[selected.value]!);
+
   watch(current, (building) => {
     if (building.count < quietOccupancy) earn("campus");
   });
 </script>
+
 <template>
   <div
     class="campus"
@@ -43,6 +50,7 @@
         >{{ current.name }} <span :style="{ color: current.color }">{{ current.count }}% full</span></strong
       ><small>Simulated data</small>
     </div>
+
     <svg
       viewBox="0 0 555 330"
       class="campus-map"
@@ -56,6 +64,7 @@
         fill="#f8ecd0"
         d="M22 159 278 32l255 127-255 128Z"
       />
+
       <g
         v-for="[i, b] in mapBlocks"
         :key="b.name"
@@ -79,6 +88,7 @@
           opacity=".6"
           transform="translate(19 2)"
         />
+
         <g :fill="b.color">
           <path :d="'M-50 0v-' + b.height + 'l50 23v' + b.height + 'Z'" />
           <path :d="'M50 0v-' + b.height + 'l-50 23v' + b.height + 'Z'" />
@@ -87,6 +97,7 @@
             fill="#091d36"
             opacity=".35"
           />
+
           <g :transform="'translate(0 -' + b.height + ')'">
             <path
               d="M-50 0 0-23 50 0 0 23Z"
@@ -100,6 +111,7 @@
               stroke-width="5"
               opacity=".65"
             />
+
             <text
               y="6"
               text-anchor="middle"
@@ -112,6 +124,7 @@
           </g>
         </g>
       </g>
+
       <g fill="#397268">
         <path
           v-for="spot in ['63 170', '88 183', '466 178', '480 165', '252 256', '298 254', '279 270']"
@@ -121,6 +134,7 @@
         />
       </g>
     </svg>
+
     <div
       class="buildings"
       role="group"
@@ -135,11 +149,13 @@
         <span>{{ i + 1 }}</span>{{ b.name }}
       </button>
     </div>
+
     <label
       class="display-row"
       for="campus-hour"
       ><span>Time of day</span><strong>{{ time }}</strong></label
     >
+
     <input
       id="campus-hour"
       v-model.number="hour"
@@ -149,6 +165,7 @@
       step=".5"
       :aria-valuetext="time"
     />
+
     <div class="quick">
       <button
         v-for="(h, i) in [6, 12, 18, 22]"
@@ -160,10 +177,12 @@
     </div>
   </div>
 </template>
+
 <style scoped>
   .campus {
     width: min(100%, 590px);
   }
+
   .display-row,
   .quick {
     display: flex;
@@ -172,46 +191,56 @@
     justify-content: space-between;
     gap: 5px;
   }
+
   strong {
     font-size: clamp(18px, 1.55vw, 26px);
     letter-spacing: -0.03em;
   }
+
   small,
   .quick,
   button span {
     font: 500 12px var(--mono);
     color: #bdd7cd;
   }
+
   .campus-map {
     width: 100%;
     filter: drop-shadow(0 14px 18px #02101277);
   }
+
   .building {
     cursor: pointer;
   }
+
   .building:hover {
     filter: brightness(1.12);
   }
+
   .buildings {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin-bottom: 22px;
   }
+
   .buildings button {
     font-size: clamp(13px, 1vw, 17px);
     border-radius: 7px;
     border: 1px solid #acdacf66;
     min-height: 44px;
   }
+
   .buildings button span {
     margin-right: 0.4em;
     color: inherit;
   }
+
   .buildings button[aria-pressed="true"] {
     background: var(--cream);
     color: var(--pine);
   }
+
   input {
     width: 100%;
     height: 36px;
@@ -220,13 +249,16 @@
     margin: 0;
     display: block;
   }
+
   .quick button {
     min-width: 44px;
     min-height: 44px;
   }
+
   .quick button:hover {
     text-decoration: underline;
   }
+
   @media (max-width: 490px), (min-width: 801px) and (max-width: 990px) {
     .buildings {
       grid-template-columns: 1fr 1fr;

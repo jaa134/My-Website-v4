@@ -12,18 +12,24 @@ export function mountOrbiter(canvas: HTMLCanvasElement, ready: (model: Orbiter) 
     model?.dispose();
     model = undefined;
   }
+
   function lost() {
     if (disposed) return;
+
     dispose();
     fallback();
   }
+
   async function load() {
     if (!window.WebGL2RenderingContext) return;
+
     try {
       const { createOrbiter } = await import("./orbiter");
       if (disposed) return;
+
       const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
       if (!context) return;
+
       model = createOrbiter(canvas, context);
       canvas.addEventListener("webglcontextlost", lost);
       ready(model);

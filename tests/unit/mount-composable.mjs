@@ -4,18 +4,22 @@ import { createRenderer } from "vue";
 export function mountComposable(t, setup) {
   const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {} });
   let result;
+
   const app = renderer.createApp({
     setup() {
       result = setup();
       return () => null;
     },
   });
+
   app.mount({});
   let active = true;
+
   function close() {
     if (active) app.unmount();
     active = false;
   }
+
   t.after(close);
   return { result, close };
 }

@@ -17,6 +17,7 @@
       <span>Net power</span>
       <strong>{{ net > 0 ? "+" : "−" }}{{ Math.abs(net) }} W</strong>
     </div>
+
     <svg
       viewBox="0 0 280 88"
       preserveAspectRatio="none"
@@ -42,6 +43,7 @@
           />
         </linearGradient>
       </defs>
+
       <path
         d="M0 0H280M0 44H280M0 88H280M0 0V88M56 0V88M112 0V88M168 0V88M224 0V88M280 0V88"
         stroke="#b0d9ff"
@@ -53,6 +55,7 @@
         stroke-dasharray="3 4"
         opacity=".6"
       />
+
       <polygon
         :points="'0,88 ' + plot + ' 280,88'"
         fill="url(#net-fill)"
@@ -67,6 +70,7 @@
       />
     </svg>
   </div>
+
   <dl>
     <div>
       <dt>Battery</dt>
@@ -95,15 +99,18 @@
     justify-content: space-between;
     gap: 0.5em;
   }
+
   .power-line strong {
     font: var(--power-font);
     color: var(--value);
     white-space: nowrap;
   }
+
   dd {
     font: var(--reading-font);
     white-space: nowrap;
   }
+
   .plot {
     width: 100%;
     height: clamp(56px, 9vh, 108px);
@@ -111,36 +118,45 @@
     margin: 1em 0 0.6em;
     overflow: visible;
   }
+
   dl div {
     padding: 0.58em 0;
     border-bottom: 1px solid var(--line);
   }
+
   dl div:last-child {
     border: none;
     padding-bottom: 0;
   }
+
   dt {
     color: var(--dim);
   }
+
   @media (max-width: 900px), (max-height: 560px) {
     .power {
       min-width: 0;
     }
+
     dl div {
       padding: 0.34em 0;
     }
+
     dl div:first-child {
       padding-top: 0;
     }
+
     .plot {
       height: 70px;
       margin: 0.85em 0 0;
     }
   }
+
   @media (max-width: 620px) and (height > 560px) {
     .plot {
       height: 46px;
     }
+
     dl {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -150,38 +166,45 @@
       margin-top: 10px;
       padding-top: 10px;
     }
+
     dl div {
       padding: 0;
       border: 0;
       font-size: 13px;
     }
   }
+
   @media (max-width: 374px) {
     dl {
       column-gap: 10px;
     }
+
     dl div {
       display: block;
       font-size: 12px;
     }
   }
+
   @media (max-height: 680px) and (max-width: 900px), (max-height: 560px) {
     .plot {
       height: 34px;
       margin-top: 6px;
     }
   }
+
   @media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
     .power-line {
       flex-wrap: wrap;
       gap: 0 4px;
       font-size: 12px;
     }
+
     dl {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px 8px;
     }
+
     dl div {
       display: block;
       border: 0;

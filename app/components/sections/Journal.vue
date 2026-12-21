@@ -1,33 +1,43 @@
 <script setup lang="ts">
   import { milestones, notes, type PhotoId } from "~/data/journal";
   import { profile } from "~/data/profile";
+
   const { earn, viewPhotos } = useExpedition();
   const dancing = ref(false);
+
   function rodeo() {
     dancing.value = !dancing.value;
     earn("rodeo");
   }
+
   const photo = ref<PhotoId>(notes[0].img);
   const current = computed(() => notes.findIndex((note) => note.img === photo.value));
   const entry = computed(() => notes[current.value] ?? notes[0]);
+
   // Count the opening photo when the visitor begins browsing the album.
   watch(photo, (next, previous) => viewPhotos(previous, next));
+
   let startX = 0,
     startY = 0;
+
   function move(n: number) {
     photo.value = notes[(current.value + n + notes.length) % notes.length]?.img ?? notes[0].img;
   }
+
   function touch(e: TouchEvent) {
     startX = e.touches[0]?.clientX ?? 0;
     startY = e.touches[0]?.clientY ?? 0;
   }
+
   function swipe(e: TouchEvent) {
     const end = e.changedTouches[0];
     if (!end) return;
+
     const dx = end.clientX - startX;
     if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(end.clientY - startY) * 1.5) move(dx > 0 ? -1 : 1);
   }
 </script>
+
 <template>
   <section
     id="about"
@@ -39,6 +49,7 @@
       <div class="bio">
         <p class="eyebrow">About me</p>
         <h2 id="about-title">Field notes<span>.</span></h2>
+
         <div class="portrait">
           <img
             src="/photos/jacob.webp"
@@ -47,10 +58,12 @@
           />
           <h3>Hey, I’m Jacob.</h3>
         </div>
+
         <p>
           {{ profile.bio }} When I close the laptop, you’ll usually find me on a wall, in a pool, or somewhere with a
           long way back down.
         </p>
+
         <p>
           I’ve also won a nationally televised
           <button
@@ -61,6 +74,7 @@
             dance-off at a rodeo</button
           >. That one didn’t make the résumé.
         </p>
+
         <div
           v-if="dancing"
           class="dance"
@@ -81,6 +95,7 @@
                 d="M17 22Q56 37 105 21Q99 42 61 38Q27 40 17 22Z"
               />
             </g>
+
             <path
               class="boot"
               d="M38 42h20l-2 13 3 13H49v-3l-6 3H24q-2-6 7-7l10-5Z"
@@ -98,6 +113,7 @@
           <strong>Still got it.</strong>
         </div>
       </div>
+
       <div
         class="album"
         role="region"
@@ -119,6 +135,7 @@
             <span>{{ entry.loc }}</span><span>0{{ current + 1 }} / 0{{ notes.length }}</span>
           </figcaption>
         </figure>
+
         <div class="leaf">
           <p
             aria-live="polite"
@@ -126,6 +143,7 @@
           >
             <span class="sr">{{ entry.loc }}. </span>{{ entry.text }}
           </p>
+
           <div class="arrows">
             <button
               aria-label="Previous photo"
@@ -142,6 +160,7 @@
         </div>
       </div>
     </div>
+
     <div
       class="wrap feats"
       role="group"
@@ -162,15 +181,18 @@
     </div>
   </section>
 </template>
+
 <style scoped>
   .rodeo {
     text-decoration: underline dotted #c14f24;
     text-underline-offset: 0.18em;
   }
+
   .rodeo:hover,
   .rodeo[aria-expanded="true"] {
     color: #a93e19;
   }
+
   .dance {
     display: flex;
     align-items: center;
@@ -178,40 +200,49 @@
     margin-top: 15px;
     font-size: 19px;
   }
+
   .dance svg {
     width: 125px;
     overflow: visible;
   }
+
   .boot,
   .hat {
     transform-box: fill-box;
     transform-origin: center;
     animation: two-step 0.76s ease-in-out infinite;
   }
+
   .hat {
     animation: tilt 0.76s alternate infinite;
   }
+
   .right {
     animation-delay: -0.38s;
   }
+
   @keyframes two-step {
     0%,
     51%,
     100% {
       transform: translateY(0);
     }
+
     26% {
       transform: translateY(-9px) rotate(14deg);
     }
   }
+
   @keyframes tilt {
     from {
       transform: translate(-4px, -4px) rotate(-7deg);
     }
+
     to {
       transform: translate(5px, 0) rotate(7deg);
     }
   }
+
   .feats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -220,6 +251,7 @@
     border-top: 1px solid #0a395942;
     padding-top: clamp(28px, 3vw, 55px);
   }
+
   .feats button {
     display: flex;
     text-align: left;
@@ -228,6 +260,7 @@
     font-size: clamp(13px, 1.02vw, 18px);
     line-height: 1.36;
   }
+
   .feats svg {
     width: clamp(51px, 5vw, 84px);
     flex-shrink: 0;
@@ -235,31 +268,37 @@
     transition: rotate 0.25s;
     border-radius: 50%;
   }
+
   .feats b {
     display: block;
     letter-spacing: -0.03em;
     font-size: clamp(18px, 1.6vw, 27px);
   }
+
   .feats button:nth-child(2n) svg {
     rotate: 7deg;
   }
+
   .feats button:hover svg,
   .feats button[aria-pressed="true"] svg {
     rotate: 0deg;
     color: #fff3d8;
     background: #b64822;
   }
+
   @media (max-width: 950px) {
     .feats {
       grid-template-columns: 1fr 1fr;
       gap: 26px 14px;
     }
   }
+
   @media (max-width: 490px) {
     .feats button {
       flex-direction: column;
       text-align: center;
     }
+
     .feats b {
       font-size: 17px;
     }
@@ -271,6 +310,7 @@
     background: #f7efdb;
     color: #143f68;
   }
+
   .journal:before {
     content: "";
     position: absolute;
@@ -280,12 +320,14 @@
     opacity: 0.075;
     z-index: -1;
   }
+
   .diary {
     display: grid;
     grid-template-columns: 40% 45%;
     justify-content: space-between;
     align-items: center;
   }
+
   .bio h2 {
     font:
       italic 500 clamp(56px, 7.8vw, 138px)/0.9 Georgia,
@@ -296,6 +338,7 @@
     white-space: nowrap;
     margin-left: -0.05em;
   }
+
   .bio h2:after {
     content: "";
     position: absolute;
@@ -307,12 +350,14 @@
     transform: rotate(-3deg);
     border-radius: 65%;
   }
+
   .portrait {
     display: flex;
     align-items: center;
     gap: 1.25em;
     margin: clamp(40px, 5vw, 70px) 0 1.25em;
   }
+
   .portrait img {
     width: clamp(65px, 6vw, 108px);
     aspect-ratio: 1;
@@ -320,14 +365,17 @@
     object-position: 64% 45%;
     border-radius: 50%;
   }
+
   .bio > p:not(.eyebrow) {
     font-size: clamp(17px, 1.55vw, 26px);
     letter-spacing: -0.02em;
     line-height: 1.5;
   }
+
   .bio > p + p {
     margin-top: 1em;
   }
+
   figure {
     position: relative;
     isolation: isolate;
@@ -339,6 +387,7 @@
     transform: rotate(3.5deg);
     touch-action: pan-y;
   }
+
   figure:before {
     content: "";
     position: absolute;
@@ -351,18 +400,21 @@
     background: repeating-linear-gradient(87deg, #e5c89788 0px, #e5c89788 2px, #f1dfb84f 3px), #e8d8af;
     z-index: 1;
   }
+
   figure img {
     width: 100%;
     aspect-ratio: 1.4;
     object-fit: cover;
     animation: develop 0.38s ease-out;
   }
+
   @keyframes develop {
     from {
       opacity: 0.6;
       filter: sepia(0.6);
     }
   }
+
   figcaption {
     display: flex;
     justify-content: space-between;
@@ -370,6 +422,7 @@
     padding: 4% 2%;
     font: 600 clamp(11px, 1vw, 16px) var(--mono);
   }
+
   .leaf {
     display: flex;
     align-items: flex-start;
@@ -379,10 +432,12 @@
     font-size: clamp(15px, 1.23vw, 20px);
     min-height: 8em;
   }
+
   .arrows {
     display: flex;
     gap: 0.45em;
   }
+
   .arrows button {
     min-height: 46px;
     width: 46px;
@@ -390,10 +445,12 @@
     border: 1px solid;
     font-size: 21px;
   }
+
   .arrows button:hover {
     background: #143f68;
     color: white;
   }
+
   .sr {
     position: absolute;
     clip-path: inset(50%);
@@ -401,31 +458,38 @@
     height: 1px;
     overflow: hidden;
   }
+
   @media (max-width: 880px) {
     .diary {
       grid-template-columns: 100%;
       gap: 4em;
     }
+
     .album {
       width: 95%;
       max-width: 540px;
       margin: auto;
     }
+
     .leaf {
       min-height: auto;
     }
+
     .bio h2 {
       font-size: clamp(52px, 13vw, 105px);
     }
   }
+
   @media (max-width: 540px) {
     .leaf {
       flex-direction: column-reverse;
       gap: 1em;
     }
+
     .arrows {
       align-self: flex-end;
     }
+
     .leaf p {
       min-height: 7.5em;
     }

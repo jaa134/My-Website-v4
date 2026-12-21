@@ -5,11 +5,13 @@ test("milestones, swipe and keyboard navigation count distinct Field Notes photo
   const album = page.getByRole("region", { name: "Adventure photos" });
   const photo = album.getByRole("img");
   await expect(photo).toHaveAttribute("src", "/photos/grandTetons.webp");
+
   const next = album.getByRole("button", { name: "Next photo" });
   await next.click();
   await expect(photo).toHaveAttribute("src", "/photos/capeTown.webp");
   await next.press("ArrowRight");
   await expect(photo).toHaveAttribute("src", "/photos/swimming.webp");
+
   if (hasTouch) {
     const figure = album.locator("figure");
     await figure.dispatchEvent("touchstart", { touches: [{ identifier: 0, clientX: 190, clientY: 120 }] });
@@ -18,6 +20,7 @@ test("milestones, swipe and keyboard navigation count distinct Field Notes photo
     await next.press("ArrowRight");
   }
   await expect(photo).toHaveAttribute("src", "/photos/elPotreroChico.webp");
+
   for (const [name, id] of [
     ["17:50", "running"],
     ["600,000+ ft", "skiing"],
@@ -28,5 +31,6 @@ test("milestones, swipe and keyboard navigation count distinct Field Notes photo
     await milestone.click();
     await expect(photo).toHaveAttribute("src", "/photos/" + id + ".webp");
   }
+
   await expectPatch(page, "Shutterbug");
 });

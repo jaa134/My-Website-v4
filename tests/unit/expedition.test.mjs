@@ -11,11 +11,13 @@ test("saved collections discard duplicate and retired IDs without dropping valid
     stamps: ["rome", "rome", {}, "unknown", "chobe"],
     photos: ["skiing", "running", "skiing", 1, "old"],
   });
+
   assert.deepEqual(progress, {
     earned: ["flight", "goat"],
     stamps: ["rome", "chobe"],
     photos: ["skiing", "running"],
   });
+
   assert.deepEqual(restoreProgress(JSON.parse(JSON.stringify(progress))), progress);
 });
 
@@ -25,11 +27,13 @@ test("older saves and malformed fields cannot erase unrelated progress", () => {
     stamps: ["rome"],
     photos: [],
   });
+
   assert.deepEqual(restoreProgress({ earned: 7, stamps: ["rome"], photos: "running" }), {
     earned: [],
     stamps: ["rome"],
     photos: [],
   });
+
   assert.deepEqual(restoreProgress(null), { earned: [], stamps: [], photos: [] });
 });
 
@@ -39,6 +43,7 @@ test("project and passport links have unique URL slugs and stable IDs are unambi
     assert.ok(ids.every(Boolean));
     assert.equal(new Set(ids).size, entries.length);
   }
+
   for (const entries of [projects, trips]) {
     const slugs = entries.map(({ slug }) => slug);
     for (const slug of slugs) assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);

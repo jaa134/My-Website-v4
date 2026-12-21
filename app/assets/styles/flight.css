@@ -1,13 +1,16 @@
 .story {
   background: #f9e4b3;
 }
+
 .story.enabled {
   height: 555vh;
   height: 555svh;
 }
+
 .story:not(.enabled) :is(.craft, .earth, .blue-hour, .cliff, .specks, .spark) {
   display: none;
 }
+
 .flight {
   position: sticky;
   top: 0;
@@ -21,6 +24,7 @@
   --landscape-height: min(63%, calc(100% - 180px));
   color: #fff5df;
 }
+
 .scenery,
 .horizon,
 .ground,
@@ -36,34 +40,41 @@
   position: absolute;
   inset: 0;
 }
+
 .scenery {
   z-index: -1;
   overflow: hidden;
   background: radial-gradient(ellipse at 64% 45%, #152f50, #030c1a 77%);
 }
+
 .horizon,
 .sunrise {
   background-color: #f9e4b3;
 }
+
 .sunrise {
   background-image: url("/art/day.webp");
 }
+
 .blue-hour {
   background-color: #0a1d38;
   background-image: url("/art/night.webp");
   opacity: 0;
 }
+
 .sunrise,
 .blue-hour {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: 71% bottom;
 }
+
 .specks {
   background: url("/art/stars.png") repeat;
   top: -40%;
   opacity: 0;
 }
+
 .twinkles {
   position: absolute;
   inset: 0;
@@ -71,9 +82,11 @@
   opacity: 0;
   transition: opacity 0.8s ease;
 }
+
 .twinkles.lit {
   opacity: 1;
 }
+
 .twinkles i {
   position: absolute;
   width: 2px;
@@ -85,24 +98,30 @@
     0 0 9px 2px #9bceff55;
   animation: starlight ease-in-out infinite paused;
 }
+
 .twinkles.lit i {
   animation-play-state: running;
 }
+
 @keyframes starlight {
   0%,
   100% {
     opacity: 0.18;
   }
+
   36% {
     opacity: 0.96;
   }
+
   68% {
     opacity: 0.32;
   }
+
   80% {
     opacity: 0.52;
   }
 }
+
 .earth {
   background: url("/art/earth.webp") center/contain no-repeat;
   position: absolute;
@@ -113,6 +132,7 @@
   opacity: 0;
   transform-origin: 50% 10%;
 }
+
 .spark {
   position: absolute;
   top: 0;
@@ -124,6 +144,7 @@
   box-shadow: 0 0 16px 5px #ffdc94;
   opacity: 0;
 }
+
 .spark:before {
   content: "";
   position: absolute;
@@ -133,27 +154,33 @@
   height: 1.5px;
   background: linear-gradient(90deg, transparent, #fff7cb);
 }
+
 .craft {
   opacity: 0;
 }
+
 .craft canvas {
   width: 100%;
   height: 100%;
 }
+
 .still {
   width: 784px;
   max-width: none;
   transform-origin: 0 0;
 }
+
 .craft:after {
   content: "";
   background: linear-gradient(90deg, transparent 39%, #020812ed 66%);
   opacity: var(--shade, 0);
 }
+
 .cliff {
   opacity: 0;
   background: #082f35;
 }
+
 .cliff::before {
   content: "";
   position: absolute;
@@ -164,6 +191,7 @@
     url("/art/ascent.svg") 32% top / auto 100% no-repeat,
     url("/art/valley.svg") 10% top / auto 100% no-repeat;
 }
+
 .cliff::after {
   content: "";
   position: absolute;
@@ -171,15 +199,18 @@
   height: var(--edge);
   background: linear-gradient(#071e2aa6, transparent);
 }
+
 .scenery:after {
   content: "";
   background: linear-gradient(transparent 79%, #041723bd);
 }
+
 .texture {
   background: url("/art/grain.png");
   opacity: 0.08;
   mix-blend-mode: multiply;
 }
+
 .caption {
   position: absolute;
   left: 7.45vw;
@@ -193,6 +224,7 @@
   opacity: 0;
   pointer-events: none;
 }
+
 .caption.intro {
   visibility: visible;
   opacity: 1;
@@ -200,6 +232,7 @@
   bottom: 13%;
   width: 42%;
 }
+
 .intro .link {
   display: inline-block;
   pointer-events: auto;
@@ -209,6 +242,7 @@
   text-decoration-color: var(--orange);
   text-decoration-thickness: 2px;
 }
+
 .intro .link span {
   display: inline-block;
   margin-left: 0.2em;
@@ -216,30 +250,37 @@
   line-height: 1;
   transition: transform 0.2s;
 }
+
 @media (hover: hover) {
   .intro .link:hover span {
     transform: translate(2px, -2px);
   }
 }
+
 .caption.off-duty {
   left: 59%;
 }
+
 .caption.migration {
   left: 58%;
   width: 36%;
 }
+
 .caption h1,
 .caption h2 {
   font-size: min(11.4vw, 18.4vh);
   line-height: 0.832;
   margin: 0.115em 0 0.171em -0.024em;
 }
+
 .caption h2 {
   font-size: min(9.45vw, 15.6vh);
 }
+
 .migration h2 {
   font-size: min(13.5vw, 21vh);
 }
+
 .lede {
   font:
     500 clamp(16px, min(1.83vw, 3.6vh), 36px)/1.35 DM,
@@ -249,9 +290,11 @@
   max-width: 18.5em;
   text-wrap: pretty;
 }
+
 .off-duty .lede {
   max-width: 16em;
 }
+
 .flight-controls {
   position: absolute;
   left: var(--gutter);
@@ -261,11 +304,13 @@
   align-items: center;
   justify-content: space-between;
 }
+
 .flight-controls button {
   min-width: 44px;
   min-height: 44px;
   text-shadow: 0 1px 5px #071419;
 }
+
 .next {
   display: flex;
   align-items: center;
@@ -273,6 +318,7 @@
   font-size: clamp(14px, 1.2vw, 22px);
   font-weight: 500;
 }
+
 .next span {
   display: grid;
   place-items: center;
@@ -282,9 +328,11 @@
   border: 1px solid #ffefc886;
   font-size: 1.25em;
 }
+
 .steps {
   display: flex;
 }
+
 .steps button {
   display: flex;
   align-items: center;
@@ -292,6 +340,7 @@
   font: 500 clamp(13px, 1.08vw, 20px)/1 var(--mono);
   position: relative;
 }
+
 .steps button:after {
   content: "";
   position: absolute;
@@ -302,26 +351,31 @@
   transform: scaleX(0);
   transition: transform 0.18s;
 }
+
 .steps button[aria-current]:after,
 .steps button:hover:after {
   transform: scaleX(1);
 }
+
 .track,
 .track i {
   position: absolute;
   inset: auto 0 0;
   height: 3px;
 }
+
 .track i {
   transform-origin: 0 50%;
   transform: scaleX(0);
   background: var(--orange);
 }
+
 @container flight (max-aspect-ratio: 105/100) {
   .sunrise,
   .blue-hour {
     background-size: max(100%, 100svh) var(--landscape-height);
   }
+
   .caption,
   .caption.intro,
   .caption.migration {
@@ -330,25 +384,30 @@
     left: var(--gutter);
     width: 88%;
   }
+
   .caption h1,
   .caption h2 {
     font-size: min(15.15vw, 11svh);
     margin: 0.18em 0 0.21em -0.025em;
     line-height: 0.91;
   }
+
   .caption h1 br,
   .caption h2 br {
     display: none;
   }
+
   .migration h2 {
     font-size: min(21vw, 12svh);
     margin: 0.13em 0;
   }
+
   .caption .lede {
     font-size: clamp(15px, min(4.25vw, 2.62svh), 25px);
     line-height: 1.32;
     max-width: 23em;
   }
+
   .cliff::before {
     /* Keep the high hand below the navigation and the lowest foothold above the caption. */
     top: max(0px, calc(var(--edge) - 7svh));
@@ -358,88 +417,110 @@
       10% top;
     mask-image: linear-gradient(transparent, black 11%, black 84%, transparent);
   }
+
   .caption.off-duty {
     top: auto;
     bottom: max(12svh, calc(78px + env(safe-area-inset-bottom)));
     margin-bottom: var(--toolbar-space, 0px);
     left: var(--gutter);
   }
+
   .craft:after {
     background: linear-gradient(#030918 16%, #020812d9 33%, transparent 53%);
   }
+
   .flight-controls {
     bottom: max(2.35svh, env(safe-area-inset-bottom));
   }
 }
+
 @container flight (max-height: 460px) and (max-aspect-ratio: 105/100) {
   .caption.off-duty {
     bottom: max(62px, calc(52px + env(safe-area-inset-bottom)));
   }
+
   .off-duty h2 {
     font-size: min(14vw, 9svh);
   }
+
   .off-duty .lede {
     font-size: 14px;
   }
 }
+
 @media (max-width: 460px) {
   .flight-controls {
     left: 4vw;
     right: 3vw;
   }
+
   .next {
     font-size: 13px;
     gap: 0.5em;
   }
+
   .flight-controls .next span {
     font-size: 15px;
   }
+
   .steps button {
     min-width: 39px;
   }
 }
+
 @media (max-width: 360px) {
   .steps button {
     min-width: 33px;
   }
+
   .next {
     font-size: 12px;
   }
 }
+
 @container flight (max-height: 540px) and (aspect-ratio > 105/100) {
   /* Center the later chapters between the header and controls, even with the toolbar open. */
   .caption:not(.intro) {
     top: var(--edge);
     bottom: calc(56px + var(--toolbar-space, 0px));
   }
+
   .caption h2 {
     font-size: min(11vw, 15svh);
   }
+
   .caption .lede {
     font-size: clamp(13px, 3.6svh, 17px);
   }
+
   .caption .eyebrow {
     font-size: 10px;
     letter-spacing: 0.04em;
   }
+
   .flight-controls {
     bottom: max(2svh, env(safe-area-inset-bottom));
   }
+
   .next span {
     font-size: 14px;
   }
 }
+
 @container flight (max-height: 280px) and (aspect-ratio > 105/100) {
   .caption .eyebrow {
     display: none;
   }
+
   .caption h2 {
     margin-block: 0.06em;
   }
+
   .caption .lede {
     max-width: 23em;
   }
 }
+
 /* Keep the shortcut clear of the header and treeline in short, wide windows. */
 @container flight ((max-height: 540px) and (aspect-ratio > 105/100)) or ((max-height: 760px) and (aspect-ratio >= 2/1)) {
   .caption.intro {
@@ -447,21 +528,26 @@
     bottom: auto;
     width: max(42%, 182px);
   }
+
   .intro h1 {
     font-size: min(7.5vw, 15svh);
     margin: 0.18em 0 0.21em -0.025em;
     line-height: 0.91;
   }
+
   .intro h1 br {
     display: none;
   }
+
   .caption.intro .lede {
     font-size: clamp(12px, min(2.77vw, 3.6svh), 17px);
   }
+
   .caption.intro .eyebrow {
     font-size: clamp(9px, 2vw, 10px);
   }
 }
+
 .landscape {
   position: absolute;
   left: 71%;
@@ -470,21 +556,26 @@
   height: 100%;
   translate: -71% 0;
 }
+
 @media (aspect-ratio > 16/9) {
   .caption.intro {
     left: max(7.45%, 50% - 77cqh);
   }
+
   .sunrise {
     background-image: url("/art/day-wide.webp");
   }
+
   .blue-hour {
     background-image: url("/art/night-wide.webp");
   }
+
   .sunrise,
   .blue-hour {
     background-size: cover;
     background-position: 71% center;
   }
+
   /* The 5:1 panorama extends the original 5:3 scene around its 71% summit anchor. */
   .ground > .landscape,
   .slope > .landscape {
@@ -495,9 +586,11 @@
     translate: -71% 50%;
   }
 }
+
 .ground {
   transform: var(--lift, none);
 }
+
 /* Keep the sticky stage and WebGL buffer independent of the browser toolbar. */
 @media (pointer: coarse) {
   .story.enabled .flight {
@@ -505,10 +598,12 @@
     --toolbar-space: calc(100lvh - 100svh);
     --landscape-height: min(63svh, 100svh - 180px);
   }
+
   /* Frame the opening artwork and goat together above the expanded toolbar. */
   .story.enabled :is(.ground, .slope) {
     height: 100svh;
   }
+
   .story.enabled .ground::after {
     content: "";
     position: absolute;
@@ -516,46 +611,56 @@
     height: calc(1.5 * var(--toolbar-space));
     background: linear-gradient(transparent, #082f35 33%);
   }
+
   /* Reserve the toolbar gap even when the browser hides it. */
   .story.enabled :is(.flight-controls, .track) {
     margin-bottom: var(--toolbar-space);
   }
 }
+
 @container flight (max-aspect-ratio: 105/100) {
   .landscape {
     width: max(100%, 100svh);
     height: var(--landscape-height);
   }
 }
+
 @container flight (max-height: 640px) {
   .caption.on-shift {
     width: 46%;
   }
+
   .caption.on-shift br {
     display: none;
   }
 }
+
 @container flight (max-aspect-ratio: 105/100) and (min-height: 641px) {
   .on-shift h2 {
     font-size: min(15.15vw, 9.2svh);
   }
+
   .on-shift .lede {
     font-size: clamp(15px, min(4.25vw, 2.4svh), 25px);
   }
 }
+
 @container flight (max-aspect-ratio: 105/100) and (max-height: 640px) {
   .caption.on-shift {
     top: calc(var(--edge) + 3px);
     width: 90%;
   }
+
   .on-shift h2 {
     font-size: min(13vw, 8.3svh);
     margin: 0.12em 0;
   }
+
   .on-shift .lede {
     font-size: 14px;
   }
 }
+
 @container flight (max-height: 460px) {
   .caption.on-shift .eyebrow {
     display: none;

@@ -7,9 +7,11 @@
   transform: translateY(-150%);
   background: var(--paper);
 }
+
 .skip:focus {
   transform: none;
 }
+
 .site-header {
   position: fixed;
   top: 0;
@@ -27,25 +29,30 @@
     background-color 0.25s,
     color 0.22s;
 }
+
 .site-header.dark {
   color: var(--cream);
   background: linear-gradient(#03121a99, transparent);
 }
+
 .site-header.paper,
 .site-header.open {
   background: var(--paper);
   color: var(--pine);
   box-shadow: 0 1px #091e221c;
 }
+
 .site-header .brand {
   margin-right: auto;
   width: clamp(56px, 5vw, 95px);
   flex-shrink: 0;
 }
+
 .site-header nav {
   display: flex;
   gap: clamp(18px, 3vw, 54px);
 }
+
 .cv {
   order: 2;
   border: 1.2px solid;
@@ -53,10 +60,12 @@
   padding: 0 1.28em;
   gap: 0.7em;
 }
+
 .menu-button,
 .backdrop {
   display: none;
 }
+
 .patch-button {
   order: 1;
   display: flex;
@@ -67,22 +76,28 @@
   gap: 6px;
   font: 600 13px var(--mono);
 }
+
 .patch-button:hover svg {
   color: var(--orange);
 }
+
 @media (max-width: 910px) {
   .site-header {
     gap: clamp(8px, 3vw, 17px);
   }
+
   .site-header .brand {
     width: clamp(44px, 12vw, 49px);
   }
+
   .patch-button span {
     display: none;
   }
+
   .site-header nav {
     display: none;
   }
+
   .menu-button {
     display: inline-flex;
     order: 3;
@@ -90,11 +105,13 @@
     justify-content: center;
     gap: 7px;
   }
+
   .cv {
     padding: 0 1em;
     gap: 0.6em;
     white-space: nowrap;
   }
+
   .open nav {
     display: flex;
     position: absolute;
@@ -106,6 +123,7 @@
     max-height: calc(100dvh - var(--edge));
     overflow: auto;
   }
+
   .open nav a {
     padding-block: 0.5em;
     font:
@@ -114,6 +132,7 @@
     text-transform: uppercase;
     border-top: 1px solid #18333344;
   }
+
   .backdrop {
     display: block;
     position: fixed;
@@ -122,19 +141,23 @@
     background: #04171abb;
   }
 }
+
 @media (max-height: 520px) and (pointer: fine) {
   .site-header .brand {
     width: 46px;
   }
 }
+
 @media (max-width: 360px) {
   .menu-button span {
     display: none;
   }
+
   .cv {
     padding: 0 0.8em;
   }
 }
+
 @media (max-width: 309px) {
   .cv span {
     display: none;

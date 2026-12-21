@@ -1,6 +1,7 @@
 <script setup lang="ts">
   defineProps<{ silenced: boolean }>();
 </script>
+
 <template>
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -27,6 +28,7 @@
           stop-color="#631908"
         />
       </linearGradient>
+
       <linearGradient
         id="case-top"
         x2=".3"
@@ -42,6 +44,7 @@
           stop-color="#ffba68"
         />
       </linearGradient>
+
       <linearGradient
         id="case-front"
         x2="1"
@@ -57,6 +60,7 @@
           stop-color="#eb4009"
         />
       </linearGradient>
+
       <linearGradient
         id="case-rim"
         x2=".2"
@@ -72,6 +76,7 @@
           stop-color="#14151b"
         />
       </linearGradient>
+
       <linearGradient
         id="case-glass"
         x2=".9"
@@ -87,6 +92,7 @@
           stop-color="#171d23"
         />
       </linearGradient>
+
       <linearGradient
         id="case-key"
         x2=".2"
@@ -102,6 +108,7 @@
           stop-color="#13161c"
         />
       </linearGradient>
+
       <pattern
         id="case-lines"
         width="2"
@@ -115,6 +122,7 @@
           d="M0 2h2"
         />
       </pattern>
+
       <pattern
         id="case-holes"
         width="8"
@@ -134,6 +142,7 @@
           fill="#451905"
         />
       </pattern>
+
       <pattern
         id="case-slats"
         width="11"
@@ -156,6 +165,7 @@
           fill="#4f1706"
         />
       </pattern>
+
       <g id="case-rubber">
         <path
           d="M0 0v18c1 12 52 11 54 0V0Z"
@@ -168,6 +178,7 @@
           stroke-width="2"
         />
       </g>
+
       <g id="case-bolt">
         <circle
           cy="1"
@@ -188,6 +199,7 @@
           d="M-3 0h6M0-3v6"
         />
       </g>
+
       <g id="case-tab">
         <path
           d="M0 5l3 15 47 8 22-13V0Z"
@@ -200,6 +212,7 @@
           stroke-width="1.5"
         />
       </g>
+
       <path
         id="num-0"
         fill-rule="evenodd"
@@ -213,11 +226,13 @@
         id="num-1"
         d="M55 5l3 3v39l-6 5-8-7V16zm-3 49 6 5v38l-8 8-6-5V61z"
       />
+
       <g id="num-8">
         <use href="#num-0" />
         <path d="M9 53l8-7h24l8 7-8 7H17z" />
       </g>
     </defs>
+
     <use
       href="#case-rubber"
       x="80"
@@ -233,6 +248,7 @@
       x="493"
       y="348"
     />
+
     <path
       fill="url(#case-side)"
       d="M32 127q0-19 17-28l91-54q10-6 31-2l367 62q31 6 31 35v182q0 18-16 29l-95 56q-9 5-32 1L72 347q-40-8-40-38Z"
@@ -245,6 +261,7 @@
       fill="#ffa95e"
       d="M58 97l93-53 13-2 62 10-77-6z"
     />
+
     <path
       d="M524 369V161q0-20-23-26L111 64"
       stroke="#792908"
@@ -259,6 +276,7 @@
       opacity=".57"
       fill="none"
     />
+
     <g transform="matrix(1 -.6 0 1 480 187)">
       <rect
         x="4"
@@ -274,6 +292,7 @@
         height="94"
         fill="url(#case-slats)"
       />
+
       <rect
         x="12"
         y="143"
@@ -290,6 +309,7 @@
         rx="4"
         fill="#771c09"
       />
+
       <rect
         x="16"
         y="146"
@@ -306,6 +326,7 @@
         rx="3"
         fill="#291614"
       />
+
       <circle
         cx="29"
         cy="157"
@@ -319,6 +340,7 @@
         fill="#130e0d"
       />
     </g>
+
     <path
       d="M112 89l36-26 145 23-38 31z"
       fill="#d45018"
@@ -333,6 +355,7 @@
       x="183"
       y="76"
     />
+
     <path
       fill="#b23510"
       d="M259 114l49-31 184 30-48 33z"
@@ -341,6 +364,7 @@
       fill="url(#case-key)"
       d="M266 96l179 12 38-15v20l-41 26-176-29z"
     />
+
     <path
       d="M266 96l39-25 178 22-42 26z"
       fill="#41454b"
@@ -352,6 +376,7 @@
       stroke="#23282c"
       stroke-width="1.3"
     />
+
     <g transform="matrix(1 .17 0 1 30 92)">
       <rect
         x="1"
@@ -377,6 +402,7 @@
         stroke="#ffba77"
         stroke-width="2.8"
       />
+
       <rect
         x="22"
         y="23"
@@ -401,6 +427,7 @@
         rx="15"
         fill="url(#case-rim)"
       />
+
       <rect
         x="36"
         y="36"
@@ -416,6 +443,7 @@
         fill="#cee5cb"
         opacity=".052"
       />
+
       <g
         transform="translate(73 55) skewX(-5)"
         fill="#dfff85"
@@ -435,6 +463,7 @@
             x="257"
           />
         </g>
+
         <g :opacity="silenced ? 0 : 1">
           <use href="#num-0" />
           <use
@@ -449,6 +478,7 @@
             href="#num-1"
             x="257"
           />
+
           <rect
             x="151"
             y="29"
@@ -462,6 +492,7 @@
             height="13"
           />
         </g>
+
         <g
           class="done-readout"
           :opacity="silenced ? 1 : 0"
@@ -473,6 +504,7 @@
           <path d="M132 7l7-7h50v14h-43v32h36v14h-36v46h-14zm80 0 7-7h50v14h-43v32h36v14h-36v46h-14z" />
         </g>
       </g>
+
       <rect
         x="36"
         y="36"
@@ -481,6 +513,7 @@
         rx="8"
         fill="url(#case-lines)"
       />
+
       <use
         href="#case-bolt"
         x="17"
@@ -501,6 +534,7 @@
         x="423"
         y="225"
       />
+
       <text
         x="42"
         y="221"
@@ -512,10 +546,12 @@
       >
         PiClock
       </text>
+
       <path
         d="M120 209v12"
         stroke="#531905"
       />
+
       <text
         x="135"
         y="220"
@@ -526,6 +562,7 @@
       >
         JA–01
       </text>
+
       <rect
         x="254"
         y="204"

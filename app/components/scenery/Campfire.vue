@@ -2,13 +2,16 @@
   const camp = ref<SVGSVGElement>();
   const inView = ref(false);
   let observer: IntersectionObserver | undefined;
+
   onMounted(() => {
     if (!camp.value || !window.IntersectionObserver) return;
+
     observer = new IntersectionObserver(([entry]) => {
       inView.value = entry?.isIntersecting ?? false;
     });
     observer.observe(camp.value);
   });
+
   onBeforeUnmount(() => observer?.disconnect());
 
   // Position and period of the brighter stars, in the landscape's viewBox.
@@ -51,6 +54,7 @@
           stop-opacity="0"
         />
       </radialGradient>
+
       <linearGradient
         id="camp-flame"
         x2="0"
@@ -67,6 +71,7 @@
         />
       </linearGradient>
     </defs>
+
     <g fill="#fff5d2">
       <path
         v-for="([x, y, period], i) in stars"
@@ -77,6 +82,7 @@
         d="M0-5 1-1 4 0 1 1 0 5-1 1-4 0-1-1Z"
       />
     </g>
+
     <g class="flyover">
       <path
         stroke="#dce7d6"
@@ -94,6 +100,7 @@
         stroke-width="1.3"
         d="M-27-5V5m7-10V5M20-5V5m7-10V5M-33 0h19m28 0h19"
       />
+
       <path
         fill="#f59745"
         d="M-8-7H8V7H-8z"
@@ -106,6 +113,7 @@
         fill="#8e4328"
         d="M4-3 8-7V7H4Z"
       />
+
       <circle
         class="beacon"
         cy="-14"
@@ -113,11 +121,13 @@
         fill="#fff8c5"
       />
     </g>
+
     <path
       class="ripple"
       fill="#ffedab"
       d="M371 480l38-3 24 3zm9 11 29-4 27 2zm47 11 55-3-19 3zM406 510l30-4 27 3zm-40 11 43-3 13 2z"
     />
+
     <g transform="translate(407 648)">
       <g
         class="firelight"
@@ -134,6 +144,7 @@
           ry="75"
         />
       </g>
+
       <path
         class="flame"
         fill="#fa521e"
@@ -154,6 +165,7 @@
         fill="#fffac2"
         d="M-19-1Q-28-15-19-29L-9-15Q-12-32 1-50L6-19 16-31Q25-14 13-3L-5 4Z"
       />
+
       <ellipse
         v-for="i in 17"
         :key="i"
@@ -170,6 +182,7 @@
           animationDelay: -i * 1.53 + 's',
         }"
       />
+
       <path
         class="flecks"
         fill="#ffe268"
@@ -185,113 +198,143 @@
     pointer-events: none;
     background: url("/art/campsite.svg") center / 100% 100% no-repeat;
   }
+
   .camp.resting * {
     animation-play-state: paused;
   }
+
   .star,
   .beacon {
     animation: gleam 2.4s ease-in-out infinite;
   }
+
   @keyframes gleam {
     0%,
     100% {
       opacity: 0.18;
     }
+
     48% {
       opacity: 1;
     }
+
     70% {
       opacity: 0.45;
     }
+
     84% {
       opacity: 0.64;
     }
   }
+
   .flyover {
     transform: translate(630px, 88px) rotate(-13deg);
     animation: pass 22s linear -4s infinite;
   }
+
   @keyframes pass {
     0% {
       opacity: 0;
       transform: translate(160px, 191px) rotate(-28deg);
     }
+
     8% {
       opacity: 1;
     }
+
     20% {
       transform: translate(341px, 108px) rotate(-21deg);
     }
+
     40% {
       transform: translate(535px, 66px) rotate(-12deg);
     }
+
     60% {
       transform: translate(733px, 71px) rotate(-3deg);
     }
+
     67% {
       opacity: 1;
     }
+
     78%,
     100% {
       opacity: 0;
       transform: translate(897px, 115px) rotate(12deg);
     }
   }
+
   .ripple {
     animation: shimmer 4s ease-in-out infinite alternate;
   }
+
   @keyframes shimmer {
     from {
       opacity: 0.3;
       transform: translateX(-7px);
     }
+
     to {
       opacity: 0.88;
       transform: translateX(9px);
     }
   }
+
   .flame {
     transform-origin: 0 0;
     animation: flicker 1.6s ease-in-out infinite alternate;
   }
+
   .gold {
     animation-duration: 1.07s;
     animation-direction: alternate-reverse;
   }
+
   .inner {
     animation-duration: 0.83s;
   }
+
   .core {
     animation-duration: 0.69s;
     animation-direction: alternate-reverse;
   }
+
   @keyframes flicker {
     0% {
       transform: skewX(-8deg) scale(0.93, 1.04);
     }
+
     17% {
       transform: skewX(2deg) scale(1.01, 0.82);
     }
+
     29% {
       transform: skewX(-4deg) scale(0.88, 1.12);
     }
+
     54% {
       transform: skewX(-10deg) scale(1, 0.91);
     }
+
     69% {
       transform: skewX(-3deg) scale(1.05, 0.99);
     }
+
     82% {
       transform: skewX(1deg) scale(0.97, 0.79);
     }
+
     100% {
       transform: skewX(-6deg) scale(0.88, 1.06);
     }
   }
+
   .firelight {
     opacity: 0.6;
     animation: warmth 1.6s ease-in-out infinite alternate;
   }
+
   @keyframes warmth {
     0%,
     29%,
@@ -299,46 +342,57 @@
     100% {
       opacity: 0.76;
     }
+
     17%,
     54%,
     82% {
       opacity: 0.4;
     }
   }
+
   .flecks {
     animation: float-up 1.4s ease-out infinite;
   }
+
   @keyframes float-up {
     0% {
       opacity: 0;
       transform: translate(-3px, 25px);
     }
+
     32% {
       opacity: 1;
     }
+
     100% {
       opacity: 0;
       transform: translate(8px, -19px);
     }
   }
+
   .ember {
     opacity: 0;
     animation: rise 4s ease-out infinite;
   }
+
   @keyframes rise {
     0% {
       opacity: 0;
       transform: translate(0, 0);
     }
+
     18% {
       opacity: 1;
     }
+
     44% {
       transform: translate(calc(var(--drift) * 0.3), calc(var(--lift) * 0.55)) rotate(7deg);
     }
+
     67% {
       opacity: 0.72;
     }
+
     100% {
       opacity: 0;
       transform: translate(var(--drift), var(--lift)) rotate(-9deg);

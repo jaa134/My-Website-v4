@@ -2,7 +2,9 @@
   import type { HeaderTheme } from "~/scene/journey/journey";
   import { links } from "~/data/profile";
   import { patches } from "~/data/patches";
+
   defineProps<{ theme: HeaderTheme }>();
+
   const awards = useTemplateRef("awards");
   const { progress } = useExpedition();
   const menu = ref(false);
@@ -11,6 +13,7 @@
     const header = event.currentTarget as HTMLElement;
     if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) menu.value = false;
   }
+
   function openAwards(event: MouseEvent) {
     menu.value = false;
     // WebKit can leave a tapped button unfocused. Give the dialog a focus target to restore.
@@ -48,6 +51,7 @@
         />
       </svg>
     </a>
+
     <button
       class="patch-button"
       aria-haspopup="dialog"
@@ -66,6 +70,7 @@
         <path d="m6 14 4-6 3 4 2-2 3 4Z" /></svg
       ><span>{{ progress.earned.length }}/{{ patches.length }}</span>
     </button>
+
     <a
       class="cv"
       :href="links.resume"
@@ -73,12 +78,15 @@
       rel="noopener"
       >Résumé <span aria-hidden="true">↗</span></a
     >
+
     <SiteNavigation v-model:open="menu" />
   </header>
+
   <div
     v-if="menu"
     class="backdrop"
     @click="menu = false"
   ></div>
+
   <AwardsPanel ref="awards" />
 </template>

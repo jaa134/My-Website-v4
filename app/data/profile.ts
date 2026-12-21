@@ -1,6 +1,7 @@
 import { currentRole } from "./career.ts";
 
 export const address = "dev@jacob-alspaw.com";
+
 export const links = {
   resume: "/documents/Alspaw-Jacob-Resume.pdf",
   social: {

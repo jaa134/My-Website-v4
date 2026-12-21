@@ -9,6 +9,7 @@ export const projects = [
     action: "Open full tracker",
     tools: "Globe.gl · OpenLayers · CelesTrak",
   },
+
   {
     id: "alarm",
     slug: "piclock",
@@ -19,6 +20,7 @@ export const projects = [
     action: "View source",
     tools: "Raspberry Pi · Hardware",
   },
+
   {
     id: "music",
     slug: "synchrony",
@@ -29,6 +31,7 @@ export const projects = [
     action: "View source",
     tools: "Django · Angular · Spotify API",
   },
+
   {
     id: "campus",
     slug: "cwruded",

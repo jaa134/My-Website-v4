@@ -14,27 +14,33 @@
   background: var(--pine);
   border-radius: 3em;
 }
+
 .launch-mission span {
   font-size: 1.2em;
   transition: transform 0.24s;
 }
+
 .on-shift .launch-mission {
   color: #0b1923;
   background: #ff894d;
   pointer-events: auto;
 }
+
 .launch-mission:disabled {
   pointer-events: none;
 }
+
 @media (hover: hover) {
   .launch-mission:hover span {
     transform: translate(2px, -2px);
   }
+
   .launch-mission:hover {
     background: #ffa66e;
     color: #07162b;
   }
 }
+
 @container flight (max-height: 640px) {
   .on-shift .launch-mission {
     margin-top: 7px;
@@ -42,6 +48,7 @@
     padding: 0.4em 0.95em;
   }
 }
+
 .mission {
   --inset: clamp(14px, 4vw, 76px);
   --bar: max(68px, min(10dvh, 104px));
@@ -60,14 +67,17 @@
   background: #050e1c;
   color: var(--cream);
 }
+
 .mission::backdrop {
   background: #050e1c;
 }
+
 @media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
   .mission {
     --bar: 56px;
   }
 }
+
 .exit-mission {
   z-index: 3;
   position: absolute;
@@ -81,9 +91,11 @@
   place-items: center;
   background: #081527;
 }
+
 .exit-mission:hover {
   background: #16314b;
 }
+
 .connecting {
   text-align: center;
   margin-top: 42vh;

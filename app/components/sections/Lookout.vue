@@ -1,15 +1,20 @@
 <script setup lang="ts">
   import { profile } from "~/data/profile";
   import type { startJourney, HeaderTheme } from "~/scene/journey/journey";
+
   const props = defineProps<{ motion: boolean | null }>();
   const emit = defineEmits<{ ready: []; theme: [mode: HeaderTheme]; launch: [event: MouseEvent] }>();
+
   const story = ref<HTMLElement>();
   const step = ref(0);
   const active = ref(false);
   let journey: ReturnType<typeof startJourney> | undefined;
+
   defineExpose({ pause: () => journey?.pause() });
+
   const labels = ["Lookout", "Orbit", "Engineering", "Off duty"];
   const prompts = ["Scroll to explore", "See the work", "Back to Earth", "Experience"];
+
   // Position on the scrolling star field (%), cycle length and starting phase (seconds).
   const twinkles = [
     [3, 32, 6.7, 0.2],
@@ -27,42 +32,53 @@
     [92, 36, 7.2, 4.5],
     [95, 55, 5.3, 2.1],
   ] as const;
+
   function parallax(event: PointerEvent) {
     if (!active.value || step.value !== 0 || event.pointerType !== "mouse") return;
+
     const stage = event.currentTarget as HTMLElement;
     stage.style.setProperty("--px", (event.clientX / window.innerWidth - 0.5) * 12 + "px");
     stage.style.setProperty("--py", (event.clientY / window.innerHeight - 0.5) * 7 + "px");
   }
+
   function forward() {
     if (step.value === 3) {
       document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" });
     } else journey?.go(step.value + 1);
   }
+
   function headerHeight() {
     return document.querySelector("header")?.offsetHeight || 80;
   }
+
   function normalHeader() {
     if (!active.value && story.value)
       emit("theme", story.value.getBoundingClientRect().bottom <= headerHeight() + 1 ? "paper" : "sun");
   }
+
   let version = 0;
+
   async function configure() {
     const token = ++version;
     const root = story.value;
     if (!root || props.motion === null) return;
+
     let offset = root.getBoundingClientRect().bottom;
     journey?.destroy();
     journey = undefined;
     step.value = 0;
     active.value = false;
+
     if (props.motion) {
       try {
         const { startJourney } = await import("~/scene/journey/journey");
         if (token !== version) return;
+
         offset = root.getBoundingClientRect().bottom;
         active.value = true;
         await nextTick();
         if (token !== version) return;
+
         journey = startJourney(root, (n, mode) => {
           step.value = n;
           emit("theme", mode);
@@ -71,17 +87,21 @@
         active.value = false;
       }
     }
+
     await nextTick();
     if (token !== version) return;
+
     // Preserve the same article on screen if the visitor changes motion settings.
     if (offset <= headerHeight() + 1) window.scrollTo({ top: root.offsetHeight - offset, behavior: "instant" });
     normalHeader();
     emit("ready");
   }
+
   onMounted(() => {
     window.addEventListener("scroll", normalHeader, { passive: true });
     watch(() => props.motion, configure, { immediate: true });
   });
+
   onBeforeUnmount(() => {
     ++version;
     window.removeEventListener("scroll", normalHeader);
@@ -112,6 +132,7 @@
             <Wilderness />
           </div>
         </div>
+
         <div class="specks">
           <div
             class="twinkles"
@@ -129,8 +150,10 @@
             ></i>
           </div>
         </div>
+
         <div class="earth"></div>
         <div class="spark"></div>
+
         <div class="craft">
           <img
             class="still"
@@ -138,10 +161,13 @@
             alt=""
           /><canvas></canvas>
         </div>
+
         <div class="cliff"></div>
         <div class="texture"></div>
       </div>
+
       <MountainGoat v-show="step === 0" />
+
       <div class="caption intro">
         <p class="eyebrow">{{ profile.headline }}</p>
         <h1>
@@ -155,6 +181,7 @@
           >View my work <span aria-hidden="true">↗</span></a
         >
       </div>
+
       <div class="caption on-shift">
         <p class="eyebrow">Ground control</p>
         <h2>
@@ -162,6 +189,7 @@
           shift<span>.</span>
         </h2>
         <p class="lede">My dashboards stream thousands of metrics per second. Operators choose what to watch.</p>
+
         <button
           class="launch-mission"
           aria-haspopup="dialog"
@@ -171,6 +199,7 @@
           Launch Mission Control <span aria-hidden="true">↗</span>
         </button>
       </div>
+
       <div class="caption migration">
         <p class="eyebrow">Frontend leadership</p>
         <h2>650<span>+</span></h2>
@@ -179,6 +208,7 @@
           change.
         </p>
       </div>
+
       <div class="caption off-duty">
         <p class="eyebrow">Above the valley</p>
         <h2>
@@ -187,6 +217,7 @@
         </h2>
         <p class="lede">I’ve climbed routes over 1,500 feet tall. This is my kind of screen break.</p>
       </div>
+
       <div
         v-if="active"
         class="flight-controls"
@@ -198,6 +229,7 @@
         >
           <span aria-hidden="true">↓</span>{{ prompts[step] }}
         </button>
+
         <div class="steps">
           <button
             v-for="(label, i) in labels"
@@ -210,6 +242,7 @@
           </button>
         </div>
       </div>
+
       <div class="track"><i></i></div>
     </div>
   </div>

@@ -6,6 +6,7 @@ test("the browser receives the generated homepage and its Nuxt payload", async (
     page.waitForResponse((response) => new URL(response.url()).pathname === "/_payload.json"),
     page.goto("/"),
   ]);
+
   expect(home?.status()).toBe(200);
   expect(await home?.text()).toBe(await readFile(".output/public/index.html", "utf8"));
   expect(payload.status()).toBe(200);

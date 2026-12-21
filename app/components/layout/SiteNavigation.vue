@@ -1,6 +1,7 @@
 <script setup lang="ts">
   const menu = defineModel<boolean>("open", { required: true });
   const toggle = ref<HTMLButtonElement>();
+
   const nav = [
     ["Experience", "experience"],
     ["Projects", "projects"],
@@ -8,12 +9,14 @@
     ["Passport", "passport"],
     ["Contact", "contact"],
   ] as const;
+
   function closeMenu(e: KeyboardEvent) {
     if (e.key === "Escape" && menu.value) {
       menu.value = false;
       toggle.value?.focus();
     }
   }
+
   onMounted(() => window.addEventListener("keydown", closeMenu));
   onBeforeUnmount(() => window.removeEventListener("keydown", closeMenu));
 </script>
@@ -41,6 +44,7 @@
       <path :d="menu ? 'M5 5l14 14M19 5 5 19' : 'M3 6h18M3 12h18M3 18h18'" />
     </svg>
   </button>
+
   <nav
     id="site-links"
     aria-label="Primary"

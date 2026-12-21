@@ -10,6 +10,7 @@ for (const [width, height] of [
     await experienceLaunch(page).click();
     await page.getByRole("button", { name: "Enter eclipse" }).click();
     await expect(page.getByText("Power anomaly")).toBeVisible();
+
     await page.mouse.move(0, 0);
     await expect(page).toHaveScreenshot("mission-" + width + ".png");
   });
@@ -18,6 +19,7 @@ for (const [width, height] of [
 test("PiClock artwork", async ({ page }) => {
   await openSite(page);
   await selectProject(page, "PiClock");
+
   const object = page.locator(".exhibit .object");
   await object.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(object).toHaveScreenshot("piclock.png");
@@ -27,6 +29,7 @@ test("CWRUded building layers", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await openSite(page);
   await selectProject(page, "CWRUded");
+
   const map = page.locator(".campus-map");
   await map.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(map).toHaveScreenshot("campus.png");

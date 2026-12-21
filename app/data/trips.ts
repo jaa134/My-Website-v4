@@ -1,4 +1,5 @@
 export type Place = { id: string; label: string; lon: number; lat: number };
+
 type Trip = Place & {
   slug: string;
   code: string;
@@ -24,6 +25,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "Elephants walking down a dirt road together",
     note: "A safari in Chobe. The best traffic jam I’ve ever been in.",
   },
+
   {
     id: "stoneTown",
     slug: "tanzania",
@@ -36,6 +38,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "A piggyback ride in the shade of a tree in Zanzibar",
     note: "Zanzibar, where I briefly added “starfish whisperer” to my list of skills.",
   },
+
   {
     id: "capeTown",
     slug: "south-africa",
@@ -48,6 +51,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "Jacob above the coastline near Cape Town",
     note: "I spent seven months studying here. I also jumped out of a plane.",
   },
+
   {
     id: "grandTetons",
     slug: "united-states",
@@ -60,6 +64,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "A selfie on the rocky summit of Grand Teton",
     note: "My favorite souvenir from the climb up Grand Teton is this summit selfie.",
   },
+
   {
     id: "whistler",
     slug: "canada",
@@ -72,6 +77,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "Two skiers bundled up on a snowy chairlift",
     note: "A day on the slopes in British Columbia, seen through two pairs of ski goggles.",
   },
+
   {
     id: "rome",
     photoPosition: "center 80%",
@@ -86,6 +92,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "A selfie overlooking the inside of the Colosseum",
     note: "A little perspective on the size of the Colosseum. We’re the two in the corner.",
   },
+
   {
     id: "elPotreroChico",
     slug: "mexico",
@@ -98,6 +105,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "Jacob climbing above the valley in El Potrero Chico",
     note: "A climbing trip to Mexico. The trick to this photo was getting both hands in the air.",
   },
+
   {
     id: "tamarindo",
     slug: "costa-rica",
@@ -110,6 +118,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "Three people smiling on the deck of a boat",
     note: "A day on the water during our honeymoon in Costa Rica.",
   },
+
   {
     id: "lisbon",
     photoPosition: "center 32%",
@@ -123,6 +132,7 @@ export const trips: [Trip, ...Trip[]] = [
     alt: "A surprised expression at a table in Lisbon",
     note: "The food in Lisbon earned a spot in the photo album. So did this reaction.",
   },
+
   {
     id: "split",
     slug: "croatia",

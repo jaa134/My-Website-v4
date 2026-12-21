@@ -1,12 +1,15 @@
 <script setup lang="ts">
   import { levels, pads, useMemoryGame } from "~/composables/projects/useMemoryGame";
   import { useAlarmAudio } from "~/composables/projects/useAlarmAudio";
+
   const emit = defineEmits<{ silenced: [off: boolean] }>();
+
   const { earn } = useExpedition();
   const control = ref<HTMLButtonElement>();
 
   const { sound, noSound, toggleSound, beep } = useAlarmAudio();
   const { level, phase, pattern, lit, progress, select, play, press } = useMemoryGame(beep);
+
   watch(
     () => phase.value === "won",
     (won) => {
@@ -14,10 +17,12 @@
       if (won) earn("alarm");
     },
   );
+
   function toggleRound() {
     play();
     if (phase.value === "watch") control.value?.focus({ preventScroll: true });
   }
+
   const action = computed(
     () =>
       ({
@@ -28,6 +33,7 @@
         won: "Play again",
       })[phase.value],
   );
+
   const prompt = computed(
     () =>
       ({
@@ -38,6 +44,7 @@
         won: "Alarm off. Good morning!",
       })[phase.value],
   );
+
   function keydown(event: KeyboardEvent) {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (/^[1-4]$/.test(event.key)) press(Number(event.key) - 1);
@@ -67,6 +74,7 @@
           {{ option.name }}
         </button>
       </div>
+
       <button
         class="sound"
         type="button"
@@ -96,6 +104,7 @@
         {{ noSound ? "No audio" : sound ? "Sound on" : "Sound off" }}
       </button>
     </div>
+
     <div
       class="pads"
       role="group"
@@ -116,6 +125,7 @@
         {{ i + 1 }}
       </button>
     </div>
+
     <div
       class="feedback"
       role="status"
@@ -133,6 +143,7 @@
         >{{ progress }} of {{ level.steps }} correct.</span
       >
     </div>
+
     <div class="round">
       <button
         ref="control"
@@ -145,6 +156,7 @@
           phase === "watch" ? "■" : phase === "repeat" || phase === "miss" ? "↻" : "▶"
         }}</span>
       </button>
+
       <div class="meter">
         <span>{{ phase === "ready" ? level.steps + " steps" : progress + " / " + level.steps }}</span>
         <div
@@ -168,6 +180,7 @@
     margin-top: clamp(20px, 2vw, 32px);
     container-type: inline-size;
   }
+
   .settings,
   .round {
     display: flex;
@@ -176,22 +189,26 @@
     flex-wrap: wrap;
     gap: 6px;
   }
+
   .levels {
     display: flex;
     border: 1px solid #fff3d955;
     border-radius: 25px;
   }
+
   .levels button {
     border-radius: 24px;
     min-height: 44px;
     padding: 0 clamp(9px, 3.35cqw, 16px);
     font-size: 14px;
   }
+
   .levels button[aria-pressed="true"] {
     background: var(--cream);
     color: var(--pine);
     font-weight: 700;
   }
+
   .sound {
     display: flex;
     align-items: center;
@@ -200,18 +217,22 @@
     color: #c6ded4;
     font-size: 14px;
   }
+
   .sound svg {
     width: 20px;
   }
+
   .sound[aria-pressed="true"] {
     color: #ffad7d;
   }
+
   .pads {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(8px, 3cqw, 14px);
     margin: 19px 0 20px;
   }
+
   .pad {
     position: relative;
     min-height: clamp(58px, 19cqw, 78px);
@@ -228,6 +249,7 @@
       color 0.08s,
       box-shadow 0.08s;
   }
+
   .pad::before {
     content: "";
     position: absolute;
@@ -238,9 +260,11 @@
     border-radius: 5px;
     background: currentColor;
   }
+
   .pad[aria-disabled="true"] {
     cursor: default;
   }
+
   .pad.lit {
     color: #082d32;
     background-color: var(--key);
@@ -248,10 +272,12 @@
       inset 0 0 0 2px #fff9,
       0 0 18px -4px var(--key);
   }
+
   .pad.wrong {
     background-color: #ffab9c;
     box-shadow: inset 0 0 0 2px #832e1e;
   }
+
   .feedback {
     font-size: clamp(14px, 4.5cqw, 17px);
     font-weight: 500;
@@ -259,14 +285,17 @@
     min-height: 2.76em;
     color: #e4f3e9;
   }
+
   .pill {
     color: var(--ink);
     background: #ff894f;
     gap: 0.8em;
   }
+
   .pill:hover {
     background: var(--cream);
   }
+
   .meter {
     display: flex;
     flex-direction: column;
@@ -275,19 +304,23 @@
     color: #bfd3cc;
     font: 500 13px var(--mono);
   }
+
   .dots {
     display: flex;
     gap: 5px;
   }
+
   .dots i {
     background: #598181;
     width: clamp(7px, 2.5cqw, 11px);
     height: 5px;
     border-radius: 2px;
   }
+
   .dots .filled {
     background: #ff995f;
   }
+
   .sr {
     position: absolute;
     width: 1px;
@@ -295,6 +328,7 @@
     clip-path: inset(50%);
     overflow: hidden;
   }
+
   @container (max-width: 306px) {
     .sound {
       width: 44px;
@@ -302,13 +336,16 @@
       font-size: 0;
       gap: 0;
     }
+
     .levels button {
       font-size: 13px;
     }
+
     .pill {
       padding-inline: 1.1em;
     }
   }
+
   @media (max-width: 800px) {
     .memory {
       margin: 0 auto 32px;

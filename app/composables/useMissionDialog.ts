@@ -11,6 +11,7 @@ export function useMissionDialog(pause: () => OrbitPose | undefined) {
   function open() {
     const dialog = mission.value;
     if (!dialog || dialog.open) return;
+
     flight.value = { origin: pause() };
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -18,6 +19,7 @@ export function useMissionDialog(pause: () => OrbitPose | undefined) {
 
   function launchMission(event: MouseEvent) {
     if (mission.value?.open) return;
+
     launch = { trigger: event.currentTarget as HTMLElement, y: window.scrollY };
     history.pushState(null, "", missionHash);
     open();
@@ -28,6 +30,7 @@ export function useMissionDialog(pause: () => OrbitPose | undefined) {
       open();
       return;
     }
+
     if (!flight.value) return;
     mission.value?.close();
     flight.value = undefined;
@@ -44,14 +47,17 @@ export function useMissionDialog(pause: () => OrbitPose | undefined) {
 
   function endMission() {
     if (!flight.value || location.hash !== missionHash) return;
+
     if (launch) {
       // The same hashchange handler restores the launcher for Back, Escape and the close button.
       history.back();
       return;
     }
+
     // A shared link has no originating button and might be the first history entry.
     flight.value = undefined;
     history.replaceState(null, "", "#experience");
+
     const button = document.querySelector<HTMLButtonElement>("#experience .launch-mission");
     button?.scrollIntoView({ block: "center", behavior: "instant" });
     button?.focus({ preventScroll: true });
@@ -61,6 +67,8 @@ export function useMissionDialog(pause: () => OrbitPose | undefined) {
     window.addEventListener("hashchange", sync);
     sync();
   });
+
   onBeforeUnmount(() => window.removeEventListener("hashchange", sync));
+
   return { mission, flight, launchMission, endMission };
 }

@@ -19,9 +19,11 @@ export function createVelocityMotion() {
     // advancing the first frame of a new movement.
     const dt = Math.min(position === target ? 1000 / 60 : 32, now - lastFrame);
     lastFrame = now;
+
     if (y !== target) {
       const delta = y - target;
       const reversed = delta * velocity < 0;
+
       // If a reversal lands inside the gap, align immediately so the scene
       // doesn't keep moving the wrong way. Otherwise start a fresh swipe.
       if (Math.abs(delta) > height * 0.6 || (reversed && delta * (y - position) <= 0)) return reset(y);

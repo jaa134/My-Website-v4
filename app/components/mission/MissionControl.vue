@@ -4,23 +4,28 @@
 
   const props = defineProps<{ origin?: OrbitPose; motion: boolean }>();
   const emit = defineEmits<{ exit: [] }>();
+
   const { earn, progress } = useExpedition();
   const previouslyEarned = ref(progress.value.earned.includes("flight"));
+
   const {
     phase,
     selected,
     inShadow,
     stable,
     canSelect,
+
     projected,
     draw,
     charge,
     solar,
     net,
     readings,
+
     elapsed,
     clock,
     log,
+
     reset,
     eclipse,
     investigate,
@@ -31,50 +36,61 @@
   const views = ["Telemetry", "Systems", "Command"] as const;
   type View = (typeof views)[number];
   const view = ref<View>("Telemetry");
+
   const panel = ref<HTMLElement>();
   const rack = ref<HTMLElement>();
   const deck = ref<HTMLElement>();
   const command = ref<{ closeLog: () => void }>();
+
   const warning = computed(() => inShadow.value && !stable.value);
 
   function show(next: View, focus = false) {
     view.value = next;
     command.value?.closeLog();
     if (!focus) return;
+
     nextTick(() => {
       const target = next === "Systems" ? rack.value : next === "Command" ? deck.value : panel.value;
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "nearest", behavior: "instant" });
     });
   }
+
   function inspect() {
     investigate();
     show("Systems", true);
   }
+
   function preview(system: System) {
     if (!canSelect.value) return;
+
     choose(system);
     show("Command", true);
   }
+
   function proceed() {
     switch (phase.value) {
       case "sun":
         eclipse();
         show("Telemetry", true);
         break;
+
       case "alert":
       case "rejected":
         inspect();
         break;
+
       case "review":
         show("Command");
         send();
         break;
+
       case "stable":
         emit("exit");
         break;
     }
   }
+
   function replay() {
     previouslyEarned.value = true;
     reset();
@@ -118,6 +134,7 @@
         />
         <path d="M24 15v18m-9-9h18" />
       </svg>
+
       <h2>Mission Control<span>.</span></h2>
       <span class="sim">Simulation</span>
       <span class="link-state"><i></i> Connected</span>
@@ -131,6 +148,7 @@
         :origin="origin"
         :shadow="inShadow"
       />
+
       <div
         class="switcher"
         role="group"
@@ -215,6 +233,7 @@
     --reading-font: 500 1em/1.3 var(--mono);
     --power-font: 500 1.2em/1.3 var(--mono);
     --side: max(var(--inset), (100% - 1580px) / 2);
+
     height: 100%;
     background:
       radial-gradient(ellipse at 50% 39%, #18436878, transparent 55%),
@@ -230,9 +249,11 @@
     line-height: 1.45;
     color-scheme: dark;
   }
+
   .warning {
     --value: var(--ember);
   }
+
   .mast {
     position: sticky;
     top: 0;
@@ -246,17 +267,21 @@
     border-bottom: 1px solid var(--line);
     background: #050f1ef7;
   }
+
   .mast svg {
     color: var(--ember);
     flex: none;
   }
+
   .mast h2 {
     font-size: clamp(24px, 2.3vw, 44px);
     color: var(--cream);
   }
+
   .mast h2 span {
     color: var(--ember);
   }
+
   .mast time,
   .link-state,
   .sim,
@@ -266,22 +291,26 @@
     letter-spacing: 0.085em;
     text-transform: uppercase;
   }
+
   .mast time {
     color: var(--dim);
     font-weight: 500;
   }
+
   .sim {
     border: 1px solid #ffac775e;
     color: #ffb07f;
     padding: 0.27em 0.65em;
     border-radius: 4px;
   }
+
   .link-state {
     display: flex;
     align-items: center;
     gap: 0.8em;
     margin-left: auto;
   }
+
   .link-state i {
     width: 7px;
     height: 7px;
@@ -289,6 +318,7 @@
     background: var(--mint);
     box-shadow: 0 0 12px #7bffd198;
   }
+
   .workspace {
     margin: 0 var(--side);
     min-height: calc(100% - var(--bar) - env(safe-area-inset-top));
@@ -301,14 +331,17 @@
     padding-top: clamp(18px, 3.4dvh, 44px);
     row-gap: clamp(18px, 3.4dvh, 44px);
   }
+
   .switcher {
     display: none;
   }
+
   .viewer {
     grid-area: center;
     height: 100%;
     max-height: 740px;
   }
+
   .readings,
   .systems {
     position: relative;
@@ -318,43 +351,53 @@
     padding: clamp(14px, 1.5vw, 26px);
     border-radius: 3px;
   }
+
   .readings {
     grid-area: left;
   }
+
   .systems {
     grid-area: right;
   }
+
   .console section {
     scroll-margin: calc(var(--bar) + 10px) 0 16px;
   }
+
   .console section:focus {
     outline: none;
   }
+
   .console :deep(button:focus-visible),
   :deep(summary:focus-visible) {
     outline-color: var(--ember);
     outline-offset: 2px;
   }
+
   :deep(.label) {
     color: var(--dim);
     display: flex;
     align-items: center;
     gap: 10px;
   }
+
   :deep(.label:before) {
     content: "";
     width: 20px;
     height: 2px;
     background: var(--ember);
   }
+
   .readings h3,
   .systems h3 {
     margin-bottom: 1.25em;
   }
+
   .deck {
     grid-area: command;
     min-width: 0;
   }
+
   @media (max-width: 900px), (max-height: 560px) {
     .workspace {
       display: flex;
@@ -364,31 +407,39 @@
       padding-top: 10px;
       gap: 12px;
     }
+
     .mast {
       gap: 10px;
     }
+
     .mast svg {
       width: 32px;
     }
+
     .mast h2 {
       font-size: clamp(21px, 5vw, 30px);
     }
+
     .link-state {
       display: none;
     }
+
     .mast time {
       margin-left: auto;
     }
+
     .viewer {
       /* Give the panels and primary action their space before sizing the satellite. */
       flex: 1 0 76px;
       height: auto;
       max-height: 43dvh;
     }
+
     .switcher {
       display: flex;
       border-bottom: 1px solid var(--line);
     }
+
     .switcher button {
       flex: 1;
       min-height: 44px;
@@ -397,20 +448,24 @@
       border-bottom: 2px solid transparent;
       font-weight: 700;
     }
+
     .switcher [aria-pressed="true"] {
       color: var(--cream);
       border-color: var(--ember);
     }
+
     .console:not([data-view="Telemetry"]) .readings,
     .console:not([data-view="Systems"]) .systems,
     .readings h3,
     .systems h3 {
       display: none;
     }
+
     .readings,
     .systems {
       padding: 12px 14px;
     }
+
     .readings {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -418,57 +473,70 @@
       align-items: center;
     }
   }
+
   @media (max-width: 620px) {
     .mast time {
       display: none;
     }
+
     .sim {
       font-size: 10px;
       margin-left: auto;
       letter-spacing: 0.045em;
     }
   }
+
   @media (max-width: 620px) and (height > 560px) {
     .readings {
       display: block;
     }
   }
+
   @media (max-width: 374px) {
     .mast svg {
       display: none;
     }
+
     .mast h2 {
       font-size: 19px;
     }
+
     .mast {
       gap: 4px;
       padding-right: 63px;
     }
+
     .sim {
       font-size: 9px;
       padding: 3px 4px;
     }
+
     .readings,
     .systems {
       padding: 10px;
     }
+
     .switcher button {
       font-size: 12px;
     }
   }
+
   @media (max-height: 680px) and (max-width: 900px), (max-height: 560px) {
     .workspace {
       gap: 7px;
       padding-top: 3px;
     }
+
     .viewer {
       max-height: 31dvh;
     }
+
     .readings,
     .systems {
       padding-block: 8px;
     }
   }
+
   @media (min-width: 540px) and (max-height: 560px) {
     .workspace {
       display: grid;
@@ -477,26 +545,32 @@
       grid-template-rows: 44px auto auto;
       column-gap: 18px;
     }
+
     .switcher {
       grid-area: switch;
     }
+
     .readings,
     .systems {
       grid-area: panel;
     }
+
     .viewer {
       height: 100%;
       max-height: none;
     }
+
     .console[data-view="Command"] .workspace {
       grid-template-areas: "center switch" "center command";
       grid-template-rows: 44px 1fr;
     }
   }
+
   @media (max-height: 370px), (max-width: 620px) and (max-height: 560px) {
     .workspace {
       row-gap: 4px;
     }
+
     .readings {
       grid-template-columns: 2fr 3fr;
       gap: 8px;

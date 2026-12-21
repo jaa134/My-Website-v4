@@ -21,6 +21,7 @@ export const currentRole: Role = {
 
 export const career: Role[] = [
   currentRole,
+
   {
     company: "Loft Orbital",
     period: "Jan 2022 — Apr 2026",
@@ -32,6 +33,7 @@ export const career: Role[] = [
     ],
     tools: ["Vue", "TypeScript", "GraphQL", "Apollo", "Web Components"],
   },
+
   {
     company: "IBM UrbanCode",
     period: "2019 — 2022",
@@ -42,6 +44,7 @@ export const career: Role[] = [
     ],
     tools: ["React", "GraphQL", "Performance profiling", "Team leadership"],
   },
+
   {
     company: "Pointe Blank Solutions",
     period: "2016 — 2019",
@@ -51,6 +54,7 @@ export const career: Role[] = [
     ],
     tools: ["React", "TypeScript", "C#", ".NET", "SQL Server"],
   },
+
   {
     company: "Case Western Reserve",
     period: "2016 — 2019",

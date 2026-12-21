@@ -5,6 +5,7 @@ export function usePortfolioHead() {
   const socialImage = site + "art/portfolio.jpg";
   const imageAlt =
     "Jacob Alspaw, frontend lead and satellite pilot. A satellite passes over a mountain lookout at sunrise.";
+
   useSeoMeta({
     ogTitle: "Jacob Alspaw — From the ground up",
     ogDescription: "I build the tools that fly satellites. Sometimes I fly them, too.",
@@ -15,9 +16,11 @@ export function usePortfolioHead() {
     ogImageWidth: 1200,
     ogImageHeight: 630,
     ogImageAlt: imageAlt,
+
     twitterCard: "summary_large_image",
     twitterImage: socialImage,
     twitterImageAlt: imageAlt,
   });
+
   useHead({ link: lookoutImages.map((image) => ({ rel: "preload", as: "image", ...image })) });
 }

@@ -8,6 +8,7 @@ export function useClipboard() {
   async function copy(text: string) {
     const id = ++request;
     let result: "copied" | "failed";
+
     try {
       await navigator.clipboard.writeText(text);
       result = "copied";
@@ -17,6 +18,7 @@ export function useClipboard() {
 
     // A delayed response can arrive after another click or after unmount.
     if (id !== request) return;
+
     status.value = result;
     clearTimeout(reset);
     reset = setTimeout(() => {

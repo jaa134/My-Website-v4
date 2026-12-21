@@ -3,6 +3,7 @@
 
   const props = defineProps<{ motion: boolean; pause: () => OrbitPose | undefined }>();
   const { mission, flight, launchMission, endMission } = useMissionDialog(() => props.pause());
+
   defineExpose({ launchMission });
 </script>
 
@@ -33,12 +34,14 @@
         <path d="M3 3L17 17M17 3L3 17" />
       </svg>
     </button>
+
     <Suspense v-if="flight">
       <LazyMissionControl
         :origin="flight.origin"
         :motion="motion"
         @exit="mission?.close()"
       />
+
       <template #fallback><p class="connecting">Connecting to the simulator…</p></template>
     </Suspense>
   </dialog>

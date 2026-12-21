@@ -1,6 +1,7 @@
 import { expect, test as base, type Page } from "@playwright/test";
 
 export { expect };
+
 export const test = base.extend({
   page: async ({ page }, use) => {
     const errors: string[] = [];
@@ -8,6 +9,7 @@ export const test = base.extend({
     page.on("response", (response) => {
       if (response.status() >= 400) errors.push(response.status() + " " + response.url());
     });
+
     await use(page);
     expect(errors, "Uncaught exceptions or failed responses").toEqual([]);
   },
@@ -16,6 +18,7 @@ export const test = base.extend({
 export async function openSite(page: Page, motion = false) {
   await page.emulateMedia({ reducedMotion: motion ? "no-preference" : "reduce" });
   await page.goto("/");
+
   // Wait for the user's motion preference to be applied after hydration.
   if (motion) await expect(page.getByRole("button", { name: "Jump to Lookout" })).toBeVisible();
   else await expect(page.getByRole("button", { name: "Motion off" })).toBeAttached();
