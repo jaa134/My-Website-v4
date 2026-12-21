@@ -44,6 +44,7 @@ function checkout(t) {
       '<script src="/_nuxt/app.js"></script>/_payload.json?_b=build <a href="/documents/Alspaw-Jacob-Resume.pdf"> https://jacob-alspaw.com/art/portfolio.jpg',
     "_nuxt/app.js": "window.loaded = true",
     "_payload.json": "{}",
+    "site.webmanifest": "{}",
     "404.html": "Off trail",
     "art/day.webp": "art",
     "art/trail-sign.svg": "<svg/>",
@@ -61,14 +62,17 @@ function checkout(t) {
   return { git, publish, production, head, release, files };
 }
 
-test("a release adds only the 404 rule to the artifact and preserves history and the source checkout", (t) => {
+test("a release adds only the 404 and manifest rules and preserves history and the source checkout", (t) => {
   const { git, publish, production, head, files } = checkout(t);
   const previous = head();
   const source = git("rev-parse", "HEAD");
   const result = publish();
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(production("ls-tree", "-r", "--name-only").split("\n"), [".htaccess", ...Object.keys(files)].sort());
-  assert.equal(git("show", head() + ":.htaccess"), "ErrorDocument 404 /404.html");
+  assert.equal(
+    git("show", head() + ":.htaccess"),
+    "ErrorDocument 404 /404.html\nAddType application/manifest+json webmanifest",
+  );
   assert.equal(production("log", "-1", "--format=%P"), previous);
   assert.ok(production("log", "-1", "--format=%B").includes(source));
   const published = head();

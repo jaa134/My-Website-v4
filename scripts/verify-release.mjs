@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const root = process.argv[2] || ".output/public";
 const site = "https://jacob-alspaw.com";
+const manifest = "/site.webmanifest";
 const pdf = "/documents/Alspaw-Jacob-Resume.pdf";
 const image = "/art/portfolio.jpg";
 const read = (path) => readFile(join(root, path));
@@ -17,7 +18,7 @@ assert.ok(home.includes('href="' + pdf + '"') && home.includes(site + image), "M
 assert.ok((await read("404.html")).includes("Off trail"), "Missing illustrated 404 page");
 assert.ok((await read(pdf)).toString("ascii", 0, 5) === "%PDF-", "Invalid résumé");
 assert.ok((await read(image)).readUInt16BE() === 0xffd8, "Invalid sharing image");
-for (const path of [entry, "_payload.json", "art/day.webp", "art/trail-sign.svg"]) {
+for (const path of [entry, manifest, "_payload.json", "art/day.webp", "art/trail-sign.svg"]) {
   assert.ok((await read(path)).length, "Missing release asset " + path);
 }
 console.log("Static release verified.");
@@ -38,6 +39,7 @@ async function verifyLive() {
   const page = (await download("/", "text/html")).toString();
   assert.ok(page.includes(build) && page.includes(entry), "The public homepage belongs to a different build");
   for (const [path, type] of [
+    [manifest, "application/manifest+json"],
     [pdf, "application/pdf"],
     [image, "image/jpeg"],
   ]) {
@@ -58,7 +60,7 @@ if (process.argv.includes("--live")) {
   for (;;) {
     try {
       await verifyLive();
-      console.log("Public homepage, JavaScript, résumé, sharing image and 404 verified.");
+      console.log("Public homepage, manifest, JavaScript, résumé, sharing image and 404 verified.");
       break;
     } catch (error) {
       if (Date.now() >= deadline) throw error;

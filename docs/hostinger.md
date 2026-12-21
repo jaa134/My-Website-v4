@@ -2,14 +2,14 @@
 
 [Back to the README](../README.md) · [CI runs](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml) · [Release history](https://github.com/jaa134/My-Website-v4/commits/production/) · [Live site](https://jacob-alspaw.com/)
 
-The portfolio uses two branches. Develop on `main`. Hostinger follows `production`, which contains the generated site and a single public 404 rule. Keep the branches separate. Merging the source into `production` would publish the repository itself.
+The portfolio uses two branches. Develop on `main`. Hostinger follows `production`, which contains the generated site and two public server rules. Keep the branches separate. Merging the source into `production` would publish the repository itself.
 
 ## How a release works
 
 1. The [workflow](../.github/workflows/ci.yml) runs the code and Nuxt server checks, generates the static site once and verifies the release files. Desktop Chromium and mobile WebKit then [test the generated files](browser-testing.md#test-the-static-release). Only a passing main build can upload that directory for deployment. GitHub keeps the archive for seven days.
-2. The publish job downloads that same archive. [The publisher](../scripts/publish-production.sh) rejects stale builds, hidden files and symbolic links. It adds a fixed public 404 rule and appends the verified site to the existing `production` history with the source commit ID. An identical tree needs no new commit.
+2. The publish job downloads that same archive. [The publisher](../scripts/publish-production.sh) rejects stale builds, hidden files and symbolic links. It adds the 404 and manifest rules and appends the verified site to the existing `production` history with the source commit ID. An identical tree needs no new commit.
 3. Hostinger pulls the selected branch through its GitHub integration. GitHub Actions uses its job token to update this repository. It needs no Hostinger SSH key, IP address or port.
-4. [The live check](../scripts/verify-release.mjs) allows about three minutes for Hostinger to catch up. It checks the Nuxt build ID, JavaScript, résumé, sharing image and illustrated 404. If verification fails, the workflow reports the failure and leaves the release history intact.
+4. [The live check](../scripts/verify-release.mjs) allows about three minutes for Hostinger to catch up. It checks the Nuxt build ID, web manifest and its content type, JavaScript, résumé, sharing image and illustrated 404. If verification fails, the workflow reports the failure and leaves the release history intact.
 
 ## Connect the website
 
@@ -25,7 +25,7 @@ In [hPanel](https://hpanel.hostinger.com/websites), manage **jacob-alspaw.com** 
 | Website root         | `public_html` for jacob-alspaw.com |
 | Automatic deployment | On                                 |
 
-Select **Deploy** and check the commit in **All deployments**. The publisher creates `.htaccess` with just `ErrorDocument 404 /404.html` on each release. Never copy private server configuration into this public repository.
+Select **Deploy** and check the commit in **All deployments**. Each release generates `.htaccess` to serve the illustrated 404 page and [set the MIME type](https://www.hostinger.com/support/1583371-how-to-add-file-extension-to-mime-types-at-hostinger/) for `.webmanifest` files to `application/manifest+json`. Never copy private server configuration into this public repository.
 
 ## Release controls
 
