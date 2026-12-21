@@ -38,6 +38,7 @@ export default defineNuxtConfig({
         { name: "theme-color", content: "#0a3033" },
       ],
       link: [
+        { rel: "manifest", href: "/site.webmanifest" },
         { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
         ...[16, 32, 48, 96].map((size) => ({
           rel: "icon" as const,

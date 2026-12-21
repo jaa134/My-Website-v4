@@ -1,0 +1,32 @@
+{
+  "name": "Jacob Alspaw — Portfolio",
+  "short_name": "Jacob Alspaw",
+  "description": "Explore Jacob Alspaw’s work in frontend engineering and satellite operations, interactive projects, and field notes.",
+  "lang": "en",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a3033",
+  "background_color": "#f9e4b3",
+  "icons": [
+    {
+      "src": "/icons/portfolio-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/portfolio-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/portfolio-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

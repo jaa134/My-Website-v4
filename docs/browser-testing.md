@@ -40,7 +40,7 @@ Use `npx playwright show-report playwright-report/release` to open the release r
 
 ## What is covered
 
-- [Sharing and error pages](../tests/e2e/sharing.spec.ts) run with JavaScript disabled. They check the social preview, icon sizes, a missing URL’s 404 response and the link back to the lookout.
+- [Sharing and error pages](../tests/e2e/sharing.spec.ts) run with JavaScript disabled. They check the social preview, web manifest, favicon and home screen icon sizes, a missing URL’s 404 response and the link back to the lookout.
 - [Visitor flows](../tests/e2e/) exercise chapter navigation, the compact menu, the résumé download, all four demos, Field Notes, the passport and Mission Control. Tests earn all nine patches across the different flows. One returning-visitor test starts with eight saved patches and earns the last one.
 - Each run checks the header and opening copy at 1920 × 1080, 1440 × 900, 1280 × 720, 1280 × 560, 768 × 1024, 390 × 844, 320 × 568 and 844 × 390. The **View my work** link must move focus to Experience with motion on or off. Phone projects emulate touch and a mobile viewport. Keep testing on physical devices when changing gestures or mobile browser chrome.
 - [Accessibility tests](../tests/accessibility/) check keyboard focus, the skip link, both dialogs and axe-core's automated WCAG A and AA rules through 2.2. Manual keyboard, screen reader and contrast checks on illustrated backgrounds are still valuable.
