@@ -53,7 +53,9 @@ Run `npm run check` to lint, check formatting and types, run unit tests and buil
 | `npm test`             | Runs the [unit tests](tests/unit/) for demos, motion, saved progress, content and releases. |
 | `npm run build`        | Builds the server-rendered site in `.output/`.                                              |
 
-To apply automatic fixes, run `npm run lint:fix`, then `npm run format`. Review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
+Keep related declarations together. Leave a blank line when the purpose changes, such as between reactive state and timer handles, or between interactions in a browser test.
+
+Run `npm run lint:fix` to add spacing after imports, around function declarations and between Vue blocks. Then run `npm run format` and review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
 
 ## Browser tests
 
