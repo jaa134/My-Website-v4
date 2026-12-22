@@ -48,6 +48,7 @@
         @launch="launchMission"
       />
       <Experience @launch="launchMission" />
+      <WebsiteGallery />
       <Workbench />
       <Journal />
       <Passport />

@@ -52,13 +52,6 @@ html {
   scroll-padding-top: var(--edge);
 }
 
-#experience,
-#projects,
-#about,
-#contact {
-  outline-offset: -4px;
-}
-
 body,
 h1,
 h2,
@@ -93,6 +86,11 @@ button {
 :focus-visible {
   outline: 3px solid #d85820;
   outline-offset: 5px;
+}
+
+.block:focus-visible,
+.contact:focus-visible {
+  outline-offset: -4px;
 }
 
 img,

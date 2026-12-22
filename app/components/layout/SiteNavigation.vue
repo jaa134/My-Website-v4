@@ -4,6 +4,7 @@
 
   const nav = [
     ["Experience", "experience"],
+    ["Websites", "websites"],
     ["Projects", "projects"],
     ["About", "about"],
     ["Passport", "passport"],

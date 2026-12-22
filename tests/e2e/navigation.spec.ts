@@ -28,7 +28,7 @@ test("the menu links reach each section and Escape restores menu focus", async (
     await expect(menu).toBeFocused();
   }
 
-  for (const name of ["Experience", "Projects", "About", "Passport", "Contact"]) {
+  for (const name of ["Experience", "Websites", "Projects", "About", "Passport", "Contact"]) {
     if (compact) await menu.click();
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }).click();
     const id = "#" + name.toLowerCase();
@@ -39,6 +39,30 @@ test("the menu links reach each section and Escape restores menu focus", async (
 
   await page.getByRole("link", { name: "Back to top" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+});
+
+test("the website gallery links each screenshot to its live project in display order", async ({ page }) => {
+  await page.goto("/#websites");
+
+  const gallery = page.getByRole("region", { name: "Websites" });
+  const names = ["NoradTrack", "CWRUded", "Botcade", "Staylit"];
+  await expect(gallery.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(gallery.getByRole("heading", { level: 3 })).toHaveText(names);
+
+  for (const name of names) {
+    const link = gallery.getByRole("link", { name: new RegExp(`^${name}\\b`) });
+    const host = `${name.toLowerCase()}.jacob-alspaw.com`;
+
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toHaveAccessibleDescription("Opens in a new tab");
+    await expect(link).toHaveAttribute("href", `https://${host}/`);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link.getByText(host)).toBeVisible();
+
+    const screenshot = link.getByRole("img");
+    await expect(screenshot).toBeInViewport();
+    await expect.poll(() => screenshot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
 });
 
 test("the current job opens by default and visitors can expand Loft and download the résumé", async ({ page }) => {

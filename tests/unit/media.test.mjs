@@ -4,8 +4,20 @@ import test from "node:test";
 import { milestones, notes } from "../../app/data/journal.ts";
 import { links } from "../../app/data/profile.ts";
 import { trips } from "../../app/data/trips.ts";
+import { websites } from "../../app/data/websites.ts";
 
 const publicDir = new URL("../../public/", import.meta.url);
+
+test("every website has all three screenshot sizes", () => {
+  const files = new Set(readdirSync(new URL("websites/", publicDir)));
+
+  for (const { slug } of websites) {
+    for (const suffix of ["-small", "-medium", ""]) {
+      const filename = `${slug}${suffix}.webp`;
+      assert.ok(files.has(filename), `Missing screenshot: ${filename}`);
+    }
+  }
+});
 
 test("the journal, profile and passport have their photos", () => {
   const photos = new Set(readdirSync(new URL("photos/", publicDir)));

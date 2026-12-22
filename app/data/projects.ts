@@ -1,11 +1,11 @@
+import { noradTrack } from "./websites.ts";
+
 export const projects = [
   {
+    ...noradTrack,
     id: "orbit",
-    slug: "noradtrack",
-    name: "NoradTrack",
     headline: "What just flew overhead?",
     body: "One night I looked up and wanted to put a name to the moving dots. I used orbital data from CelesTrak to show satellite positions on a globe and a map, then optimized both for phones.",
-    url: "https://noradtrack.jacob-alspaw.com/",
     action: "Open full tracker",
     tools: "Globe.gl · OpenLayers · CelesTrak",
   },

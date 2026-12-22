@@ -21,6 +21,7 @@ I’m a certified satellite pilot and I lead frontend development for ground con
 ## Explore the site
 
 - **Mission Control** — Open chapter 02, **On shift**, or the K2 Space entry under Experience. Use the power readings to keep a fictional satellite running during an eclipse.
+- **Websites** — Open NoradTrack, CWRUded, Botcade or Staylit from the [screenshot gallery](https://jacob-alspaw.com/#websites).
 - **The workbench** — Follow an orbit in NoradTrack, repeat a light pattern to silence PiClock, play a Synchrony track or find a quiet building in CWRUded.
 - **Field Notes and Adventure Passport** — Browse six photos and spin the globe to collect stamps. The shield in the header shows progress toward nine trail patches, saved in the browser.
 
@@ -61,11 +62,11 @@ Run `npm run lint:fix` to add spacing after imports, around function declaration
 
 After `npm run check`, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Playwright starts the production build for you.
 
-| Coverage                                     | What Playwright checks                                                                                                                                 |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Visitor flows](tests/e2e/)                  | Chapter navigation, loading, shared links, demos, Mission Control and all nine patches. Layout checks cover eight sizes from 320 × 568 to 1920 × 1080. |
-| [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                                          |
-| [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                                      |
+| Coverage                                     | What Playwright checks                                                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Visitor flows](tests/e2e/)                  | Navigation, website previews, shared links, demos, Mission Control and all nine patches. Layout checks span phones through desktop screens. |
+| [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                               |
+| [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                           |
 
 Pull requests and pushes to feature branches run desktop and mobile Chromium plus the visual comparisons. Pushes to `main`, Monday runs and manual runs also check desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
 
@@ -111,6 +112,7 @@ tests/               Unit tests, browser tests, fixtures and reference screensho
 | To edit                               | Start here                                                                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Current role, experience and bio      | [Career](app/data/career.ts) and [profile and links](app/data/profile.ts)                                                                   |
+| Featured websites                     | [Names, descriptions and links](app/data/websites.ts) and [screenshots](public/websites)                                                    |
 | Projects and photo captions           | [Projects](app/data/projects.ts) and [Field Notes](app/data/journal.ts)                                                                     |
 | Résumé                                | [PDF](public/documents/Alspaw-Jacob-Resume.pdf)                                                                                             |
 | Opening chapters and layout           | [Lookout](app/components/sections/Lookout.vue), [scroll animation](app/scene/journey/journey.ts) and [styles](app/assets/styles/flight.css) |

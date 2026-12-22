@@ -135,7 +135,6 @@
     position: relative;
     background: linear-gradient(125deg, #d4e7d9ed, #eff2dbed), url("/art/grain.png"), #e9efdc;
     color: #123f46;
-    outline-offset: -4px;
   }
 
   .title,

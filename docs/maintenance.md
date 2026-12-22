@@ -11,7 +11,7 @@ Nuxt imports components by filename across `app/components/`. Keep filenames uni
 | Folder                                  | Contents                                                               |
 | --------------------------------------- | ---------------------------------------------------------------------- |
 | [layout](../app/components/layout/)     | Site header, navigation and contact footer                             |
-| [sections](../app/components/sections/) | The five sections in page order in `app/app.vue`                       |
+| [sections](../app/components/sections/) | Page sections in the order set by `app/app.vue`                        |
 | [scenery](../app/components/scenery/)   | The wilderness, mountain goat and campfire illustrations               |
 | [projects](../app/components/projects/) | Interactive demos shown in the Workbench                               |
 | [mission](../app/components/mission/)   | The on-demand Mission Control console and spacecraft                   |
@@ -92,6 +92,14 @@ Viewports wider than 16:9 use `day-wide.webp` and `night-wide.webp`. Both 5:1 pa
 The foreground pines, birds, clouds, smoke, night lights and occasional snow live in `Wilderness.vue`. The goat is a separate button so it stays reachable with a keyboard. All three layers share the same landscape coordinates and scroll transform. Motion can be disabled in the footer, and the site honors the device preference on first visit.
 
 The shield in the header opens a collection of nine patches. Edit names, hints and icons in [patches.ts](../app/data/patches.ts). Keep IDs stable so [useExpedition](../app/composables/useExpedition.ts) can restore saved progress. The browser saves the IDs of earned patches, stamped destinations and viewed Field Notes photos under `ja-expedition-v1` in local storage. Visitors who block storage can still collect patches during a visit. There is no sign-in or server-side profile.
+
+## Websites
+
+Edit [websites.ts](../app/data/websites.ts) to change the order, links, screenshot descriptions or blurbs. NoradTrack shares its name, URL and bookmark slug with the Workbench.
+
+Save three WebP images per site in [public/websites](../public/websites/). Use the same crop for each size. For example, NoradTrack uses `noradtrack-small.webp` at 768 × 448, `noradtrack-medium.webp` at 1152 × 672 and `noradtrack.webp` at 1500 × 875.
+
+[WebsiteGallery.vue](../app/components/sections/websites/WebsiteGallery.vue) controls the columns and responsive image sizes. [WebsitePreview.vue](../app/components/sections/websites/WebsitePreview.vue) renders one link and reserves space for its screenshot while the image is offscreen.
 
 ## Interactive projects
 

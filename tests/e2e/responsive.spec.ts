@@ -9,6 +9,7 @@ test("header and opening copy fit from small phones to large screens", async ({ 
     [1440, 900],
     [1280, 720],
     [1280, 560],
+    [911, 768],
     [768, 1024],
     [390, 844],
     [320, 568],
@@ -34,6 +35,50 @@ test("header and opening copy fit from small phones to large screens", async ({ 
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(controls.y + 1);
       expect(controls.y + controls.height).toBeLessThanOrEqual(height);
       await expect(page.locator(".site-header .cv")).toBeInViewport({ ratio: 0.99 });
+    });
+  }
+});
+
+test("website previews reflow without clipping their addresses or crowding the next row", async ({ page }) => {
+  await openSite(page);
+  await page.evaluate(() => document.fonts.ready);
+
+  const gallery = page.getByRole("region", { name: "Websites" });
+  const cards = gallery.getByRole("article");
+  const sizes = [
+    [280, 653, 1],
+    [390, 844, 1],
+    [559, 320, 1],
+    [560, 320, 2],
+    [667, 375, 2],
+    [759, 1024, 1],
+    [760, 1024, 2],
+    [1440, 900, 2],
+    [3440, 1440, 2],
+  ];
+
+  for (const [width, height, columns] of sizes) {
+    await test.step(`${width} × ${height}`, async () => {
+      await page.setViewportSize({ width, height });
+      const boxes = await cards.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+      expect(boxes).toHaveLength(4);
+      expect(new Set(boxes.map((box) => box.left)).size).toBe(columns);
+
+      for (const [index, box] of boxes.entries()) {
+        expect(box.left).toBeGreaterThan(0);
+        expect(box.right).toBeLessThan(width);
+        if (index >= columns) expect(box.top).toBeGreaterThan(boxes[index - columns].bottom);
+      }
+
+      const addresses = gallery.getByText(/\.jacob-alspaw\.com$/);
+      const lines = await addresses.evaluateAll((labels) =>
+        labels.map((label) => {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          return range.getClientRects().length;
+        }),
+      );
+      expect(lines).toEqual([1, 1, 1, 1]);
     });
   }
 });
