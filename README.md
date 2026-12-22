@@ -31,7 +31,7 @@ To share a demo, open Mission Control or choose a project and copy the address f
 
 ## Run locally
 
-Use Node.js **22.22.0** from [`.nvmrc`](.nvmrc) and npm. If you use nvm, run `nvm install` in the project folder before installing dependencies. The assets and simulation data ship with the site, so you won’t need API keys or accounts.
+Use Node.js **24** from [`.nvmrc`](.nvmrc) and npm. If you use nvm, run `nvm install` in the project folder before installing dependencies. The assets and simulation data ship with the site, so you won’t need API keys or accounts.
 
 ```sh
 git clone https://github.com/jaa134/My-Website-v4.git
@@ -44,23 +44,29 @@ Open the local URL printed by Nuxt. The motion control in the footer lets you sk
 
 ## Check a change
 
-Run `npm run check` to lint, check formatting and types, run unit tests and build the site. [GitHub Actions](.github/workflows/ci.yml) tests both the Nuxt server and the static files that go to Hostinger in real browsers.
+The deployment tests use Bash and Git.
 
-| Command                | What it does                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run lint`         | Checks Vue, TypeScript and JavaScript with ESLint.                                          |
-| `npm run format:check` | Checks formatting without changing files.                                                   |
-| `npm run typecheck`    | Checks TypeScript and Vue templates.                                                        |
-| `npm test`             | Runs the [unit tests](tests/unit/) for demos, motion, saved progress, content and releases. |
-| `npm run build`        | Builds the server-rendered site in `.output/`.                                              |
+```sh
+npx playwright install chromium firefox webkit
+npm run check
+```
+
+`npm run check` runs all three stages locally without publishing.
+You can also run them separately.
+
+| Command               | What it checks                                        |
+| --------------------- | ----------------------------------------------------- |
+| `npm run check:code`  | Lint, formatting, types and [unit tests](tests/unit/) |
+| `npm run test:deploy` | Publishing and live verification with local test data |
+| `npm run check:site`  | Static build, release files and browser tests         |
 
 Keep related declarations together. Leave a blank line when the purpose changes, such as between reactive state and timer handles, or between interactions in a browser test.
 
-Run `npm run lint:fix` to add spacing after imports, around function declarations and between Vue blocks. Then run `npm run format` and review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
+Run `npm run format` to apply Prettier and restore spacing around imports, functions and Vue blocks. Review the diff before committing. The [Prettier configuration](prettier.config.mjs) uses a 120-column print width, one attribute per line and indented Vue scripts and styles.
 
 ## Browser tests
 
-After `npm run check`, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Playwright starts the production build for you.
+Use `npm run check:site` to build and test the site. To rerun Playwright against the same build, use `npm run test:e2e`.
 
 | Coverage                                     | What Playwright checks                                                                                                                      |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,26 +74,21 @@ After `npm run check`, install Chromium with `npx playwright install chromium` a
 | [Accessibility](tests/accessibility/)        | Keyboard focus, the skip link, both dialogs and automated WCAG A and AA checks with axe-core.                                               |
 | [Visual regression](tests/visual/snapshots/) | Eight Linux screenshots cover the opening scenes, PiClock, CWRUded and Mission Control in portrait and landscape.                           |
 
-Pull requests and pushes to feature branches run desktop and mobile Chromium plus the visual comparisons. Pushes to `main`, Monday runs and manual runs also check desktop Firefox and mobile WebKit. See the [browser testing guide](docs/browser-testing.md) to run individual tests, inspect reports or update screenshots.
-
-To test the static release locally, install both browsers with `npx playwright install chromium webkit`, then run `npm run generate` followed by `npm run test:release`. The [release checks](playwright.release.config.ts) exercise the files in `.output/public/` before GitHub saves them for deployment.
+CI runs Chromium, Firefox, WebKit and Linux visual comparisons against a single static build. Use `npm run test:release` for focused homepage, payload and 404 checks. See the [browser testing guide](docs/browser-testing.md) to review reports or update screenshots.
 
 ## Deploy
 
-GitHub Actions tests `main` and publishes the verified static files to the [production branch](https://github.com/jaa134/My-Website-v4/tree/production). Hostinger follows that branch through its Git integration. CI then checks the live site. See the [deployment guide](docs/hostinger.md) for connection settings, release controls and rollback steps.
+Run `npm run build` followed by `npm run preview` to inspect the site at [127.0.0.1:4173](http://127.0.0.1:4173/).
+To use another port, run `PORT=4712 npm run preview`.
+
+After a push to `main` passes both CI jobs, GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/My-Website-v4/tree/production).
+Hostinger pulls that branch through its Git integration. CI then verifies the [live site](https://jacob-alspaw.com/).
+
+[CI commands and troubleshooting](docs/ci.md) · [Hosting guide](docs/hostinger.md) · [GitHub Actions](https://github.com/jaa134/My-Website-v4/actions/workflows/ci.yml)
 
 ### Other hosts
 
-Run `npm ci` first. Choose one build for your host. Both commands write to `.output/`, so deploy the result of the command you just ran.
-
-| Host                | Build command      | What to publish                                                                                     |
-| ------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| Static file hosting | `npm run generate` | Serve the contents of `.output/public/` at the domain root, including `_nuxt/` and `_payload.json`. |
-| Node.js server      | `npm run build`    | Copy the entire `.output/` directory and start `node .output/server/index.mjs` from its parent.     |
-
-On a static host, set the error document to `404.html` and return HTTP 404 for missing paths. The Node.js build handles this automatically.
-
-Use `npm run preview` after a server build to test it locally. The site references assets from the domain root. A host serving under a subdirectory needs those paths adjusted.
+Serve the contents of `.output/public/` at the domain root, including `_nuxt/` and `_payload.json`. Set the error document to `404.html` and return HTTP 404 for missing paths.
 
 ## Project structure
 
@@ -101,7 +102,8 @@ app/
 └── scene/           Scroll animation, Three.js satellite and globe pins
 docs/                Guides and README artwork
 public/              Illustrations, fonts, photos, audio and résumé
-scripts/             Orbit data generator and release tools
+hosting/             Static preview, publisher and verification tools
+scripts/             Orbit data generator
 tests/               Unit tests, browser tests, fixtures and reference screenshots
 ```
 

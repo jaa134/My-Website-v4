@@ -3,7 +3,9 @@ import { defineConfig } from "@playwright/test";
 const baseURL = "http://127.0.0.1:4173";
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
+
 const functional = /\/(e2e|accessibility)\/.*\.spec\.ts$/;
+const release = /\/release\/.*\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./tests",
@@ -13,11 +15,14 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 2,
   timeout: 45_000,
+
   expect: {
     timeout: 8000,
     toHaveScreenshot: { animations: "disabled", maxDiffPixelRatio: 0.001, scale: "css" },
   },
+
   reporter: [["list"], ["html", { open: "never" }]],
+
   use: {
     baseURL,
     viewport: desktop,
@@ -28,14 +33,16 @@ export default defineConfig({
     video: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+
   webServer: {
-    command: "node .output/server/index.mjs",
-    env: { HOST: "127.0.0.1", PORT: "4173" },
+    command: "npm run preview",
+    env: { PORT: "" },
     url: baseURL,
     reuseExistingServer: false,
   },
+
   projects: [
-    { name: "chromium", testMatch: functional, use: { browserName: "chromium" } },
+    { name: "chromium", testMatch: [functional, release], use: { browserName: "chromium" } },
     {
       name: "mobile",
       testMatch: functional,
@@ -44,14 +51,19 @@ export default defineConfig({
     { name: "firefox", testMatch: functional, use: { browserName: "firefox" } },
     {
       name: "webkit",
-      testMatch: functional,
+      testMatch: [functional, release],
       use: { browserName: "webkit", viewport: phone, isMobile: true, hasTouch: true },
     },
-    {
-      name: "visual",
-      testMatch: /\/visual\/.*\.spec\.ts$/,
-      snapshotPathTemplate: "{testDir}/visual/snapshots/{arg}{ext}",
-      use: { browserName: "chromium", deviceScaleFactor: 1 },
-    },
+    // The committed screenshots use the Linux fonts and browsers in the CI image.
+    ...(process.env.CI || process.env.PLAYWRIGHT_VISUAL === "1"
+      ? [
+          {
+            name: "visual",
+            testMatch: /\/visual\/.*\.spec\.ts$/,
+            snapshotPathTemplate: "{testDir}/visual/snapshots/{arg}{ext}",
+            use: { browserName: "chromium" as const, deviceScaleFactor: 1 },
+          },
+        ]
+      : []),
   ],
 });

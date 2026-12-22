@@ -1,26 +1,27 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 
-const publisher = fileURLToPath(new URL("../../scripts/publish-production.sh", import.meta.url));
-
+// Use an isolated bare remote and the actual publisher, including the generated .htaccess.
 function checkout(t) {
   const dir = mkdtempSync(join(tmpdir(), "portfolio-release-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
   const remote = join(dir, "remote.git");
   const cwd = join(dir, "source");
+  const output = join(dir, "outputs");
+
   const env = {
-    ...process.env,
+    PATH: process.env.PATH,
+    HOME: dir,
     GIT_AUTHOR_NAME: "Test",
     GIT_AUTHOR_EMAIL: "test@example.com",
     GIT_COMMITTER_NAME: "Test",
     GIT_COMMITTER_EMAIL: "test@example.com",
-    GIT_CONFIG_GLOBAL: "/dev/null",
+    GITHUB_OUTPUT: output,
   };
 
   const git = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
@@ -36,15 +37,16 @@ function checkout(t) {
   git("push", "-q", "origin", "HEAD:production");
 
   git("switch", "-q", "--orphan", "source");
-  mkdirSync(join(cwd, "scripts"));
-  cpSync(new URL("../../scripts/verify-release.mjs", import.meta.url), join(cwd, "scripts/verify-release.mjs"));
+  cpSync("hosting", join(cwd, "hosting"), { recursive: true });
   writeFileSync(join(cwd, ".gitignore"), ".output/\n");
   git("add", ".");
   git("commit", "-qm", "Source");
   git("push", "-q", "origin", "HEAD:main");
 
   const release = join(cwd, ".output/public");
+
   const files = {
+    "release.json": JSON.stringify({ commit: git("rev-parse", "HEAD"), builtAt: new Date().toISOString() }),
     "index.html":
       '<script src="/_nuxt/app.js"></script>/_payload.json?_b=build <a href="/documents/Alspaw-Jacob-Resume.pdf"> https://jacob-alspaw.com/art/portfolio.jpg',
     "_nuxt/app.js": "window.loaded = true",
@@ -62,21 +64,32 @@ function checkout(t) {
     writeFileSync(join(release, name), data);
   }
 
-  const publish = () =>
-    spawnSync("bash", [publisher], { cwd, env: { ...env, GITHUB_SHA: git("rev-parse", "HEAD") }, encoding: "utf8" });
+  const publish = (sha = git("rev-parse", "HEAD")) => {
+    rmSync(output, { force: true });
+
+    return spawnSync("bash", ["hosting/publish-production.sh"], {
+      cwd,
+      env: { ...env, GITHUB_SHA: sha },
+      encoding: "utf8",
+      timeout: 15000,
+    });
+  };
+
   const production = (...args) => git("--git-dir", remote, ...args, "production");
   const head = () => production("rev-parse");
 
-  return { git, publish, production, head, release, files };
+  return { git, publish, production, head, release, files, output };
 }
 
 test("a release adds only the 404 and manifest rules and preserves history and the source checkout", (t) => {
-  const { git, publish, production, head, files } = checkout(t);
+  const { git, publish, production, head, files, output } = checkout(t);
   const previous = head();
   const source = git("rev-parse", "HEAD");
 
   const result = publish();
+
   assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(output, "utf8").trim(), "production_sha=" + head());
   assert.deepEqual(production("ls-tree", "-r", "--name-only").split("\n"), [".htaccess", ...Object.keys(files)].sort());
   assert.equal(
     git("show", head() + ":.htaccess"),
@@ -86,29 +99,39 @@ test("a release adds only the 404 and manifest rules and preserves history and t
   assert.ok(production("log", "-1", "--format=%B").includes(source));
 
   const published = head();
+
   assert.equal(publish().status, 0);
+  assert.equal(readFileSync(output, "utf8").trim(), "production_sha=" + published);
   assert.equal(head(), published);
   assert.equal(git("status", "--porcelain"), "");
   assert.equal(git("rev-parse", "HEAD"), source);
 });
 
-test("an outdated source commit cannot replace a production release", (t) => {
+test("a mismatched checkout or outdated main cannot publish", (t) => {
   const { git, publish, head } = checkout(t);
   const previous = head();
+
+  assert.match(publish("wrong").stderr, /differs from the tested commit/);
 
   git("commit", "-qm", "Newer source", "--allow-empty");
   git("push", "-q", "origin", "HEAD:main");
   git("checkout", "-q", "--detach", "HEAD~");
 
   const result = publish();
+
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /newer commit/);
   assert.equal(head(), previous);
 });
 
-test("a release with host configuration, symlinks or missing assets never reaches production", (t) => {
+test("invalid assets, host configuration and symlinks never reach production", (t) => {
   const { publish, head, release } = checkout(t);
   const previous = head();
+
+  const empty = join(release, "empty.svg");
+  writeFileSync(empty, "");
+  assert.match(publish().stderr, /Empty release file/);
+  rmSync(empty);
 
   const config = join(release, ".htaccess");
   writeFileSync(config, "Server configuration");
@@ -123,4 +146,16 @@ test("a release with host configuration, symlinks or missing assets never reache
   rmSync(join(release, "_nuxt/app.js"));
   assert.notEqual(publish().status, 0);
   assert.equal(head(), previous);
+});
+
+test("the publisher refuses a different build even when the checkout is current", (t) => {
+  const { publish, release } = checkout(t);
+  const other = { commit: "a".repeat(40), builtAt: new Date().toISOString() };
+
+  writeFileSync(join(release, "release.json"), JSON.stringify(other));
+
+  const result = publish();
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /different source commit/);
 });
