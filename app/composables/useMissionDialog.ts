@@ -46,7 +46,8 @@ export function useMissionDialog(pause: () => OrbitPose | undefined) {
   }
 
   function endMission() {
-    if (!flight.value || location.hash !== missionHash) return;
+    // A close event queued by Back can arrive after Forward has reopened the dialog.
+    if (mission.value?.open || !flight.value || location.hash !== missionHash) return;
 
     if (launch) {
       // The same hashchange handler restores the launcher for Back, Escape and the close button.
