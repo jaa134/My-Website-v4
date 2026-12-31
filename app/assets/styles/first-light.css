@@ -1,0 +1,145 @@
+.lookout-intro {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-first-light] .lookout-intro {
+  display: block;
+  animation: first-light 2.25s both;
+}
+
+/* Show the journey’s night layers before the scroll controls finish loading. */
+[data-first-light] .story .scenery .blue-hour,
+[data-first-light] .story .scenery .specks {
+  display: block;
+  animation: first-light-fade-out 1s 0.5s ease-in-out both;
+}
+
+[data-first-light] .story .scenery .specks {
+  mask-image: linear-gradient(black 34%, transparent 53%);
+  animation-delay: 0.15s;
+}
+
+/* Keep the night landscape until the day image is ready. The sky and copy still animate. */
+[data-first-light] .ground:has(.dawn) :is(.blue-hour, .lookout-intro) {
+  animation-play-state: paused;
+}
+
+[data-first-light] .sunrise .dawn {
+  visibility: hidden;
+}
+
+/* Sunrise above the ridge */
+.lookout-intro .predawn {
+  animation: first-light-sky 1.22s 0.3s ease-in-out both;
+}
+
+.lookout-intro .afterglow {
+  animation: first-light-glow 1.52s both;
+}
+
+.lookout-intro .summit-light {
+  animation: first-light-glow 0.85s 0.5s both;
+}
+
+.lookout-intro .rising-sun {
+  animation: first-light-rise 1.24s 0.2s cubic-bezier(0.3, 0.1, 0.22, 1) both;
+}
+
+.lookout-intro .sun-flare {
+  animation: first-light-fade-out 0.5s 0.82s ease-in-out both;
+}
+
+.lookout-intro .high-clouds,
+[data-first-light] .ground .daylight,
+[data-first-light] .slope {
+  animation: first-light-fade-in 0.68s 0.84s ease both;
+}
+
+/* Reveal the name first. Keep interactive targets stationary while they fade in. */
+[data-first-light] .caption.intro :is(h1, p) {
+  animation: first-light-title 0.78s 1.28s ease-out both;
+}
+
+[data-first-light] .caption.intro h1 {
+  animation-delay: 1.09s;
+}
+
+[data-first-light] .caption.intro .link {
+  animation: first-light-fade-in 0.78s 1.42s ease-out both;
+}
+
+[data-first-light] .site-header,
+[data-first-light] .flight-controls {
+  animation: first-light-fade-in 0.65s 1.55s ease both;
+}
+
+@keyframes first-light-rise {
+  from {
+    transform: translate(17px, 195px);
+  }
+}
+
+@keyframes first-light-sky {
+  38% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(-540px);
+    opacity: 0;
+  }
+}
+
+@keyframes first-light-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  48% {
+    opacity: 1;
+  }
+}
+
+@keyframes first-light-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes first-light-fade-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes first-light-title {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 12px;
+  }
+}
+
+/* The startup script releases the scene when this animation ends. */
+@keyframes first-light {
+  0%,
+  63% {
+    opacity: 1;
+  }
+
+  84%,
+  100% {
+    opacity: 0;
+  }
+}

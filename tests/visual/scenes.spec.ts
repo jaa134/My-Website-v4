@@ -14,6 +14,7 @@ for (const { name, width, height, chapter, caption } of scenes) {
     // Use the site's own illustrated fallback in snapshots to avoid GPU differences.
     await page.addInitScript(() => Object.defineProperty(window, "WebGL2RenderingContext", { value: undefined }));
     await openSite(page, true);
+    await expect(page.locator(".lookout-intro")).toBeHidden();
     await page.addStyleTag({ content: ".flurries { visibility: hidden !important; }" });
 
     await page.evaluate(async (index) => {

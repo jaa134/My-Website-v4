@@ -85,7 +85,11 @@ The [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php
 
 ## Lookout and trail patches
 
-[LookoutLoader.vue](../app/components/scenery/LookoutLoader.vue) shows an illustrated sunrise if the opening artwork is still loading 350 ms after the component mounts. The loader and preload share [the image selection rules](../app/data/lookout.ts) with the backgrounds in [flight.css](../app/assets/styles/flight.css). Keep their media queries in sync. To preview the sunrise, disable the browser cache and throttle the network while opening the homepage at the top.
+[First Light](../app/components/scenery/FirstLight.vue) opens the first homepage visit in each tab with a 2.25-second sunrise. The [startup script](../app/scene/journey/firstLight.js) enables it before the first paint and hands control to the journey on a tap, scroll or keystroke. Direct links, reloads, history navigation and reduced motion skip it. To replay it, open the homepage in a fresh tab.
+
+The [animation timing](../app/assets/styles/first-light.css) coordinates the existing night and day layers. Its sky clips to the ridge in the original 1000 × 600 drawing, with the sun ending at (770, 201). Keep these aligned when updating the artwork.
+
+[LookoutLoader.vue](../app/components/scenery/LookoutLoader.vue) provides a fallback if the opening image is still loading 350 ms after the component mounts. During First Light, that fallback keeps the night landscape in place while the sky and text animate. A five-second limit releases the scene if the image stalls. The loader and preload share [the image selection rules](../app/data/lookout.ts) with the backgrounds in [flight.css](../app/assets/styles/flight.css). Keep their media queries in sync.
 
 Viewports wider than 16:9 use `day-wide.webp` and `night-wide.webp`. Both 5:1 panoramas extend the original 5:3 composition around a point 71% across the frame. Keep that anchor and the full height of the original artwork when editing either panorama so the smoke and goat stay aligned with the lookout and trail.
 

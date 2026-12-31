@@ -1,19 +1,92 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures/site";
 
-test("a slow lookout shows a non-blocking sunrise that respects reduced motion", async ({ page }) => {
+async function holdSunrise(page: Page) {
   let release!: () => void;
   const waiting = new Promise<void>((resolve) => {
     release = resolve;
   });
 
-  await page.route("**/art/day.webp", async (route) => {
+  await page.route("**/art/day*.webp", async (route) => {
     await waiting;
     await route.continue();
   });
 
-  const mark = page.locator(".loading-mark");
+  return release;
+}
+
+test("the sun rises over the lookout once per tab and reveals the name and navigation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const intro = page.locator(".lookout-intro");
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(intro).toBeVisible();
+  await expect(intro.locator(".rising-sun")).not.toHaveCSS("animation-name", "none");
+  await expect(intro).toBeHidden();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("banner")).toBeInViewport();
+  await expect(page.locator(".blue-hour")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".specks")).toHaveCSS("opacity", "0");
+
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-first-light");
+  await expect(intro).toBeHidden();
+});
+
+test("a slow image keeps the night landscape and the visitor can still skip the intro", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const release = await holdSunrise(page);
+  const intro = page.locator(".lookout-intro");
+
   try {
     await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(intro).toBeVisible();
+    await expect(page.locator(".blue-hour")).toHaveCSS("animation-play-state", "paused");
+    await expect(page.locator(".loading-mark")).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(intro).toBeHidden();
+    await expect(page.locator(".loading-mark")).toBeVisible();
+    await page.getByRole("link", { name: "View my work" }).click();
+    await expect(page).toHaveURL("/#experience");
+  } finally {
+    release();
+  }
+});
+
+test("scrolling during sunrise hands the scene over to the journey", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".lookout-intro")).toBeVisible();
+  await page.locator(".story.enabled").waitFor({ state: "attached" });
+
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight / 2, behavior: "instant" }));
+  await expect(page.locator("html")).not.toHaveAttribute("data-first-light");
+  await expect(page.locator(".blue-hour")).not.toHaveCSS("opacity", "0");
+  await expect(page.getByRole("banner")).toBeVisible();
+});
+
+test("direct links and saved motion preferences bypass the intro", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const intro = page.locator(".lookout-intro");
+
+  await page.goto("/#websites");
+  await expect(intro).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Websites." })).toBeInViewport();
+
+  await page.evaluate(() => localStorage.setItem("portfolio-motion", "false"));
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-first-light");
+  await expect(intro).toBeHidden();
+});
+
+test("a slow lookout shows a non-blocking sunrise that respects reduced motion", async ({ page }) => {
+  const release = await holdSunrise(page);
+  const mark = page.locator(".loading-mark");
+
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".lookout-intro")).toBeHidden();
     await expect(mark).toBeVisible();
     await expect(mark.locator(".sun")).toHaveCSS("animation-name", "none");
 
@@ -29,4 +102,14 @@ test("a slow lookout shows a non-blocking sunrise that respects reduced motion",
   }
 
   await expect(mark).toHaveCount(0);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false, reducedMotion: "no-preference" });
+
+  test("the homepage opens directly in daylight", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".lookout-intro")).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  });
 });

@@ -11,6 +11,8 @@
     class="landscape"
     aria-hidden="true"
   >
+    <FirstLight />
+
     <div class="daylight">
       <svg
         class="cloud far"
