@@ -89,7 +89,9 @@ The [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php
 
 On refresh, the URL takes priority. For example, `/#projects` returns to Projects even if the visitor scrolled farther down, and `/#top` returns to the sunrise. The [startup script](../app/scene/journey/startup.js) saves the vertical position in the tab’s `portfolio-scroll-y` session storage entry on `pagehide`. A refresh without a hash restores that position. If storage is unavailable, the browser handles that scroll.
 
-The animated journey changes the page height as it loads. [Lookout](../app/components/sections/Lookout.vue) waits for the final layout before [positioning the page](../app/composables/useSectionLink.ts) and drawing the first frame. When the browser might briefly show the wrong section, the page stays hidden until it reaches the destination or 1.5 seconds elapse. If the app fails to load, the static page remains accessible.
+The startup script reserves the journey’s height using the same [CSS rule](../app/assets/styles/flight.css) as the animation. Sections below it can appear with a solid header before Vue loads. Project and passport bookmarks hide only the controls and content that depend on the selected entry. The static page becomes available after 1.5 seconds if the app stalls.
+
+[Lookout](../app/components/sections/Lookout.vue) waits for fonts to settle before [confirming the position](../app/composables/useSectionLink.ts) and drawing the first frame. The [refresh tests](../tests/e2e/refresh.spec.ts) pause the JavaScript bundle to check what visitors see before this step.
 
 The [animation timing](../app/assets/styles/first-light.css) coordinates the existing night and day layers. Its sky clips to the ridge in the original 1000 × 600 drawing, with the sun ending at (770, 201). Keep these aligned when updating the artwork.
 

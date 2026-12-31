@@ -2,7 +2,7 @@
   import { trips } from "~/data/trips";
 
   const { progress, stamp } = useExpedition();
-  const { index: page, current: entry, select } = useSectionLink("passport", trips);
+  const { index: page, current: entry, select, hasNavigated } = useSectionLink("passport", trips);
   const stamped = computed(() => progress.value.stamps.includes(entry.value.id));
 
   function choose(id: string) {
@@ -52,6 +52,7 @@
           <div class="photo">
             <img
               :key="entry.id"
+              :class="{ flip: hasNavigated }"
               :src="'/photos/' + entry.id + '.webp'"
               :alt="entry.alt"
               :style="{ objectPosition: entry.photoPosition ?? 'center 44%' }"
@@ -131,6 +132,11 @@
 </template>
 
 <style scoped>
+  html[data-restoring="bookmark"] .atlas,
+  html[data-restoring="bookmark"] .stamps {
+    visibility: hidden;
+  }
+
   .passport {
     position: relative;
     background: linear-gradient(125deg, #d4e7d9ed, #eff2dbed), url("/art/grain.png"), #e9efdc;
@@ -221,6 +227,9 @@
     height: clamp(230px, 22vw, 345px);
     object-fit: cover;
     object-position: center 44%;
+  }
+
+  .photo img.flip {
     animation: flip 0.4s ease-out;
   }
 

@@ -12,14 +12,26 @@
   const savedY = isReload ? readPosition() : null;
   const wasScrolled = savedY > 0;
   const startsAtTop = location.hash ? location.hash === "#top" : !wasScrolled;
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  const animateJourney = motionEnabled();
 
   let restoringTop = false;
   if (isReload && (location.hash || savedY !== null)) deferBrowserRestoration();
-  if (wasScrolled && !location.hash) root.dataset.resumeY = String(savedY);
 
   // Even #top can briefly show the old section when refreshed farther down.
-  if (!startsAtTop || wasScrolled) hideUntilPositioned();
-  if (startsAtTop && navigationType !== "back_forward") playSunrise();
+  if (!startsAtTop || wasScrolled) preparePosition();
+  if (startsAtTop && animateJourney && motion.matches && navigationType !== "back_forward") playSunrise();
+
+  function motionEnabled() {
+    try {
+      const saved = localStorage.getItem("portfolio-motion");
+      if (saved !== null) return saved === "true";
+    } catch {
+      // Follow the device motion preference when storage is unavailable.
+    }
+
+    return motion.matches;
+  }
 
   function savePosition() {
     try {
@@ -59,22 +71,63 @@
     });
   }
 
-  function hideUntilPositioned() {
-    root.dataset.restoring = "";
+  function preparePosition() {
+    root.dataset.restoring = "pending";
 
-    // Reveal the static page even if the app fails to load.
-    window.setTimeout(() => delete root.dataset.restoring, 1500);
+    if (!startsAtTop) {
+      if (!location.hash) root.dataset.resumeY = String(savedY);
+
+      // Reserve the final height so an article can paint before the animation bundle loads.
+      if (animateJourney) root.dataset.reserveJourney = "";
+
+      // The first frame may run before or after the parser reaches the destination.
+      requestAnimationFrame(showArticle);
+      document.addEventListener("readystatechange", showArticle, { once: true });
+    }
+
+    window.setTimeout(revealStaticPage, 1500);
+  }
+
+  // The articles are already in the HTML. Only a mid-journey frame needs the renderer.
+  function showArticle() {
+    if (root.dataset.restoring !== "pending" || !document.body) return;
+
+    if (location.hash) {
+      const [id] = location.hash.slice(1).split("/");
+      const section = document.getElementById(id);
+      if (!section) return;
+
+      section.scrollIntoView({ behavior: "instant" });
+    } else {
+      const story = document.getElementById("top");
+      const header = document.querySelector("header");
+      if (!story || !header || savedY < story.offsetHeight - header.offsetHeight - 1) return;
+
+      window.scrollTo({ top: savedY, behavior: "instant" });
+      if (window.scrollY < savedY - 1 && document.readyState === "loading") return;
+    }
+
+    // Nested links need Vue to select the requested demo or destination.
+    root.dataset.restoring = location.hash.includes("/") ? "bookmark" : "content";
+  }
+
+  // A slow or failed bundle must not leave a hidden page or an empty scroll journey.
+  function revealStaticPage() {
+    if (!root.dataset.restoring) return;
+
+    const story = document.getElementById("top");
+    const reading = root.dataset.restoring !== "pending" && root.hasAttribute("data-reserve-journey");
+    const bottom = reading ? story?.getBoundingClientRect().bottom : undefined;
+
+    delete root.dataset.reserveJourney;
+    delete root.dataset.restoring;
+
+    // Keep the article stationary as the static lookout shrinks to a single screen.
+    if (bottom !== undefined) window.scrollTo({ top: story.offsetHeight - bottom, behavior: "instant" });
   }
 
   function playSunrise() {
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-    if (!motion.matches || (window.scrollY && !restoringTop)) return;
-
-    try {
-      if (localStorage.getItem("portfolio-motion") === "false") return;
-    } catch {
-      // Follow the device motion preference when storage is unavailable.
-    }
+    if (window.scrollY && !restoringTop) return;
 
     const events = new AbortController();
     const options = { passive: true, signal: events.signal };

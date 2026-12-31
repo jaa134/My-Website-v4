@@ -12,7 +12,7 @@
     campus: CampusDemo,
   } satisfies Record<Exclude<ProjectId, "alarm">, Component>;
 
-  const { current: selectedProject, select: selectProject } = useSectionLink("projects", projects);
+  const { current: selectedProject, select: selectProject, hasNavigated } = useSectionLink("projects", projects);
 
   const alarmSilenced = ref(false);
 
@@ -81,6 +81,7 @@
         <div
           :key="selectedProject.id"
           class="demo"
+          :class="{ present: hasNavigated }"
         >
           <div
             v-if="selectedProject.id === 'alarm'"
@@ -103,6 +104,11 @@
   .bench {
     background: #092e32;
     color: #fff2d5;
+  }
+
+  html[data-restoring="bookmark"] .choices,
+  html[data-restoring="bookmark"] .exhibit {
+    visibility: hidden;
   }
 
   .choices {
@@ -145,6 +151,10 @@
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.3s;
+  }
+
+  html[data-restoring] .choices button::after {
+    transition: none;
   }
 
   .choices button[aria-pressed="true"]::after {
@@ -193,6 +203,9 @@
     place-items: center;
     width: 100%;
     min-width: 0;
+  }
+
+  .demo.present {
     animation: present 0.48s ease-out;
   }
 

@@ -53,7 +53,7 @@ html {
 }
 
 /* Keep the layout measurable without flashing the lookout above the destination. */
-html[data-restoring] body {
+html[data-restoring="pending"] body {
   opacity: 0;
 }
 

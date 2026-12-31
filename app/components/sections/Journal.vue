@@ -13,9 +13,13 @@
   const photo = ref<PhotoId>(notes[0].img);
   const current = computed(() => notes.findIndex((note) => note.img === photo.value));
   const entry = computed(() => notes[current.value] ?? notes[0]);
+  const hasBrowsed = ref(false);
 
   // Count the opening photo when the visitor begins browsing the album.
-  watch(photo, (next, previous) => viewPhotos(previous, next));
+  watch(photo, (next, previous) => {
+    hasBrowsed.value = true;
+    viewPhotos(previous, next);
+  });
 
   let startX = 0,
     startY = 0;
@@ -127,6 +131,7 @@
         >
           <img
             :key="entry.img"
+            :class="{ develop: hasBrowsed }"
             :src="'/photos/' + entry.img + '.webp'"
             :alt="entry.alt"
             loading="lazy"
@@ -405,6 +410,9 @@
     width: 100%;
     aspect-ratio: 1.4;
     object-fit: cover;
+  }
+
+  figure img.develop {
     animation: develop 0.38s ease-out;
   }
 

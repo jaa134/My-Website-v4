@@ -35,6 +35,12 @@
   background: linear-gradient(#03121a99, transparent);
 }
 
+html[data-restoring] .site-header {
+  transition: none;
+}
+
+html[data-restoring="content"] .site-header,
+html[data-restoring="bookmark"] .site-header,
 .site-header.paper,
 .site-header.open {
   background: var(--paper);

@@ -14,6 +14,7 @@ export function restoreInitialPosition() {
   const root = document.documentElement;
   const [section] = location.hash.slice(1).split("/");
 
+  delete root.dataset.reserveJourney;
   if (section) {
     focusLinkedSection(section);
   } else if (root.dataset.resumeY) {
@@ -21,12 +22,17 @@ export function restoreInitialPosition() {
   }
 
   delete root.dataset.resumeY;
-  delete root.dataset.restoring;
+
+  // Keep the solid header until Vue has applied the theme for the restored position.
+  if (root.dataset.restoring) requestAnimationFrame(() => delete root.dataset.restoring);
 }
 
 export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]]>(section: LinkedSection, entries: T) {
   const index = ref(0);
   const current = computed<T[number]>(() => entries[index.value] ?? entries[0]);
+
+  // Only animate changes after the initial bookmark has been applied.
+  const hasNavigated = ref(false);
 
   const anchor = "#" + section;
   const prefix = anchor + "/";
@@ -35,10 +41,11 @@ export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]
     const item = entries[next];
     if (!item) return;
 
+    if (next !== index.value) hasNavigated.value = true;
     index.value = next;
-    const hash = prefix + item.slug;
 
     // Keep the controls in place when switching demos or spinning the globe.
+    const hash = prefix + item.slug;
     if (location.hash !== hash) history.pushState(null, "", hash);
   }
 
@@ -56,8 +63,10 @@ export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]
     const match = entries.findIndex((item) => item.slug === slug);
     index.value = Math.max(0, match);
 
-    // Back and Forward can replace a demo with one of a different height.
     if (!event) return;
+    hasNavigated.value = true;
+
+    // Back and Forward can replace a demo with one of a different height.
     await nextTick();
     if (location.hash === hash) focusLinkedSection(section);
   }
@@ -69,5 +78,5 @@ export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]
 
   onBeforeUnmount(() => window.removeEventListener("hashchange", restore));
 
-  return { index, current, select };
+  return { index, current, select, hasNavigated };
 }
