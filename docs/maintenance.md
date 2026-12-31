@@ -91,7 +91,7 @@ On refresh, the URL takes priority. For example, `/#projects` returns to Project
 
 The startup script reserves the journey’s height using the same [CSS rule](../app/assets/styles/flight.css) as the animation. Sections below it can appear with a solid header before Vue loads. Project and passport bookmarks hide only the controls and content that depend on the selected entry. The static page becomes available after 1.5 seconds if the app stalls.
 
-[Lookout](../app/components/sections/Lookout.vue) waits for fonts to settle before [confirming the position](../app/composables/useSectionLink.ts) and drawing the first frame. The [refresh tests](../tests/e2e/refresh.spec.ts) pause the JavaScript bundle to check what visitors see before this step.
+[Lookout](../app/components/sections/Lookout.vue) signals `portfolio:journey-ready` once the layout has settled and before drawing its first frame. The startup script then confirms the destination unless the visitor has already interacted with the page. The [refresh tests](../tests/e2e/refresh.spec.ts) pause the app bundle to check the first view and verify that scrolling and keyboard focus survive startup.
 
 The [animation timing](../app/assets/styles/first-light.css) coordinates the existing night and day layers. Its sky clips to the ridge in the original 1000 × 600 drawing, with the sun ending at (770, 201). Keep these aligned when updating the artwork.
 

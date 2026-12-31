@@ -3,7 +3,7 @@
   import type { startJourney, HeaderTheme } from "~/scene/journey/journey";
 
   const props = defineProps<{ motion: boolean | null }>();
-  const emit = defineEmits<{ ready: []; theme: [mode: HeaderTheme]; launch: [event: MouseEvent] }>();
+  const emit = defineEmits<{ theme: [mode: HeaderTheme]; launch: [event: MouseEvent] }>();
 
   const story = ref<HTMLElement>();
   const step = ref(0);
@@ -76,12 +76,19 @@
     const animation = motion ? await import("~/scene/journey/journey").catch(() => null) : null;
     if (token !== version) return;
 
-    const previousBottom = initialized ? root.getBoundingClientRect().bottom : null;
+    const previous = root.getBoundingClientRect();
     journey?.destroy();
     journey = undefined;
     step.value = 0;
     active.value = Boolean(animation);
     await nextTick();
+    if (token !== version) return;
+
+    // A motion toggle or a late bundle can replace the shorter static lookout.
+    // Preserve the article only when the height actually changed.
+    if (isPastLookout(previous.bottom) && root.offsetHeight !== Math.round(previous.height)) {
+      window.scrollTo({ top: root.offsetHeight - previous.bottom, behavior: "instant" });
+    }
 
     // Font swaps can move the linked section while the journey expands.
     if (!initialized && document.documentElement.hasAttribute("data-restoring")) {
@@ -89,13 +96,10 @@
     }
     if (token !== version) return;
 
-    if (previousBottom === null) {
-      // Position the page before the journey draws its first frame.
+    if (!initialized) {
+      // Let the pre-paint script settle the scroll position before the first draw.
       initialized = true;
-      emit("ready");
-    } else if (isPastLookout(previousBottom)) {
-      // Keep the same article in view when the visitor toggles motion.
-      window.scrollTo({ top: root.offsetHeight - previousBottom, behavior: "instant" });
+      document.dispatchEvent(new Event("portfolio:journey-ready"));
     }
 
     if (!animation) return updateStaticHeader();

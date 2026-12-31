@@ -8,10 +8,12 @@
   if (location.hash === "#mission-control") return;
 
   // A link always wins. Only a reload without a hash resumes the saved position.
+  const [section, bookmark] = location.hash.slice(1).split("/");
   const isReload = navigationType === "reload";
   const savedY = isReload ? readPosition() : null;
   const wasScrolled = savedY > 0;
-  const startsAtTop = location.hash ? location.hash === "#top" : !wasScrolled;
+  const startsAtTop = section ? section === "top" : !wasScrolled;
+
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const animateJourney = motionEnabled();
 
@@ -44,7 +46,8 @@
   function readPosition() {
     try {
       const saved = sessionStorage.getItem(scrollKey);
-      return saved === null ? null : Number(saved);
+      const position = Number(saved);
+      return saved !== null && Number.isFinite(position) && position >= 0 ? position : null;
     } catch {
       return null;
     }
@@ -74,41 +77,67 @@
   function preparePosition() {
     root.dataset.restoring = "pending";
 
-    if (!startsAtTop) {
-      if (!location.hash) root.dataset.resumeY = String(savedY);
+    // Keep the visitor's new position and focus if they act before the app is ready.
+    const inputs = new AbortController();
+    const options = { passive: true, signal: inputs.signal };
 
+    for (const event of ["pointerdown", "keydown", "wheel", "touchmove", "hashchange"]) {
+      window.addEventListener(event, interrupt, options);
+    }
+
+    const fallback = window.setTimeout(revealStaticPage, 1500);
+    document.addEventListener("portfolio:journey-ready", finishPositioning, { once: true });
+
+    if (!startsAtTop) {
       // Reserve the final height so an article can paint before the animation bundle loads.
       if (animateJourney) root.dataset.reserveJourney = "";
-
-      // The first frame may run before or after the parser reaches the destination.
       requestAnimationFrame(showArticle);
       document.addEventListener("readystatechange", showArticle, { once: true });
     }
 
-    window.setTimeout(revealStaticPage, 1500);
-  }
-
-  // The articles are already in the HTML. Only a mid-journey frame needs the renderer.
-  function showArticle() {
-    if (root.dataset.restoring !== "pending" || !document.body) return;
-
-    if (location.hash) {
-      const [id] = location.hash.slice(1).split("/");
-      const section = document.getElementById(id);
-      if (!section) return;
-
-      section.scrollIntoView({ behavior: "instant" });
-    } else {
-      const story = document.getElementById("top");
-      const header = document.querySelector("header");
-      if (!story || !header || savedY < story.offsetHeight - header.offsetHeight - 1) return;
-
-      window.scrollTo({ top: savedY, behavior: "instant" });
-      if (window.scrollY < savedY - 1 && document.readyState === "loading") return;
+    function interrupt() {
+      restoringTop = false;
+      inputs.abort();
     }
 
-    // Nested links need Vue to select the requested demo or destination.
-    root.dataset.restoring = location.hash.includes("/") ? "bookmark" : "content";
+    // The first frame can run before the parser reaches the destination.
+    function showArticle() {
+      if (inputs.signal.aborted || root.dataset.restoring !== "pending" || !document.body) return;
+      if (positionPage("preview")) root.dataset.restoring = bookmark ? "bookmark" : "content";
+    }
+
+    function finishPositioning() {
+      window.clearTimeout(fallback);
+      delete root.dataset.reserveJourney;
+
+      if (!inputs.signal.aborted) positionPage("ready");
+      inputs.abort();
+
+      // Keep the solid header until Vue has applied the restored theme.
+      requestAnimationFrame(() => delete root.dataset.restoring);
+    }
+  }
+
+  // Both the initial HTML and the final layout use the same destination.
+  function positionPage(phase) {
+    if (section) {
+      const target = document.getElementById(section);
+      if (!target) return false;
+
+      target.scrollIntoView({ behavior: "instant" });
+      if (phase === "ready") target.focus({ preventScroll: true });
+      return true;
+    }
+
+    // Only the journey renderer can show a saved frame within the animation.
+    if (phase === "preview") {
+      const story = document.getElementById("top");
+      const header = document.querySelector("header");
+      if (!story || !header || savedY < story.offsetHeight - header.offsetHeight - 1) return false;
+    }
+
+    window.scrollTo({ top: savedY, behavior: "instant" });
+    return window.scrollY >= savedY - 1 || document.readyState !== "loading";
   }
 
   // A slow or failed bundle must not leave a hidden page or an empty scroll journey.

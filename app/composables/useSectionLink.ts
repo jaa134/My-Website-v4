@@ -9,24 +9,6 @@ function focusLinkedSection(section: string) {
   target.focus({ preventScroll: true });
 }
 
-// Called once, after the journey has its final height and before its first frame.
-export function restoreInitialPosition() {
-  const root = document.documentElement;
-  const [section] = location.hash.slice(1).split("/");
-
-  delete root.dataset.reserveJourney;
-  if (section) {
-    focusLinkedSection(section);
-  } else if (root.dataset.resumeY) {
-    window.scrollTo({ top: Number(root.dataset.resumeY), behavior: "instant" });
-  }
-
-  delete root.dataset.resumeY;
-
-  // Keep the solid header until Vue has applied the theme for the restored position.
-  if (root.dataset.restoring) requestAnimationFrame(() => delete root.dataset.restoring);
-}
-
 export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]]>(section: LinkedSection, entries: T) {
   const index = ref(0);
   const current = computed<T[number]>(() => entries[index.value] ?? entries[0]);

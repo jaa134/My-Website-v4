@@ -131,6 +131,7 @@ async function inspectBeforeStartup(page: Page, inspect: () => Promise<void>) {
 
   await page.waitForLoadState("load");
   await page.locator(".story.enabled").waitFor({ state: "attached" });
+  await expect(page.locator("html")).not.toHaveAttribute("data-restoring");
 }
 
 for (const url of ["/", "/#experience"]) {
@@ -161,6 +162,30 @@ for (const url of ["/", "/#experience"]) {
 
     await inspectBeforeStartup(page, expectArticle);
     await expectArticle();
+  });
+
+  test(`${url} respects scrolling and keyboard focus while the app loads`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(url);
+    await page.locator(".story.enabled").waitFor({ state: "attached" });
+
+    const article = page.locator("#experience");
+    await article.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+
+    const job = article.locator("summary").first();
+    let position = 0;
+
+    await inspectBeforeStartup(page, async () => {
+      await job.focus();
+      await page.keyboard.press("PageDown");
+      await expect.poll(() => article.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(0);
+      position = await page.evaluate(() => window.scrollY);
+    });
+
+    await expect(job).toBeFocused();
+
+    // PageDown may keep scrolling as the bundle loads, but the page must not jump back.
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(position - 1);
   });
 }
 

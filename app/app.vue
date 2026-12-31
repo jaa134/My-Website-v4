@@ -43,7 +43,6 @@
       <Lookout
         ref="lookout"
         :motion="ready ? motion : null"
-        @ready="restoreInitialPosition"
         @theme="theme = $event"
         @launch="launchMission"
       />
