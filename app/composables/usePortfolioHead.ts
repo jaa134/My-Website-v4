@@ -1,9 +1,9 @@
 import { lookoutImages } from "~/data/lookout";
-import firstLight from "~/scene/journey/firstLight.js?raw";
+import startup from "~/scene/journey/startup.js?raw";
 
 export function usePortfolioHead() {
-  // The sunrise must be selected before the browser paints the daylight scene.
-  if (import.meta.server) useServerHead({ script: [{ innerHTML: firstLight }] });
+  // Choose the opening scene or restore a bookmark before the browser paints.
+  if (import.meta.server) useServerHead({ script: [{ innerHTML: startup }] });
 
   const site = "https://jacob-alspaw.com/";
   const socialImage = site + "art/portfolio.jpg";

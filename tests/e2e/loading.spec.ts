@@ -15,7 +15,7 @@ async function holdSunrise(page: Page) {
   return release;
 }
 
-test("the sun rises over the lookout once per tab and reveals the name and navigation", async ({ page }) => {
+test("the sunrise reveals the name and navigation and replays on a refresh at the top", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const intro = page.locator(".lookout-intro");
 
@@ -29,9 +29,29 @@ test("the sun rises over the lookout once per tab and reveals the name and navig
   await expect(page.locator(".blue-hour")).toHaveCSS("opacity", "0");
   await expect(page.locator(".specks")).toHaveCSS("opacity", "0");
 
-  await page.goto("/");
-  await expect(page.locator("html")).not.toHaveAttribute("data-first-light");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(intro).toBeVisible();
+  await intro.dispatchEvent("pointerdown", { pointerType: "touch" });
   await expect(intro).toBeHidden();
+});
+
+test("another homepage visit replays the sunrise but Back and Forward skip it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const intro = page.locator(".lookout-intro");
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(intro).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await expect(intro).toBeVisible();
+
+  // Check immediately. Waiting for the intro to disappear would also pass if it replayed.
+  await page.goBack();
+  expect(await intro.isVisible()).toBe(false);
+
+  await page.goForward();
+  expect(await intro.isVisible()).toBe(false);
 });
 
 test("a slow image keeps the night landscape and the visitor can still skip the intro", async ({ page }) => {

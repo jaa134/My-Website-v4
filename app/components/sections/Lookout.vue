@@ -8,7 +8,10 @@
   const story = ref<HTMLElement>();
   const step = ref(0);
   const active = ref(false);
+
   let journey: ReturnType<typeof startJourney> | undefined;
+  let initialized = false;
+  let version = 0;
 
   defineExpose({ pause: () => journey?.pause() });
 
@@ -47,64 +50,73 @@
     } else journey?.go(step.value + 1);
   }
 
-  function headerHeight() {
-    return document.querySelector("header")?.offsetHeight || 80;
+  function isPastLookout(bottom: number) {
+    const headerHeight = document.querySelector("header")?.offsetHeight || 80;
+    return bottom <= headerHeight + 1;
   }
 
-  function normalHeader() {
-    if (!active.value && story.value)
-      emit("theme", story.value.getBoundingClientRect().bottom <= headerHeight() + 1 ? "paper" : "sun");
+  function updateStaticHeader() {
+    if (active.value || !story.value) return;
+
+    const bottom = story.value.getBoundingClientRect().bottom;
+    emit("theme", isPastLookout(bottom) ? "paper" : "sun");
   }
 
-  let version = 0;
+  function updateChapter(chapter: number, theme: HeaderTheme) {
+    step.value = chapter;
+    emit("theme", theme);
+  }
 
-  async function configure() {
-    const token = ++version;
+  async function configureJourney(motion: boolean | null) {
     const root = story.value;
-    if (!root || props.motion === null) return;
+    if (!root || motion === null) return;
 
-    let offset = root.getBoundingClientRect().bottom;
+    // A newer motion setting or unmount supersedes any pending setup.
+    const token = ++version;
+    const animation = motion ? await import("~/scene/journey/journey").catch(() => null) : null;
+    if (token !== version) return;
+
+    const previousBottom = initialized ? root.getBoundingClientRect().bottom : null;
     journey?.destroy();
     journey = undefined;
     step.value = 0;
-    active.value = false;
-
-    if (props.motion) {
-      try {
-        const { startJourney } = await import("~/scene/journey/journey");
-        if (token !== version) return;
-
-        offset = root.getBoundingClientRect().bottom;
-        active.value = true;
-        await nextTick();
-        if (token !== version) return;
-
-        journey = startJourney(root, (n, mode) => {
-          step.value = n;
-          emit("theme", mode);
-        });
-      } catch {
-        active.value = false;
-      }
-    }
-
+    active.value = Boolean(animation);
     await nextTick();
+
+    // Font swaps can move the linked section while the journey expands.
+    if (!initialized && document.documentElement.hasAttribute("data-restoring")) {
+      await document.fonts.ready;
+    }
     if (token !== version) return;
 
-    // Preserve the same article on screen if the visitor changes motion settings.
-    if (offset <= headerHeight() + 1) window.scrollTo({ top: root.offsetHeight - offset, behavior: "instant" });
-    normalHeader();
-    emit("ready");
+    if (previousBottom === null) {
+      // Position the page before the journey draws its first frame.
+      initialized = true;
+      emit("ready");
+    } else if (isPastLookout(previousBottom)) {
+      // Keep the same article in view when the visitor toggles motion.
+      window.scrollTo({ top: root.offsetHeight - previousBottom, behavior: "instant" });
+    }
+
+    if (!animation) return updateStaticHeader();
+
+    try {
+      journey = animation.startJourney(root, updateChapter);
+    } catch {
+      active.value = false;
+      await nextTick();
+      updateStaticHeader();
+    }
   }
 
   onMounted(() => {
-    window.addEventListener("scroll", normalHeader, { passive: true });
-    watch(() => props.motion, configure, { immediate: true });
+    window.addEventListener("scroll", updateStaticHeader, { passive: true });
+    watch(() => props.motion, configureJourney, { immediate: true });
   });
 
   onBeforeUnmount(() => {
     ++version;
-    window.removeEventListener("scroll", normalHeader);
+    window.removeEventListener("scroll", updateStaticHeader);
     journey?.destroy();
   });
 </script>

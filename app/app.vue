@@ -43,7 +43,7 @@
       <Lookout
         ref="lookout"
         :motion="ready ? motion : null"
-        @ready.once="focusLinkedSection"
+        @ready="restoreInitialPosition"
         @theme="theme = $event"
         @launch="launchMission"
       />

@@ -1,16 +1,28 @@
 type LinkedSection = "projects" | "passport";
+type LinkedEntry = { slug: string };
 
-// The animated introduction changes the page height. Position an initial link once that layout is ready.
-export function focusLinkedSection() {
-  const section = location.hash.match(/^#(projects|passport)\//)?.[1];
-  if (!section) return;
-
+function focusLinkedSection(section: string) {
   const target = document.getElementById(section);
-  target?.scrollIntoView({ behavior: "instant" });
-  target?.focus({ preventScroll: true });
+  if (!target) return;
+
+  target.scrollIntoView({ behavior: "instant" });
+  target.focus({ preventScroll: true });
 }
 
-type LinkedEntry = { slug: string };
+// Called once, after the journey has its final height and before its first frame.
+export function restoreInitialPosition() {
+  const root = document.documentElement;
+  const [section] = location.hash.slice(1).split("/");
+
+  if (section) {
+    focusLinkedSection(section);
+  } else if (root.dataset.resumeY) {
+    window.scrollTo({ top: Number(root.dataset.resumeY), behavior: "instant" });
+  }
+
+  delete root.dataset.resumeY;
+  delete root.dataset.restoring;
+}
 
 export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]]>(section: LinkedSection, entries: T) {
   const index = ref(0);
@@ -39,16 +51,15 @@ export function useSectionLink<T extends readonly [LinkedEntry, ...LinkedEntry[]
     }
 
     if (!hash.startsWith(prefix)) return;
+
     const slug = hash.slice(prefix.length);
-    index.value = Math.max(
-      0,
-      entries.findIndex((item) => item.slug === slug),
-    );
-    if (!event) return;
+    const match = entries.findIndex((item) => item.slug === slug);
+    index.value = Math.max(0, match);
 
     // Back and Forward can replace a demo with one of a different height.
+    if (!event) return;
     await nextTick();
-    if (location.hash === hash) focusLinkedSection();
+    if (location.hash === hash) focusLinkedSection(section);
   }
 
   onMounted(() => {

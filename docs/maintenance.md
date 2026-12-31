@@ -85,7 +85,11 @@ The [CelesTrak GP](https://celestrak.org/NORAD/documentation/gp-data-formats.php
 
 ## Lookout and trail patches
 
-[First Light](../app/components/scenery/FirstLight.vue) opens the first homepage visit in each tab with a 2.25-second sunrise. The [startup script](../app/scene/journey/firstLight.js) enables it before the first paint and hands control to the journey on a tap, scroll or keystroke. Direct links, reloads, history navigation and reduced motion skip it. To replay it, open the homepage in a fresh tab.
+[First Light](../app/components/scenery/FirstLight.vue) plays a 2.25-second sunrise on each visit or refresh at the top, including `/#top`. A tap, scroll or keystroke skips it immediately. Links to other sections, Back and Forward navigation, and reduced motion bypass the intro.
+
+On refresh, the URL takes priority. For example, `/#projects` returns to Projects even if the visitor scrolled farther down, and `/#top` returns to the sunrise. The [startup script](../app/scene/journey/startup.js) saves the vertical position in the tab’s `portfolio-scroll-y` session storage entry on `pagehide`. A refresh without a hash restores that position. If storage is unavailable, the browser handles that scroll.
+
+The animated journey changes the page height as it loads. [Lookout](../app/components/sections/Lookout.vue) waits for the final layout before [positioning the page](../app/composables/useSectionLink.ts) and drawing the first frame. When the browser might briefly show the wrong section, the page stays hidden until it reaches the destination or 1.5 seconds elapse. If the app fails to load, the static page remains accessible.
 
 The [animation timing](../app/assets/styles/first-light.css) coordinates the existing night and day layers. Its sky clips to the ridge in the original 1000 × 600 drawing, with the sun ending at (770, 201). Keep these aligned when updating the artwork.
 

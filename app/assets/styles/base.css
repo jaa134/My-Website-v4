@@ -52,6 +52,11 @@ html {
   scroll-padding-top: var(--edge);
 }
 
+/* Keep the layout measurable without flashing the lookout above the destination. */
+html[data-restoring] body {
+  opacity: 0;
+}
+
 body,
 h1,
 h2,
