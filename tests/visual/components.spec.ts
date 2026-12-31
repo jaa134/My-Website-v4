@@ -20,9 +20,9 @@ test("PiClock artwork", async ({ page }) => {
   await openSite(page);
   await selectProject(page, "PiClock");
 
-  const object = page.locator(".exhibit .object");
-  await object.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await expect(object).toHaveScreenshot("piclock.png");
+  const demo = page.locator("#projects .demo");
+  await demo.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(demo).toHaveScreenshot("piclock.png");
 });
 
 test("CWRUded building layers", async ({ page }) => {

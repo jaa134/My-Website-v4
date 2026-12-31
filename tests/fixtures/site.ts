@@ -25,7 +25,9 @@ export async function openSite(page: Page, motion = false) {
 }
 
 export async function selectProject(page: Page, name: string) {
-  const choice = page.getByRole("group", { name: "Choose a project" }).getByRole("button", { name: new RegExp(name) });
+  const choices = page.getByRole("group", { name: "Choose a project" });
+  const choice = choices.getByRole("button", { name, exact: true });
+
   await choice.click();
   await expect(choice).toHaveAttribute("aria-pressed", "true");
 }

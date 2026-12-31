@@ -1,38 +1,23 @@
 <script setup lang="ts">
   import type { Component } from "vue";
-  import { OrbitReplay } from "#components";
+  import { CampusDemo, ClockArt, MemoryAlarm, MusicDeck, OrbitReplay } from "#components";
   import { projects } from "~/data/projects";
 
-  // PiClock has controls in the article and artwork in the display.
   type ProjectId = (typeof projects)[number]["id"];
-  const load = {
-    alarm: () => import("~/components/projects/piclock/MemoryAlarm.vue"),
-    clock: () => import("~/components/projects/piclock/ClockArt.vue"),
-    music: () => import("~/components/projects/synchrony/MusicDeck.vue"),
-    campus: () => import("~/components/projects/cwruded/CampusDemo.vue"),
-  };
 
-  const MemoryAlarm = defineAsyncComponent(load.alarm);
-  const ClockArt = defineAsyncComponent(load.clock);
-
+  // PiClock uses both columns, so its controls and clock render separately below.
   const demos = {
     orbit: OrbitReplay,
-    music: defineAsyncComponent(load.music),
-    campus: defineAsyncComponent(load.campus),
+    music: MusicDeck,
+    campus: CampusDemo,
   } satisfies Record<Exclude<ProjectId, "alarm">, Component>;
 
-  // Warm only the demo the visitor is pointing at. A click can retry a failed preload.
-  function prepare(id: ProjectId) {
-    if (id === "orbit" || id === current.value.id) return;
-    void load[id]().catch(() => {});
-    if (id === "alarm") void load.clock().catch(() => {});
-  }
+  const { current: selectedProject, select: selectProject } = useSectionLink("projects", projects);
 
-  const { index, current, select } = useSectionLink("projects", projects);
-  const silenced = ref(false);
+  const alarmSilenced = ref(false);
 
-  watch(index, () => {
-    silenced.value = false;
+  watch(selectedProject, () => {
+    alarmSilenced.value = false;
   });
 </script>
 
@@ -53,58 +38,59 @@
         aria-label="Choose a project"
       >
         <button
-          v-for="(project, i) in projects"
+          v-for="(project, index) in projects"
           :key="project.id"
-          :aria-pressed="index === i"
-          @pointerenter="prepare(project.id)"
-          @focus="prepare(project.id)"
-          @click="select(i)"
+          type="button"
+          :aria-pressed="selectedProject.id === project.id"
+          @click="selectProject(index)"
         >
-          <span>0{{ i + 1 }}</span
-          >{{ project.name }}
+          <span aria-hidden="true">{{ String(index + 1).padStart(2, "0") }}</span>
+          {{ project.name }}
         </button>
       </div>
 
       <div
         class="exhibit"
-        :class="current.id"
+        :class="selectedProject.id"
       >
         <article>
           <div aria-live="polite">
-            <p class="tools">{{ current.tools }}</p>
-            <h3>{{ current.headline }}</h3>
-            <p class="summary">{{ current.body }}</p>
+            <p class="tools">{{ selectedProject.tools }}</p>
+            <h3>{{ selectedProject.headline }}</h3>
+            <p class="summary">{{ selectedProject.body }}</p>
           </div>
 
           <MemoryAlarm
-            v-if="current.id === 'alarm'"
-            @silenced="silenced = $event"
+            v-if="selectedProject.id === 'alarm'"
+            class="alarm-controls"
+            @silenced="alarmSilenced = $event"
           />
 
           <div class="actions">
             <a
-              :href="current.url"
+              :href="selectedProject.url"
               target="_blank"
               rel="noopener"
               class="link"
-              >{{ current.action }} ↗</a
             >
+              {{ selectedProject.action }} ↗
+            </a>
           </div>
         </article>
 
         <div
-          :key="current.id"
-          class="object"
+          :key="selectedProject.id"
+          class="demo"
         >
           <div
-            v-if="current.id === 'alarm'"
+            v-if="selectedProject.id === 'alarm'"
             class="clock"
           >
-            <ClockArt :silenced="silenced" />
+            <ClockArt :silenced="alarmSilenced" />
           </div>
 
           <component
-            :is="demos[current.id]"
+            :is="demos[selectedProject.id]"
             v-else
           />
         </div>
@@ -150,7 +136,7 @@
     color: var(--cream);
   }
 
-  .choices button:after {
+  .choices button::after {
     content: "";
     position: absolute;
     inset: auto 0 -1px;
@@ -161,7 +147,7 @@
     transition: transform 0.3s;
   }
 
-  .choices button[aria-pressed="true"]:after {
+  .choices button[aria-pressed="true"]::after {
     transform: scaleX(1);
   }
 
@@ -200,17 +186,14 @@
     margin-top: 1.8em;
   }
 
-  .alarm .actions {
-    margin-top: 0.8em;
-  }
-
-  .object {
-    aspect-ratio: 1.4;
-    display: grid;
-    place-items: center;
-    grid-template-columns: minmax(0, 1fr);
-    animation: present 0.48s ease-out;
+  .demo {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    animation: present 0.48s ease-out;
   }
 
   @keyframes present {
@@ -220,17 +203,18 @@
     }
   }
 
+  .alarm .actions {
+    margin-top: 0.8em;
+  }
+
+  .alarm .demo {
+    aspect-ratio: 1.4;
+  }
+
   .clock {
     width: 94%;
     transform: rotate(-9deg);
     filter: drop-shadow(0 25px 14px #00101066);
-    transition: transform 0.4s;
-  }
-
-  .exhibit:not(.alarm) .object {
-    aspect-ratio: auto;
-    min-width: 0;
-    width: 100%;
   }
 
   @media (max-width: 800px) {
@@ -240,14 +224,14 @@
       padding-top: 20px;
     }
 
-    .object {
+    .demo {
       grid-row: 1;
-      width: min(90%, 435px);
       justify-self: center;
+      max-width: 580px;
     }
 
-    .exhibit:not(.alarm) .object {
-      max-width: 580px;
+    .alarm .demo {
+      width: min(90%, 435px);
     }
 
     .alarm article {
@@ -255,7 +239,7 @@
       flex-direction: column;
     }
 
-    .alarm .memory {
+    .alarm-controls {
       order: -1;
     }
 
